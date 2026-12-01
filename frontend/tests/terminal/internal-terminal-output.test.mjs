@@ -84,6 +84,70 @@ test('a cancelled capture probe hides its exact late echo and frame after the sh
   assert.equal(expired.push(`${echo}\r\n${output}`), `${echo}\r\n${output}`, 'probe suppression remains bounded')
 })
 
+test('a late Zsh-redrawn capture probe hides the wrapped echo and its complete frame', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/zsh-late-probe-echo.json', import.meta.url), 'utf8'))
+  assert.equal(fixture.shell, 'zsh')
+  assert.ok(fixture.echo.includes('\r<'), 'fixture exercises Zsh line redraw')
+  assert.ok(fixture.echo.includes('\b'), 'fixture exercises Zsh cursor restoration')
+
+  let time = 0
+  const filter = createInternalTerminalOutputFilter({ now: () => time })
+  filter.begin(fixture.command, { debug: false, timeoutMs: 8_000 })
+  time = 8_001
+  filter.finish(fixture.command)
+  time += 2_001
+
+  const output = `\r\nAI_TERM_PROBE_BEGIN_${fixture.nonce}\r\n\r\n__AI_TERM_${fixture.nonce}B__\r\nAI_TERM_CAPTURE_OK\r\n\r\n__AI_TERM_${fixture.nonce}E__:7\r\n\r\nAI_TERM_PROBE_END_${fixture.nonce}\r\n${prompt}`
+  assert.equal(filter.push(`${fixture.echo}\r\n${output}`), CLEAR_PROMPT + '\r\n' + prompt)
+})
+
+test('a late oversized Zsh-redrawn internal input hides the full echo and frame', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/zsh-late-large-internal-echo.json', import.meta.url), 'utf8'))
+  const data = `printf '\\nAI_TERM_FILE_BEGIN_${fixture.nonce}\\n'; : '${'A'.repeat(fixture.payloadLength)}'; printf '\\nAI_TERM_FILE_END_${fixture.nonce}\\n'`
+  const command = wrapInternalTerminalCommand(data, fixture.wrapperNonce)
+  assert.ok(command.length > 16_384, 'input exceeds the exact-echo retention cap')
+  assert.ok(fixture.stream.includes('\b'), 'fixture exercises Zsh cursor correction')
+  assert.ok(fixture.stream.includes('\r\x1b[K'), 'fixture exercises Zsh line redraw')
+
+  let now = 0
+  const filter = createInternalTerminalOutputFilter({ now: () => now })
+  filter.begin(data, { debug: false, timeoutMs: 1, echo: command })
+  now = 2
+  filter.finish(data)
+  now = 3
+  const visible = filter.push(fixture.stream)
+  assert.ok(!visible.includes('AI_TERM_INTERNAL_'))
+  assert.ok(!visible.includes(`AI_TERM_FILE_BEGIN_${fixture.nonce}`))
+  assert.ok(!visible.includes(`AI_TERM_FILE_END_${fixture.nonce}`))
+  assert.ok(visible.includes('TESTPROMPT> '))
+})
+
+test('a late multiline Zsh-redrawn transfer echo stays hidden across continuation prompts', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/zsh-late-multiline-internal-echo.json', import.meta.url), 'utf8'))
+  const encoded = 'A'.repeat(fixture.payloadLength).match(new RegExp(`.{1,${fixture.chunkLength}}`, 'g')).join('\n')
+  const data = `printf '\\nAI_TERM_FILE_BEGIN_${fixture.nonce}\\n'; base64 -d >/dev/null <<'EOF_${fixture.nonce}'\n${encoded}\nEOF_${fixture.nonce}\nprintf '\\nAI_TERM_FILE_END_${fixture.nonce}\\n'`
+  const command = wrapInternalTerminalCommand(data, fixture.wrapperNonce)
+  assert.ok(command.length > 16_384)
+  assert.ok(fixture.stream.includes('\b'))
+  assert.ok(fixture.stream.includes('\r\x1b[K'))
+
+  for (const chunkSize of [fixture.stream.length, 997, 1]) {
+    let now = 0
+    const filter = createInternalTerminalOutputFilter({ now: () => now })
+    filter.begin(data, { debug: false, timeoutMs: 1, echo: command })
+    now = 2
+    filter.finish(data)
+    now = 3
+    let visible = ''
+    for (let offset = 0; offset < fixture.stream.length; offset += chunkSize)
+      visible += filter.push(fixture.stream.slice(offset, offset + chunkSize))
+    assert.ok(!visible.includes('AI_TERM_INTERNAL_'), `wrapper leaked at chunk size ${chunkSize}`)
+    assert.ok(!visible.includes(`AI_TERM_FILE_BEGIN_${fixture.nonce}`))
+    assert.ok(!visible.includes(`AI_TERM_FILE_END_${fixture.nonce}`))
+    assert.ok(visible.includes('TESTPROMPT> '))
+  }
+})
+
 test('similar commands and user-resumed input are not swallowed by delayed echo matching', () => {
   const probe = identity('similar_echo'), wrapped = wrapInternalTerminalCommand(probe.command, 'similar_echo')
   const filter = createInternalTerminalOutputFilter()

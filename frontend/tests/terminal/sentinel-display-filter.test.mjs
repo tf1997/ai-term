@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import { createSentinelDisplayFilter } from '../../src/domains/terminal/domain/sentinelDisplayFilter'
 import { wrapCommandWithSentinel } from '../../src/domains/terminal/domain/agentSentinelCapture'
 const nonce = 'unique123'
@@ -30,6 +31,29 @@ test('Readline wrap-padding does not expose the sentinel wrapper in long command
   const filter = createSentinelDisplayFilter()
   filter.begin(nonce, `${input}\r`, source, false)
   assert.equal([...stream].map(character => filter.push(character)).join(''), `${source}\r\nfree output\r\n\r\nprompt$ `)
+})
+
+test('a real Zsh-redrawn sentinel command echo is hidden without hiding command output', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/zsh-sentinel-echo.json', import.meta.url), 'utf8'))
+  assert.equal(fixture.shell, 'zsh')
+  assert.ok(fixture.echo.includes('\b'), 'fixture exercises Zsh cursor correction')
+  assert.ok(fixture.echo.includes('\r\x1b[K'), 'fixture exercises Zsh line redraw')
+
+  const output = `\r\n\r\n__AI_TERM_${fixture.nonce}B__\r\nordinary output\r\n\r\n__AI_TERM_${fixture.nonce}E__:0\r\nprompt$ `
+  const stream = fixture.echo + output
+  for (let split = 0; split <= stream.length; split += 1) {
+    const filter = createSentinelDisplayFilter()
+    filter.begin(fixture.nonce, `${fixture.command}\r`, fixture.source, false)
+    assert.equal(filter.push(stream.slice(0, split)) + filter.push(stream.slice(split)),
+      `${fixture.source}\r\nordinary output\r\n\r\nprompt$ `, `split ${split}`)
+  }
+
+  // Similar-looking echo is still visible unless it contains the complete exact input.
+  const changedNonce = fixture.nonce.replace('a', 'x')
+  const mismatchedEcho = fixture.echo.replaceAll(fixture.nonce, changedNonce)
+  const mismatchFilter = createSentinelDisplayFilter()
+  mismatchFilter.begin(fixture.nonce, `${fixture.command}\r`, fixture.source, false)
+  assert.match(mismatchFilter.push(mismatchedEcho + output), /__AI_TERM_%s__/)
 })
 
 test('用户输出、未知回显和相似标记不被删除', () => {

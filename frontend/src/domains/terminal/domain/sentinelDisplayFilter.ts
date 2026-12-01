@@ -4,14 +4,37 @@ export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => nu
   let pending = ''
   let prelude = ''
   let ordinary = false
+  let redrawnEcho = false
   // Readline may pad a wrapped echo's last terminal cell as ` \r` before
   // continuing on the next row. Remove that single padding space for matching;
   // preserve any preceding real space from the original command.
-  const plain = (value: string) => value.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replace(/ \r(?=[\s\S])/g, '\r').replace(/\r/g, '')
+  const stripAnsi = (value: string) => value.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '')
+  const plain = (value: string) => stripAnsi(value).replace(/ \r(?=[\s\S])/g, '\r').replace(/\r/g, '')
+
+  // Zsh can redraw a long command with cursor edits instead of echoing it once.
+  // Only accept this fallback when the complete registered input is present in
+  // order, starts at the beginning of the echo, and ends at its last printable
+  // character. The random sentinel nonce is part of that exact input.
+  function isRedrawnEcho(candidate: string, expected: string) {
+    if (!/[\x08\x7f]/.test(candidate) && !/\r\x1b\[[0-?]*K/.test(candidate)) return false
+    const actual = stripAnsi(candidate).replace(/[\x00-\x1f\x7f]/g, '').trim()
+    const target = plain(expected).replace(/[\x00-\x1f\x7f]/g, '').trim()
+    if (!target || actual.length < target.length || actual.length - target.length > Math.max(64, target.length * 0.5)) return false
+    let index = 0
+    let first = -1
+    let last = -1
+    for (let offset = 0; offset < actual.length && index < target.length; offset += 1) {
+      if (actual[offset] !== target[index]) continue
+      if (first < 0) first = offset
+      last = offset
+      index += 1
+    }
+    return index === target.length && first <= 8 && last === actual.length - 1
+  }
 
   function flush() {
     const value = prelude + pending
-    operation = undefined; prelude = ''; pending = ''; ordinary = false
+    operation = undefined; prelude = ''; pending = ''; ordinary = false; redrawnEcho = false
     return value
   }
   return {
@@ -34,12 +57,14 @@ export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => nu
           continue
         }
         pending += char
+        if (char === '\b' || char === '\x7f' || (char === '<' && pending.endsWith('\r<'))) redrawnEcho = true
+        else if (char === 'K' && /\x1b\[[0-?]*K$/.test(pending.slice(-64))) redrawnEcho = true
         if (char === '\n') {
           const line = pending.replace(/\r?\n$/, '')
           if (!operation.started && line === operation.begin) {
-            // Replace only an exact echo. Unknown redraws/background output
-            // remain visible; owning a capture is not permission to erase it.
-            visible += plain(prelude).trim() === plain(operation.input).trim()
+            // Replace only the registered command echo, including a verified
+            // Zsh redraw. Unknown output stays visible while capture is active.
+            visible += (plain(prelude).trim() === plain(operation.input).trim() || isRedrawnEcho(prelude, operation.input))
               ? operation.source.replace(/\r?\n/g, '\r\n') + '\r\n'
               : prelude
             prelude = ''; pending = ''; operation.started = true
@@ -55,12 +80,19 @@ export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => nu
             visible += pending; pending = ''; ordinary = true
           }
         } else {
+          if (redrawnEcho) {
+            if (prelude.length + pending.length > 262_144) {
+              visible += prelude + pending; prelude = ''; pending = ''; ordinary = true
+            }
+            continue
+          }
           const candidate = plain(prelude + pending).trimStart()
           const expected = plain(operation.input).trim()
           const possibleEcho = expected.startsWith(candidate)
             || (candidate.endsWith(' ') && expected.startsWith(candidate.slice(0, -1)))
             || (candidate.startsWith(expected) && !candidate.slice(expected.length).trim())
-          if ((!possibleEcho && !operation.begin.startsWith(pending.replace(/\r$/, ''))) || pending.length > 262_144) {
+          const possibleControlPrefix = pending.endsWith('\x1b') || /\x1b\[[0-?]*[ -/]*$/.test(pending.slice(-32))
+          if ((!possibleEcho && !operation.begin.startsWith(pending.replace(/\r$/, '')) && !possibleControlPrefix) || pending.length > 262_144) {
             visible += prelude + pending; prelude = ''; pending = ''; ordinary = true
           }
         }

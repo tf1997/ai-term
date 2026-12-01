@@ -19,6 +19,7 @@ export interface InternalTerminalOutputFilter {
 
 type Markers = { token: string; end: string; kind: 'IDENT' | 'FILE' | 'PROBE' }
 type Operation = Markers & {
+  internalNonce?: string
   echo: string
   deadline: number
   restorePrefix: string
@@ -26,7 +27,7 @@ type Operation = Markers & {
   hidden: boolean
   late: boolean
 }
-type RetiredOperation = Markers & { echo: string; deadline: number; hideBody: boolean; restorePrefix: string }
+type RetiredOperation = Markers & { internalNonce?: string; echo: string; deadline: number; hideBody: boolean; restorePrefix: string }
 
 const RESTORE_PROMPT = '\r\x1b[2K'
 const LATE_OUTPUT_GRACE_MS = 2_000
@@ -38,6 +39,33 @@ const MAX_RETIRED_OPERATIONS = 8
 const MAX_MARKER_LINE_CHARS = 512
 const MAX_LOOKAHEAD_CHARS = 2_048
 const MAX_ECHO_CHARS = 16_384
+const MAX_REDRAWN_ECHO_CHARS = 2_000_000
+
+/**
+ * Zsh redraws a long pasted command with `\r<` (often `\r\r<`) and backspaces. That is
+ * not byte-for-byte comparable with readline's input echo, so use the
+ * internal wrapper nonce and operation markers as a narrowly-scoped fallback.
+ */
+function hasRedrawnInternalEndAnchor(value: string, item: RetiredOperation): boolean {
+  const markerNonce = item.token.slice(`AI_TERM_${item.kind}_BEGIN_`.length)
+  return value.includes(`AI_TERM_${item.kind}_END_`) && value.includes(markerNonce)
+}
+
+function isRedrawnInternalEcho(value: string, item: RetiredOperation): boolean {
+  if (!item.internalNonce) return false
+  const visible = value.replace(/[\x08\x7f]/g, '')
+  const beginPrefix = `AI_TERM_${item.kind}_BEGIN_`
+  const endPrefix = `AI_TERM_${item.kind}_END_`
+  const markerNonce = item.token.slice(beginPrefix.length)
+  const anchors = ['AI_TERM_INTERNAL_', item.internalNonce, beginPrefix, markerNonce, endPrefix, markerNonce]
+  let offset = 0
+  for (const anchor of anchors) {
+    const index = visible.indexOf(anchor, offset)
+    if (index < 0) return false
+    offset = index + anchor.length
+  }
+  return true
+}
 
 function markersFor(commandOrToken: string): Markers | undefined {
   const match = /AI_TERM_(IDENT|FILE|PROBE)_BEGIN_([A-Za-z0-9_]{1,160})(?![A-Za-z0-9_])/.exec(commandOrToken)
@@ -100,6 +128,7 @@ export function createInternalTerminalOutputFilter(
   let retired: RetiredOperation[] = []
   let line = ''
   let echoCarriageReturn = false
+  let redrawnEcho = false
   let longLine = false
   let lookahead = ''
   let ordinaryLine = false
@@ -113,6 +142,7 @@ export function createInternalTerminalOutputFilter(
   function resetLine() {
     line = ''
     echoCarriageReturn = false
+    redrawnEcho = false
     longLine = false
     lookahead = ''
     ordinaryLine = false
@@ -130,7 +160,7 @@ export function createInternalTerminalOutputFilter(
     const deadline = current.late ? current.deadline : Math.min(at, current.deadline) + lateOutputGrace
     retired = retired.filter(item => item.token !== current.token && item.deadline > at)
     if (deadline > at) {
-      retired.push({ token: current.token, end: current.end, kind: current.kind, echo: current.echo, deadline, hideBody: true,
+      retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: current.internalNonce, echo: current.echo, deadline, hideBody: true,
         restorePrefix: !current.hidden && !current.late && !debugEnabled() ? current.restorePrefix : '' })
       retired = retired.slice(-MAX_RETIRED_OPERATIONS)
     }
@@ -190,14 +220,17 @@ export function createInternalTerminalOutputFilter(
       const timeout = options.timeoutMs === undefined || !Number.isFinite(options.timeoutMs)
         ? defaultTimeout
         : Math.max(1, Math.min(options.timeoutMs, MAX_TIMEOUT_MS))
+      const echoInput = options.echo ?? command
+      const internalNonce = /AI_TERM_INTERNAL_([A-Za-z0-9_]+)/.exec(echoInput)?.[1]
       const echoControls = createControlSequenceReader()
       let echo = ''
-      for (const character of options.echo ?? command) {
+      for (const character of echoInput) {
         echo += echoControls.read(character)
         if (echo.length > MAX_ECHO_CHARS) { echo = ''; break }
       }
       operation = {
         ...markers,
+        internalNonce,
         echo: echo.trim(),
         deadline: at + timeout,
         restorePrefix: options.restorePrefix ?? RESTORE_PROMPT,
@@ -275,6 +308,11 @@ export function createInternalTerminalOutputFilter(
           continue
         }
         lookahead += character
+        // Zsh's long-line redisplay starts with CR '<' and emits backspaces
+        // to restore the cursor. Keep the line buffered for the nonce-based
+        // internal-echo check instead of exposing the wrapper at the first redraw.
+        if ((character === '<' && lookahead.endsWith('\r<')) || character === '\b' || character === '\x7f') redrawnEcho = true
+        else if (character === 'K' && /\x1b\[[0-?]*K$/.test(lookahead.slice(-64))) redrawnEcho = true
         // Readline pads the last cell before wrapping with " \r". Wait for the
         // following printable character so actual spaces before CRLF survive.
         if (echoCarriageReturn && text) {
@@ -285,7 +323,8 @@ export function createInternalTerminalOutputFilter(
         if (text === '\n') {
           const marker = line.trimEnd()
           const match = retired.find(item => item.token === marker || item.end === marker)
-          const echoMatch = retired.find(item => item.echo && item.echo === line.trim())
+          const echoMatch = retired.find(item => (item.echo && item.echo === line.trim())
+            || (redrawnEcho && hasRedrawnInternalEndAnchor(line, item) && isRedrawnInternalEcho(lookahead, item)))
           if (match) {
             if (match.token === marker && match.hideBody) {
               operation = { ...match, restorePrefix: '', began: true, hidden: true, late: true }
@@ -293,6 +332,12 @@ export function createInternalTerminalOutputFilter(
           } else if (echoMatch) {
             // Suppress only a complete known echo, never a similar user command.
             if (echoMatch.restorePrefix) { restore = echoMatch.restorePrefix; echoMatch.restorePrefix = '' }
+          } else if (redrawnEcho && retired.some(item => item.internalNonce) && lookahead.length <= MAX_REDRAWN_ECHO_CHARS) {
+            // Multiline quoted inputs (notably inline file transfers) are echoed
+            // across several Zsh continuation prompts. Keep the same bounded
+            // candidate until its end-marker anchors arrive or the cap is hit.
+            line = ''; echoCarriageReturn = false; longLine = false; ordinaryLine = false
+            continue
           } else if (line.trim() && retired.some(item => item.echo.startsWith(line.trimStart() + '\n'))) {
             line += '\n'
             continue
@@ -301,6 +346,14 @@ export function createInternalTerminalOutputFilter(
           continue
         }
         if (text) line += text
+        if (redrawnEcho && retired.some(item => item.internalNonce)) {
+          if (lookahead.length > MAX_REDRAWN_ECHO_CHARS) {
+            emit(lookahead)
+            resetLine()
+            ordinaryLine = true
+          }
+          continue
+        }
         const possible = retired.some(item => [item.token, item.end].some(marker =>
           marker.startsWith(line) || (line.startsWith(marker) && /^[\t ]*$/.test(line.slice(marker.length))),
         ))
@@ -308,7 +361,9 @@ export function createInternalTerminalOutputFilter(
         const possibleEcho = retired.some(item => item.echo && (item.echo.startsWith(echoCandidate)
           || (echoCandidate.endsWith(' ') && item.echo.startsWith(echoCandidate.slice(0, -1)))
           || (echoCandidate.startsWith(item.echo) && !echoCandidate.slice(item.echo.length).trim())))
-        if ((!possible && !possibleEcho) || lookahead.length > (possibleEcho ? MAX_ECHO_CHARS : MAX_LOOKAHEAD_CHARS)) {
+        const possibleControlPrefix = lookahead.endsWith('\x1b') || /\x1b\[[0-?]*[ -/]*$/.test(lookahead.slice(-32))
+        if ((!possible && !possibleEcho && !possibleControlPrefix)
+          || lookahead.length > (possibleEcho ? MAX_ECHO_CHARS : MAX_LOOKAHEAD_CHARS)) {
           emit(lookahead)
           resetLine()
           ordinaryLine = true
