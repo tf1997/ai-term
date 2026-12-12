@@ -1,6 +1,13 @@
 use serde::Serialize;
+use tauri::Manager;
 
 pub const TERMINAL_DATA: &str = "terminal:data";
+
+pub fn emit_app_event<S: Serialize + Clone>(app: &tauri::AppHandle, event: &str, payload: S) {
+    #[cfg(debug_assertions)]
+    super::dev_bridge::broadcast_event(event, &payload);
+    let _ = app.emit_all(event, payload);
+}
 pub const TERMINAL_CLOSED: &str = "terminal:closed";
 pub const AI_CHAT_STREAM: &str = "ai-chat:stream";
 pub const SFTP_TRANSFER: &str = "sftp:transfer";

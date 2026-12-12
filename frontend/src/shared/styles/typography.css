@@ -1,6 +1,6 @@
-/* Windows-specific optical adjustments; shared UI size tokens stay platform-neutral. */
+/* Windows-specific optical adjustments & minimum readable CJK sizes across platforms. */
 :root[data-platform="windows"] {
-  --win-icon-stroke: 1.7;
+  --win-icon-stroke: 1.65;
 }
 
 :root[data-platform="windows"] .ui-icon {
@@ -10,20 +10,36 @@
 
 :root[data-platform="windows"] .settings-option-copy strong,
 :root[data-platform="windows"] .settings-sidebar .settings-tab .settings-option-copy strong,
-:root[data-platform="windows"] .script-conversation .message-title strong {
-  font-size: var(--font-sm);
-}
-
-:root[data-platform="windows"] .script-editor-statusbar {
+:root[data-platform="windows"] .script-conversation .message-title strong,
+:root[data-platform="windows"] .script-editor-statusbar,
+:root[data-platform="windows"] .session-tools-toggle {
   font-size: var(--font-sm);
 }
 
 :root[data-platform="windows"] .session-view-tabs button,
 :root[data-platform="windows"] .workspace-tabs button,
 :root[data-platform="windows"] .session-tabs .tab {
-  font-size: var(--font-md);
+  font-size: var(--font-sm);
 }
 
-:root[data-platform="windows"] .session-tools-toggle {
-  font-size: var(--font-sm);
+/* Eliminate blurry 10px CJK metadata/labels on Windows 100%-125% displays. */
+.terminal-subtitle,
+.tab-ordinal,
+.terminal-entry-badge,
+.script-message-source,
+.script-conversation-head .script-replies-title small,
+.script-conversation .message-duration,
+.script-conversation .streaming-dot,
+.script-conversation .script-reply-actions .text-button,
+.script-readiness-status,
+.script-file-tab .script-editor-risk,
+.script-preview-mode,
+.file-pane-footer,
+.app-shell .file-grid-head button,
+.file-grid-row .file-meta,
+.file-task-center header span,
+.file-task-paths,
+.file-task-metrics,
+.file-task-completed {
+  font-size: var(--font-xs);
 }

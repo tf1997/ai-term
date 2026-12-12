@@ -86,6 +86,10 @@ test('设置校验保留合法偏好和显式关闭，不修改传入草稿', ()
     agentCommandTimeoutSec: 240
   })
   assert.deepEqual(draft, original)
+  for (const theme of ['midnight', 'tokyo-night', 'catppuccin', 'one-dark', 'matrix']) {
+    assert.equal(normalizeUserSettings({ terminalTheme: theme }, true).terminalTheme, theme)
+  }
+  assert.equal(normalizeUserSettings({ terminalTheme: 'unknown-theme' }, true).terminalTheme, 'midnight')
 })
 
 test('调试模式默认关闭，旧版设置和非布尔值不会意外开启诊断输出', () => {

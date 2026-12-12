@@ -44,6 +44,8 @@ import {
 } from '../../infrastructure/api'
 import FileBrowserPane from './FileBrowserPane.vue'
 import UiIcon from '../../../../shared/ui/UiIcon.vue'
+import UiSelect from '../../../../shared/ui/UiSelect.vue'
+import { appConfirm, appPrompt } from '../../../../shared/ui/appDialog'
 import { trapTabFocus } from '../../../../shared/ui/overlays'
 
 const props = defineProps<{
@@ -420,11 +422,11 @@ async function openLocation(job: TransferJob) {
   if (entry) remoteBrowser.select(entry)
   focusView()
 }
-function confirmClose() {
+async function confirmClose() {
   if (editor.remoteEditor?.saving || editor.remoteEditor?.loading) return false
   return (
     !editor.remoteEditorDirty ||
-    window.confirm(`关闭此会话并放弃 ${editor.remoteEditor?.name} 的未保存修改？`)
+    await appConfirm(`关闭此会话并放弃 ${editor.remoteEditor?.name} 的未保存修改？`, { title: '放弃未保存修改', confirmLabel: '放弃并关闭', danger: true })
   )
 }
 defineExpose({ focusView, acceptTerminalOutput, openLocation, confirmClose })
@@ -567,15 +569,19 @@ async function mutation(
     }
   })
 }
-function createDirectory() {
+async function createDirectory() {
   let target: FileTargetBinding
   try {
     target = currentTarget()
   } catch {
     return
   }
-  const base = remoteBrowser.path.value,
-    name = window.prompt(`在 ${target.label} 的 ${base} 下创建目录`, 'new-folder')
+  const base = remoteBrowser.path.value
+  const name = await appPrompt(`在 ${target.label} 的 ${base} 下创建目录`, 'new-folder', {
+    title: '新建远端目录',
+    confirmLabel: '创建',
+    placeholder: '目录名称'
+  })
   if (name?.trim())
     void mutation(
       (target, id) =>
@@ -585,7 +591,7 @@ function createDirectory() {
       target,
     )
 }
-function deleteEntries(entries: BrowserEntry[], expected?: FileTargetBinding) {
+async function deleteEntries(entries: BrowserEntry[], expected?: FileTargetBinding) {
   let target: FileTargetBinding
   try {
     target = expected ?? currentTarget()
@@ -595,8 +601,9 @@ function deleteEntries(entries: BrowserEntry[], expected?: FileTargetBinding) {
   const chosen = entries.map((entry) => ({ ...entry }))
   if (
     !chosen.length ||
-    !window.confirm(
+    !await appConfirm(
       `从 ${target.label} 删除 ${chosen.length} 项？\n${chosen.map((entry) => entry.path).join('\n')}\n此操作无法撤销。`,
+      { title: '确认删除远端项', confirmLabel: '删除', danger: true }
     )
   )
     return
@@ -734,7 +741,7 @@ async function downloadSmallFile() {
       name = localFileName(path),
       destination = joinLocalPath(localBrowser.path.value || localHome.value, name)
     const exists = localBrowser.entries.value.some((entry) => entry.path === destination)
-    if (exists && !window.confirm(`覆盖本地文件 ${destination}？`)) return
+    if (exists && !await appConfirm(`覆盖本地文件 ${destination}？`, { title: '确认覆盖本地文件', confirmLabel: '覆盖', danger: true })) return
     const ticket = transferTasks.enqueue({
       binding: target,
       mode: 'terminal',
@@ -1070,22 +1077,24 @@ onBeforeUnmount(() => {
           </p>
           <template v-if="!c.busy"
             ><div v-if="sessions?.length" class="file-connection-choice">
-              <select v-model="chosenSession" aria-label="选择已打开的远程会话">
-                <option value="" disabled>已打开的远程会话</option>
-                <option v-for="session in sessions" :key="session.id" :value="session.id">
-                  {{ session.title }}
-                </option></select
-              ><button type="button" :disabled="!chosenSession" @click="emit('selectSession', chosenSession)">
+              <UiSelect
+                v-model="chosenSession"
+                class="file-choice-select"
+                placeholder="已打开的远程会话"
+                aria-label="选择已打开的远程会话"
+                :options="sessions.map((session) => ({ value: session.id, label: session.title }))"
+              /><button type="button" :disabled="!chosenSession" @click="emit('selectSession', chosenSession)">
                 切换到此会话
               </button>
             </div>
             <div v-if="!profile && profiles?.length" class="file-connection-choice">
-              <select v-model="chosenProfile" aria-label="选择远程连接">
-                <option value="" disabled>选择远程连接</option>
-                <option v-for="item in profiles" :key="item.id" :value="item.id">
-                  {{ item.name }}
-                </option></select
-              ><button
+              <UiSelect
+                v-model="chosenProfile"
+                class="file-choice-select"
+                placeholder="选择远程连接"
+                aria-label="选择远程连接"
+                :options="profiles.map((item) => ({ value: item.id, label: item.name }))"
+              /><button
                 type="button"
                 :disabled="!chosenProfile"
                 @click="emit('connectProfile', chosenProfile)"

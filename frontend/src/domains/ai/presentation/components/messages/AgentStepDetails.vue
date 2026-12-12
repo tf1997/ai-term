@@ -33,7 +33,11 @@ const sections = computed(() => [
 async function show() {
   if (trigger.value) {
     const style = getComputedStyle(trigger.value)
-    const tokens = ['--chat-text', '--chat-muted', '--chat-surface', '--chat-elevated', '--chat-line', '--chat-accent', '--chat-hover', '--font-mono']
+    const tokens = [
+      '--chat-text', '--chat-muted', '--chat-surface', '--chat-elevated',
+      '--chat-code', '--chat-line', '--chat-accent', '--chat-hover',
+      '--bg-chrome', '--border-subtle', '--font-mono'
+    ]
     theme.value = Object.fromEntries(tokens.map(token => [token, style.getPropertyValue(token).trim()]))
   }
   wrap.value = false
@@ -107,15 +111,15 @@ onBeforeUnmount(() => { if (open.value && trigger.value?.isConnected) trigger.va
 .agent-detail-icon { display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; color: var(--chat-muted); background: transparent; }
 .agent-detail-icon:hover:not(:disabled) { background: var(--chat-hover); color: var(--chat-text); }
 .agent-detail-icon:focus-visible, .agent-detail-options input:focus-visible, .agent-detail-body:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; }
-.agent-detail-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.agent-detail-options label { display: inline-flex; align-items: center; gap: 6px; }
+.agent-detail-options { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--border-subtle, var(--chat-line)); background: var(--bg-chrome, var(--chat-surface)); color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
+.agent-detail-options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .agent-detail-options input { appearance: auto; flex: none; width: 14px; height: 14px; margin: 0; padding: 0; accent-color: var(--chat-accent); }
-.agent-detail-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 16px 16px; scrollbar-width: thin; scrollbar-color: var(--chat-muted) transparent; }
+.agent-detail-body { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 14px 16px 16px; scrollbar-width: thin; scrollbar-color: var(--chat-muted) transparent; }
 .agent-detail-section { margin-bottom: 16px; min-width: 0; }
 .agent-detail-section:last-child { margin-bottom: 0; }
-.agent-detail-section > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.agent-detail-section pre { margin: 0; padding: 12px; min-width: 100%; width: max-content; border: 1px solid var(--chat-line); border-radius: 6px; background: var(--chat-elevated); color: var(--chat-text); font: var(--ai-font-ui)/var(--ai-leading-ui) var(--font-mono); white-space: pre; }
-.agent-detail-section pre.is-wrapped { width: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-detail-section > header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
+.agent-detail-section pre { box-sizing: border-box; margin: 0; padding: 12px; width: 100%; max-width: 100%; overflow: auto; border: 1px solid var(--border-subtle, var(--chat-line)); border-radius: 6px; background: var(--chat-code, var(--chat-elevated)); color: var(--chat-text); font: var(--ai-font-ui)/var(--ai-leading-ui) var(--font-mono); white-space: pre; scrollbar-width: thin; }
+.agent-detail-section pre.is-wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
 .agent-detail-empty { margin: 0; padding: 12px; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 @media (max-width: 480px) { .agent-detail-backdrop { padding: 12px; } .agent-detail-dialog { max-height: calc(100dvh - 24px); } }
 </style>

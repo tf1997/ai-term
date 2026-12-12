@@ -5,18 +5,19 @@ import type { useToasts } from '../../../shared/ui/useToasts'
 import * as tauri from '../infrastructure/api'
 import { cloneConnectionProfile, normalizeConnectionProfileForSave } from '../domain/profileConfig'
 import { formatError } from '../../../shared/platform/errors'
+import { appConfirm } from '../../../shared/ui/appDialog'
 
 interface ConnectionProfileOptions {
   openConnectionsPanel: () => void
   showToast: ReturnType<typeof useToasts>['showToast']
-  confirm?: (message: string) => boolean
+  confirm?: (message: string) => boolean | Promise<boolean>
 }
 
 type ConnectionProfileStorage = Pick<typeof tauri, 'listConnectionProfiles' | 'saveConnectionProfile' | 'deleteConnectionProfile'>
 
 export function useConnectionProfiles(options: ConnectionProfileOptions, storage: ConnectionProfileStorage = tauri) {
   const { openConnectionsPanel, showToast } = options
-  const confirm = options.confirm ?? ((message: string) => window.confirm(message))
+  const confirm = options.confirm ?? ((message: string) => appConfirm(message, { title: '删除连接', confirmLabel: '删除', danger: true }))
   const { listConnectionProfiles, saveConnectionProfile, deleteConnectionProfile } = storage
   const LOCAL_CONNECTION_ID = 'local'
   const profiles = ref<ConnectionProfile[]>([])
@@ -210,7 +211,7 @@ export function useConnectionProfiles(options: ConnectionProfileOptions, storage
 
   async function deleteSelectedProfile(profileId: string) {
     const profileName = profiles.value.find((profile) => profile.id === profileId)?.name ?? profileId
-    if (!confirm(`删除连接 ${profileName}？`)) return
+    if (!await confirm(`删除连接 ${profileName}？`)) return
     connectionSaveState.value = 'saving'
     connectionSaveError.value = ''
     try {

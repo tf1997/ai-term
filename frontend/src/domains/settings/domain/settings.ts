@@ -1,4 +1,10 @@
-export type TerminalTheme = 'midnight' | 'matrix' | 'light'
+export type TerminalTheme =
+  | 'midnight'
+  | 'tokyo-night'
+  | 'catppuccin'
+  | 'one-dark'
+  | 'matrix'
+  | 'light'
 export type AppTheme = 'dark' | 'light'
 
 export interface AppUserSettings {

@@ -31,6 +31,7 @@ import { codeBlockLabel } from '../../../../shared/shell/shellCommand'
 
 import ContextMenu from '../../../../shared/ui/ContextMenu.vue'
 import UiIcon from '../../../../shared/ui/UiIcon.vue'
+import { appConfirm } from '../../../../shared/ui/appDialog'
 import ScriptEditorContext from './ScriptEditorContext.vue'
 import { detectShellScriptLanguage } from '../../../../shared/shell/shellCommand'
 
@@ -778,8 +779,8 @@ function updateDraftScriptContent(value: string) {
   scriptExecutionNotice.value = ''
 }
 
-function clearDraftScript() {
-  if (hasDraftScript.value && !window.confirm('清空当前脚本草稿？未保存的内容将丢失。')) return
+async function clearDraftScript() {
+  if (hasDraftScript.value && !await appConfirm('清空当前脚本草稿？未保存的内容将丢失。', { title: '清空草稿', confirmLabel: '清空', danger: true })) return
   draftScriptContent.value = ''
   draftEditorCursor.value = { line: 1, column: 1 }
   if (saveState.value !== 'saving') saveState.value = 'idle'

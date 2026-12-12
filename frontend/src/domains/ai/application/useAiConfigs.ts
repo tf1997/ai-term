@@ -6,19 +6,20 @@ import type { useToasts } from '../../../shared/ui/useToasts'
 import * as tauri from '../infrastructure/api'
 import { cloneAiConfig, defaultAiConfig } from '../domain/providerConfig'
 import { formatError } from '../../../shared/platform/errors'
+import { appConfirm } from '../../../shared/ui/appDialog'
 
 interface AiConfigOptions {
   profileStoreStatus: Ref<ProfileStoreStatus>
   openSettingsPanel: () => void
   showToast: ReturnType<typeof useToasts>['showToast']
-  confirm?: (message: string) => boolean
+  confirm?: (message: string) => boolean | Promise<boolean>
 }
 
 type AiConfigStorage = Pick<typeof tauri, 'listAiProviderConfigs' | 'saveAiProviderConfig' | 'deleteAiProviderConfig'>
 
 export function useAiConfigs(options: AiConfigOptions, storage: AiConfigStorage = tauri) {
   const { profileStoreStatus, openSettingsPanel, showToast } = options
-  const confirm = options.confirm ?? ((message: string) => window.confirm(message))
+  const confirm = options.confirm ?? ((message: string) => appConfirm(message, { title: '删除 AI 配置', confirmLabel: '删除', danger: true }))
   const { listAiProviderConfigs, saveAiProviderConfig, deleteAiProviderConfig } = storage
   const aiConfigs = ref<AiProviderConfig[]>([{ ...defaultAiConfig }])
 
@@ -148,7 +149,7 @@ export function useAiConfigs(options: AiConfigOptions, storage: AiConfigStorage 
   }
 
   async function deleteSelectedAiConfig(configId: string) {
-    if (!confirm(`删除 AI 配置 ${configId}？`)) return
+    if (!await confirm(`删除 AI 配置 ${configId}？`)) return
     aiConfigSaveState.value = 'saving'
     aiConfigSaveError.value = ''
     try {

@@ -2,6 +2,23 @@
 import { computed, ref, watch } from 'vue'
 import type { ConnectionProfile } from '../../domain/profile'
 import UiIcon from '../../../../shared/ui/UiIcon.vue'
+import UiSelect from '../../../../shared/ui/UiSelect.vue'
+
+const connectionRoleOptions = [
+  { value: 'direct', label: '直接主机' },
+  { value: 'bastion', label: '堡垒机' }
+] as const
+
+const authModeOptions = [
+  { value: 'auto', label: 'auto' },
+  { value: 'password', label: 'password' },
+  { value: 'key', label: 'key' }
+] as const
+
+const shellIntegrationOptions = [
+  { value: 'enabled', label: '自动加载（支持的 Bash / Zsh）' },
+  { value: 'disabled', label: '关闭自动加载' }
+] as const
 
 const props = defineProps<{
   profiles: ConnectionProfile[]
@@ -221,10 +238,7 @@ function connectProfile(profile: ConnectionProfile, event?: MouseEvent) {
             </label>
             <label>
               <span>连接模式</span>
-              <select v-model="selectedProfile.connectionRole">
-                <option value="direct">直接主机</option>
-                <option value="bastion">堡垒机</option>
-              </select>
+              <UiSelect v-model="selectedProfile.connectionRole" :options="connectionRoleOptions" aria-label="连接模式" />
             </label>
             <label>
               <span>SSH 主机</span>
@@ -240,11 +254,7 @@ function connectProfile(profile: ConnectionProfile, event?: MouseEvent) {
             </label>
             <label>
               <span>SSH 认证</span>
-              <select v-model="selectedProfile.target.authMode">
-                <option value="auto">auto</option>
-                <option value="password">password</option>
-                <option value="key">key</option>
-              </select>
+              <UiSelect v-model="selectedProfile.target.authMode" :options="authModeOptions" aria-label="SSH 认证" />
             </label>
             <label v-if="shouldShowTargetPassword(selectedProfile)">
               <span>{{ targetPasswordLabel(selectedProfile) }}</span>
@@ -265,10 +275,12 @@ function connectProfile(profile: ConnectionProfile, event?: MouseEvent) {
             </label>
             <label>
               <span>Shell 命令集成</span>
-              <select :value="selectedProfile.shellIntegration !== false ? 'enabled' : 'disabled'" @change="selectedProfile.shellIntegration = ($event.target as HTMLSelectElement).value === 'enabled'">
-                <option value="enabled">自动加载（支持的 Bash / Zsh）</option>
-                <option value="disabled">关闭自动加载</option>
-              </select>
+              <UiSelect
+                :model-value="selectedProfile.shellIntegration !== false ? 'enabled' : 'disabled'"
+                :options="shellIntegrationOptions"
+                aria-label="Shell 命令集成"
+                @update:model-value="selectedProfile.shellIntegration = $event === 'enabled'"
+              />
             </label>
           </div>
           <div class="modal-actions profile-editor-actions">

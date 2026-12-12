@@ -4,7 +4,7 @@ use tauri::{Manager, State};
 use uuid::Uuid;
 
 use crate::app::events::{
-    ai_chat_stream_event_name, sftp_transfer_event_name, terminal_closed_event_name,
+    ai_chat_stream_event_name, emit_app_event, sftp_transfer_event_name, terminal_closed_event_name,
     terminal_data_event_name, AiChatStreamEvent, AiChatStreamEventKind, SftpTransferEvent,
     TerminalClosedEvent, TerminalDataEvent,
 };
@@ -227,7 +227,8 @@ pub async fn connect_profile(
             if data.is_empty() {
                 return;
             }
-            let _ = app_for_output.emit_all(
+            emit_app_event(
+                &app_for_output,
                 &terminal_data_event_name(&output_session_id),
                 TerminalDataEvent {
                     session_id: output_session_id.clone(),
@@ -236,7 +237,8 @@ pub async fn connect_profile(
             );
         },
         move || {
-            let _ = app_for_close.emit_all(
+            emit_app_event(
+                &app_for_close,
                 &terminal_closed_event_name(&closed_session_id),
                 TerminalClosedEvent {
                     session_id: closed_session_id.clone(),
@@ -302,7 +304,8 @@ pub async fn connect_local_terminal(
             if data.is_empty() {
                 return;
             }
-            let _ = app_for_output.emit_all(
+            emit_app_event(
+                &app_for_output,
                 &terminal_data_event_name(&output_session_id),
                 TerminalDataEvent {
                     session_id: output_session_id.clone(),
@@ -311,7 +314,8 @@ pub async fn connect_local_terminal(
             );
         },
         move || {
-            let _ = app_for_close.emit_all(
+            emit_app_event(
+                &app_for_close,
                 &terminal_closed_event_name(&closed_session_id),
                 TerminalClosedEvent {
                     session_id: closed_session_id.clone(),
@@ -502,7 +506,8 @@ pub async fn chat_with_ai_provider_stream(
     let result = chat_with_provider_stream(
         request,
         move |delta| {
-            let _ = chunk_app.emit_all(
+            emit_app_event(
+                &chunk_app,
                 &chunk_event_name,
                 AiChatStreamEvent {
                     request_id: chunk_request_id.clone(),
@@ -520,7 +525,8 @@ pub async fn chat_with_ai_provider_stream(
             let reasoning_app = app.clone();
             let reasoning_event_name = event_name.clone();
             move |delta| {
-                let _ = reasoning_app.emit_all(
+                emit_app_event(
+                    &reasoning_app,
                     &reasoning_event_name,
                     AiChatStreamEvent {
                         request_id: reasoning_request_id.clone(),
@@ -541,7 +547,8 @@ pub async fn chat_with_ai_provider_stream(
 
     match result {
         Ok(response) => {
-            let _ = app.emit_all(
+            emit_app_event(
+                &app,
                 &event_name,
                 AiChatStreamEvent {
                     request_id,
@@ -557,7 +564,8 @@ pub async fn chat_with_ai_provider_stream(
         }
         Err(error) => {
             let message = format!("{error:#}");
-            let _ = app.emit_all(
+            emit_app_event(
+                &app,
                 &event_name,
                 AiChatStreamEvent {
                     request_id,
@@ -590,7 +598,8 @@ pub async fn ai_agent_turn_stream(
     let result = agent_turn_with_provider_stream(
         request,
         move |delta| {
-            let _ = chunk_app.emit_all(
+            emit_app_event(
+                &chunk_app,
                 &chunk_event_name,
                 AiChatStreamEvent {
                     request_id: chunk_request_id.clone(),
@@ -608,7 +617,8 @@ pub async fn ai_agent_turn_stream(
             let reasoning_app = app.clone();
             let reasoning_event_name = event_name.clone();
             move |delta| {
-                let _ = reasoning_app.emit_all(
+                emit_app_event(
+                    &reasoning_app,
                     &reasoning_event_name,
                     AiChatStreamEvent {
                         request_id: reasoning_request_id.clone(),
@@ -629,7 +639,8 @@ pub async fn ai_agent_turn_stream(
 
     match result {
         Ok(response) => {
-            let _ = app.emit_all(
+            emit_app_event(
+                &app,
                 &event_name,
                 AiChatStreamEvent {
                     request_id,
@@ -645,7 +656,8 @@ pub async fn ai_agent_turn_stream(
         }
         Err(error) => {
             let message = format!("{error:#}");
-            let _ = app.emit_all(
+            emit_app_event(
+                &app,
                 &event_name,
                 AiChatStreamEvent {
                     request_id,
@@ -1241,7 +1253,8 @@ where
         let event_name = sftp_transfer_event_name(&task_id);
         let mut throttle = SftpProgressThrottle::default();
         let emit = |update: SftpProgressUpdate| {
-            let _ = app.emit_all(
+            emit_app_event(
+                &app,
                 &event_name,
                 SftpTransferEvent {
                     task_id: task_id.clone(),

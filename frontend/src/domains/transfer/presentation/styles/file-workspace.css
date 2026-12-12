@@ -367,7 +367,9 @@
   gap: 6px;
   max-width: 100%;
 }
-.file-connection-choice select {
+.file-connection-choice select,
+.file-connection-choice .file-choice-select {
+  width: 180px;
   max-width: 180px;
 }
 .file-connection-status,

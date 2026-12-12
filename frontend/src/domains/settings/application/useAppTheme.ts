@@ -2,6 +2,7 @@ import { onBeforeUnmount, onMounted, readonly, ref, watch } from 'vue'
 import type { AppTheme } from '../domain/settings'
 import { loadAppTheme, persistAppTheme } from '../infrastructure/storage/settingsStorage'
 import type { SettingsStorage } from '../infrastructure/storage/settingsStorage'
+import { syncDesktopWindowTheme } from '../../../shared/platform/windowChrome'
 
 interface AppThemeOptions {
   storage?: SettingsStorage
@@ -35,6 +36,7 @@ export function useAppTheme(options: AppThemeOptions = {}) {
     root.dataset.theme = theme
     root.classList.toggle('theme-light', theme === 'light')
     root.classList.toggle('theme-dark', theme === 'dark')
+    void syncDesktopWindowTheme(theme)
   }, { immediate: true })
 
   onMounted(() => {

@@ -94,8 +94,8 @@
   align-items: center;
   flex: 0 1 auto;
   min-width: 108px;
-  max-width: 232px;
-  height: 32px;
+  max-width: 224px;
+  height: 28px;
   gap: 0;
   padding: 0;
   border: 1px solid transparent;
@@ -150,9 +150,9 @@
   align-items: center;
   flex: 1 1 auto;
   min-width: 0;
-  height: 30px;
+  height: 26px;
   gap: 7px;
-  padding: 0 8px 0 10px;
+  padding: 0 8px 0 9px;
   border: 0;
   border-radius: 5px;
   background: transparent;

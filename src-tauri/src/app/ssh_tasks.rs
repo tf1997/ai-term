@@ -1,5 +1,6 @@
-use tauri::{Manager, State};
+use tauri::State;
 
+use super::events::emit_app_event;
 use super::state::AppState;
 use crate::domain::command_policy::ExecutionTarget;
 use crate::domain::terminal::ssh_tasks::{
@@ -39,7 +40,7 @@ pub async fn start_ssh_task(
 ) -> Result<SshTaskSnapshot, String> {
     state
         .start_ssh_task(&reference, move |event| {
-            let _ = app.emit_all(&format!("ssh-task:{}", event.reference.id), event);
+            emit_app_event(&app, &format!("ssh-task:{}", event.reference.id), event);
         })
         .await
         .map_err(|e| e.to_string())

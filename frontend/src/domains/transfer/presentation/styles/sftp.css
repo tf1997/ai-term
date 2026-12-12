@@ -32,15 +32,6 @@
   background: var(--sftp-raised);
 }
 
-.app-shell.sftp-workbench-active .session-view-tabs button {
-  color: var(--sftp-muted);
-}
-
-.app-shell.sftp-workbench-active .session-view-tabs button.active {
-  background: var(--sftp-selected);
-  color: var(--sftp-accent);
-}
-
 .app-shell .files-panel .transfer-browser {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);

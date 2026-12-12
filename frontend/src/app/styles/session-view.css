@@ -1,39 +1,112 @@
-/* The main view belongs to the session; auxiliary tools retain their own state. */
+/* Unified single-row 42px topbar geometry for Windows frameless & macOS overlay windows. */
 .app-shell {
-  grid-template-rows: 46px 42px minmax(0, 1fr);
+  --titlebar-height: 42px;
+  grid-template-rows: var(--titlebar-height) minmax(0, 1fr);
+}
+
+.app-shell > .titlebar,
+.app-shell.left-collapsed > .titlebar,
+.theme-light .titlebar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  height: var(--titlebar-height);
+  min-height: var(--titlebar-height);
+  gap: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--border-subtle, var(--workbench-line));
+  background: var(--bg-chrome, var(--workbench-chrome));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root[data-platform="macos"] .app-shell > .titlebar {
+  padding-left: 74px;
+}
+
+.app-shell > .titlebar .brand,
+.theme-light .titlebar .brand {
+  flex: 0 0 var(--rail-width, 48px);
+  width: var(--rail-width, 48px);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-right: 0;
+  color: var(--text-primary, var(--workbench-text-strong));
+}
+
+:root[data-platform="macos"] .app-shell > .titlebar .brand {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 8px 0 4px;
+  gap: 6px;
+  border-right: 0;
+}
+
+.app-shell > .titlebar .brand-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+.app-shell > .titlebar .brand-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-shell > .titlebar > .session-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 8px 0 4px;
+}
+
+.titlebar-utilities {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  height: 100%;
+  padding: 0 10px 0 8px;
+}
+
+:root[data-platform="windows"] .titlebar-utilities {
+  padding-right: 6px;
 }
 
 .app-shell > .app-rail,
-.app-shell > .sidebar {
-  grid-row: 2 / 4;
-}
-
+.app-shell > .left-sidebar-panel,
+.app-shell > .sidebar,
 .app-shell > .terminal-stack,
-.app-shell > .right-panel {
-  grid-row: 3;
+.app-shell > .right-panel,
+.app-shell > .session-files-view {
+  grid-row: 2;
 }
 
 .app-shell > .workspace-resizer {
-  top: 88px;
+  top: var(--titlebar-height);
 }
 
-.session-view-bar {
-  grid-column: 3 / 5;
-  grid-row: 2;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 5px 12px;
-  border-bottom: 1px solid var(--workbench-line-soft);
-  background: var(--workbench-chrome);
-}
-
+/* Recessed pill segmented control — no hard outer box */
 .session-view-tabs {
-  display: flex;
-  gap: 3px;
+  display: inline-flex;
   align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--bg-track);
 }
 
 .session-view-tabs button,
@@ -41,58 +114,115 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 30px;
-  border: 1px solid transparent;
-  border-radius: 5px;
+  gap: 5px;
+  height: 24px;
+  min-height: 24px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--workbench-muted);
-  padding: 0 12px;
+  color: var(--text-secondary, var(--workbench-muted));
+  padding: 0 10px;
   font-family: var(--font-sans);
-  font-size: 12px;
+  font-size: var(--font-sm);
+  font-weight: 500;
   box-shadow: none;
-  transition: color 150ms ease-out, background-color 150ms ease-out;
+  transition: color 140ms ease, background-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
 }
 
-.session-view-tabs button:hover:not(:disabled),
-.session-tools-toggle:hover:not(:disabled) {
+.session-tools-toggle {
+  height: 28px;
+  min-height: 28px;
+  border-radius: 7px;
+  padding: 0 10px;
+}
+
+.session-view-tabs button:not(.active):hover:not(:disabled),
+.session-tools-toggle:not(.active):hover:not(:disabled) {
   border-color: transparent;
-  background: var(--workbench-hover);
-  color: var(--workbench-text-strong);
+  background: var(--bg-hover, var(--workbench-hover));
+  color: var(--text-primary, var(--workbench-text-strong));
   box-shadow: none;
   transform: none;
 }
 
-.session-view-tabs button.active {
-  background: var(--workbench-accent-soft);
-  color: var(--workbench-accent-strong);
+.session-view-tabs button.active,
+.session-view-tabs button.active:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-elevated);
+  color: var(--text-primary, var(--workbench-text-strong));
   font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.session-view-tabs button.active .ui-icon {
+  color: var(--accent, var(--workbench-accent));
+}
+
+.session-tools-toggle.active,
+.session-tools-toggle.active:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-elevated);
+  color: var(--text-primary, var(--workbench-text-strong));
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.session-tools-toggle.active .ui-icon {
+  color: var(--accent, var(--workbench-accent));
+}
+
+.session-tools-toggle:disabled {
+  opacity: 0.36;
+  cursor: default;
 }
 
 .session-view-tabs button:focus-visible,
 .session-tools-toggle:focus-visible {
-  outline: 2px solid var(--workbench-accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent, var(--workbench-accent));
+  outline-offset: 1px;
 }
 
-.session-tools-toggle {
-  padding-inline: 8px;
-  font-size: 11px;
+/* Borderless ghost button for Transfer Task Center inside topbar */
+.titlebar-utilities .session-task-toggle {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
+  margin-left: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  color: var(--text-secondary, var(--workbench-muted));
+  box-shadow: none;
+}
+
+.titlebar-utilities .session-task-toggle:hover {
+  border-color: transparent;
+  background: var(--bg-hover, var(--workbench-hover));
+  color: var(--text-primary, var(--workbench-text-strong));
 }
 
 .session-files-view {
   grid-column: 3 / 5;
-  grid-row: 3;
+  grid-row: 2;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--workbench-panel);
+  background: var(--bg-chrome, var(--workbench-bg));
 }
 
 .app-shell .workspace-tabs {
   grid-template-columns: repeat(3, minmax(54px, 1fr));
+}
+
+@media (max-width: 1120px) {
+  .session-tools-toggle span,
+  .titlebar-utilities .session-task-toggle > span:first-of-type {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

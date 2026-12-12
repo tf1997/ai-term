@@ -1,0 +1,1368 @@
+/* Modern Quiet Dev Workbench harmonization layer.
+   Uses `.app-shell:is(.theme-light, .theme-dark)` (specificity 0,3,0) so both
+   themes share exact layout parity while cleanly overriding legacy 0,3,0
+   `.app-shell.theme-light` bleached-white rules from older stylesheets. */
+
+:root {
+  --workbench-bg: var(--bg-chrome);
+  --workbench-chrome: var(--bg-chrome);
+  --workbench-panel: var(--bg-panel);
+  --workbench-panel-strong: var(--bg-elevated);
+  --workbench-terminal: var(--bg-canvas);
+  --workbench-line: var(--border-default);
+  --workbench-line-soft: var(--border-subtle);
+  --workbench-text: var(--text-primary);
+  --workbench-text-strong: var(--text-primary);
+  --workbench-muted: var(--text-secondary);
+  --workbench-disabled: var(--text-muted);
+  --workbench-quiet: var(--text-muted);
+  --workbench-hover: var(--bg-hover);
+  --workbench-accent: var(--accent);
+  --workbench-accent-strong: var(--accent-text);
+  --workbench-accent-soft: var(--accent-soft);
+  --workbench-blue: var(--accent-text);
+  --workbench-action-bg: var(--accent-solid);
+  --workbench-action-hover: var(--accent-solid-hover);
+  --workbench-action-active: var(--accent-solid-active);
+  --workbench-action-text: var(--accent-on-solid);
+  --workbench-action-border: transparent;
+  --workbench-danger: var(--danger);
+  --workbench-danger-strong: var(--danger);
+  --workbench-danger-soft: var(--danger-soft);
+  --workbench-danger-line: var(--danger-border);
+  --workbench-warning: var(--warning);
+  --workbench-warning-soft: var(--warning-soft);
+  --workbench-warning-line: var(--warning-border);
+  --shell-region-divider: var(--border-subtle);
+  --shell-region-main: var(--bg-chrome);
+  --shell-region-panel: var(--bg-panel);
+  --menu-surface: var(--bg-elevated);
+  --menu-border: var(--border-default);
+  --menu-text: var(--text-primary);
+  --menu-muted: var(--text-secondary);
+  --menu-hover: var(--bg-hover);
+  --menu-danger: var(--danger);
+  --menu-danger-hover: var(--danger-soft);
+  --menu-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  background: var(--bg-chrome);
+}
+
+:root[data-theme="light"],
+.app-shell.theme-light,
+.theme-light {
+  --workbench-bg: var(--bg-chrome);
+  --workbench-chrome: var(--bg-chrome);
+  --workbench-panel: var(--bg-panel);
+  --workbench-panel-strong: var(--bg-elevated);
+  --workbench-terminal: var(--bg-canvas);
+  --workbench-line: var(--border-default);
+  --workbench-line-soft: var(--border-subtle);
+  --workbench-text: var(--text-primary);
+  --workbench-text-strong: var(--text-primary);
+  --workbench-muted: var(--text-secondary);
+  --workbench-disabled: var(--text-muted);
+  --workbench-quiet: var(--text-muted);
+  --workbench-hover: var(--bg-hover);
+  --workbench-accent: var(--accent);
+  --workbench-accent-strong: var(--accent-text);
+  --workbench-accent-soft: var(--accent-soft);
+  --workbench-action-bg: var(--accent-solid);
+  --workbench-action-hover: var(--accent-solid-hover);
+  --workbench-action-active: var(--accent-solid-active);
+  --workbench-action-text: var(--accent-on-solid);
+  --workbench-action-border: transparent;
+  --light-bg: var(--bg-panel);
+  --light-surface: var(--bg-elevated);
+  --light-surface-soft: var(--bg-chrome);
+  --light-border: var(--border-default);
+  --light-border-strong: var(--border-strong);
+  --light-text: var(--text-primary);
+  --light-muted: var(--text-secondary);
+  --light-faint: var(--text-muted);
+  --shell-region-divider: var(--border-subtle);
+  --shell-region-main: var(--bg-chrome);
+  --shell-region-panel: var(--bg-panel);
+  --menu-surface: var(--bg-elevated);
+  --menu-border: var(--border-default);
+  --menu-text: var(--text-primary);
+  --menu-muted: var(--text-secondary);
+  --menu-hover: var(--bg-hover);
+  --menu-danger: var(--danger);
+  --menu-danger-hover: var(--danger-soft);
+  --menu-shadow: var(--shadow-popover);
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="light"] body {
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+}
+
+:root[data-platform="windows"] .app-shell {
+  border: 1px solid var(--border-subtle);
+}
+
+/* Base controls */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+  border-color: var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+button {
+  border-color: var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease, opacity 130ms ease, box-shadow 130ms ease;
+}
+
+button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-save-button):not(.primary-button):not(.app-dialog-danger):not(.danger):not(.chat-send):not(.script-run-button):not(.window-caption-btn)):hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Unified confirm / primary / save action buttons across root, shell, and teleported modals.
+   Specificity beats legacy `.theme-light button:hover:not(:disabled)` (0,3,1) so white text
+   never turns white-on-white when hovered or pressed. */
+:root:is(.theme-light, .theme-dark) :is(
+  button.primary,
+  button.primary-action:not(.script-mode-btn),
+  button.profile-save-button,
+  button.tool-step-action.is-primary:not(.is-risk),
+  button.file-edit-action.is-primary,
+  button.chat-error-action.is-primary,
+  button.chat-code-run,
+  .script-editor-tools button.script-run-button:not(.medium-risk-run):not(.high-risk-run)
+) {
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--accent-on-solid);
+  font-weight: 500;
+}
+
+:root:is(.theme-light, .theme-dark) :is(
+  button.primary,
+  button.primary-action:not(.script-mode-btn),
+  button.profile-save-button,
+  button.tool-step-action.is-primary:not(.is-risk),
+  button.file-edit-action.is-primary,
+  button.chat-error-action.is-primary,
+  button.chat-code-run,
+  .script-editor-tools button.script-run-button:not(.medium-risk-run):not(.high-risk-run)
+):hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-hover);
+  color: var(--accent-on-solid);
+}
+
+:root:is(.theme-light, .theme-dark) :is(
+  button.primary,
+  button.primary-action:not(.script-mode-btn),
+  button.profile-save-button,
+  button.tool-step-action.is-primary:not(.is-risk),
+  button.file-edit-action.is-primary,
+  button.chat-error-action.is-primary,
+  button.chat-code-run,
+  .script-editor-tools button.script-run-button:not(.medium-risk-run):not(.high-risk-run)
+):active:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-active);
+  color: var(--accent-on-solid);
+}
+
+/* Risky warning confirm button hover/active */
+:root:is(.theme-light, .theme-dark) button.tool-step-action.is-primary.is-risk {
+  border-color: transparent;
+  background: #b06710;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+:root:is(.theme-light, .theme-dark) button.tool-step-action.is-primary.is-risk:hover:not(:disabled) {
+  border-color: transparent;
+  background: #96560c;
+  color: #ffffff;
+}
+
+:root:is(.theme-light, .theme-dark) button.tool-step-action.is-primary.is-risk:active:not(:disabled) {
+  border-color: transparent;
+  background: #7d4709;
+  color: #ffffff;
+}
+
+/* Destructive confirm buttons */
+:root:is(.theme-light, .theme-dark) :is(button.app-dialog-danger, .script-risk-actions button.danger) {
+  border-color: transparent;
+  background: var(--danger);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+:root:is(.theme-light, .theme-dark) :is(button.app-dialog-danger, .script-risk-actions button.danger):hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--danger-hover);
+  color: #ffffff;
+}
+
+:root:is(.theme-light, .theme-dark) :is(button.app-dialog-danger, .script-risk-actions button.danger):active:not(:disabled) {
+  border-color: transparent;
+  background: var(--danger-active);
+  color: #ffffff;
+}
+
+/* Secondary / neutral confirm-area buttons — crisp hover without turning text green */
+:root:is(.theme-light, .theme-dark) :is(
+  button.chat-button,
+  button.tool-step-action:not(.is-primary),
+  button.file-edit-action:not(.is-primary),
+  .file-tool-actions button,
+  button.chat-error-action:not(.is-primary),
+  button.app-dialog-cancel,
+  .modal-actions button:not(.primary):not(.primary-action):not(.profile-save-button):not(.danger)
+):hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-track);
+  color: var(--text-primary);
+}
+
+/* ============================================================================
+   1. SHELL FRAME & INSET ELEVATED WORKSPACE
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) {
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) > .titlebar {
+  background: var(--bg-chrome);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .app-rail {
+  gap: 6px;
+  padding: 8px 6px;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .rail-button {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .rail-button:not(.active):hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  transform: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .rail-button.active,
+.app-shell:is(.theme-light, .theme-dark) .rail-button.active:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  color: var(--accent-text);
+  box-shadow: var(--shadow-pill);
+  transform: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .rail-button.active::before {
+  display: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .rail-button.theme-toggle-button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .left-sidebar-panel,
+.app-shell:is(.theme-light, .theme-dark) .sidebar,
+.app-shell:is(.theme-light, .theme-dark) .settings-center {
+  border-right-color: var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .section-head {
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+}
+
+/* Clean edge-to-edge Terminal surface — no heavy outer grey border frame */
+.app-shell:is(.theme-light, .theme-dark) .terminal-stack {
+  background: var(--bg-canvas);
+  padding: 0;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .terminal-stack > .terminal-pane {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.terminal-body-wrap {
+  padding: 12px 14px 10px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .quick-command-bar {
+  min-height: 34px;
+  gap: 3px;
+  border-top: 1px solid var(--border-subtle);
+  padding: 3px 8px 3px 12px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .quick-command-bar span:first-child {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .quick-command-bar > button:not(.icon-button) {
+  height: 24px;
+  border-radius: 5px;
+  padding-inline: 8px;
+  color: var(--text-secondary);
+}
+
+/* ============================================================================
+   2. TOPBAR TABS — SLEEK PILLS WITHOUT HARSH GREEN BOTTOM LINE
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab {
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  transition: background-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab:not(.active):hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.active,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.active:hover {
+  border: 0;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-pill);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.active::after {
+  display: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab .tab-close {
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab:hover .tab-close,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.active .tab-close,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab:focus-within .tab-close {
+  opacity: 1;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab-close:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .terminal-entry-close:hover:not(:disabled) {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .session-tab-action,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .terminal-target-summary {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .session-tab-action:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .session-tab-action.open,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .terminal-target-summary:hover,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .terminal-target-summary[aria-expanded='true'] {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* ============================================================================
+   3. CONNECTION SIDEBAR — CLEAN CARDS & REFINED ACTIONS
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) .connection-sidebar .connection-create-button,
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-new-config {
+  height: 27px;
+  min-height: 27px;
+  padding-inline: 9px;
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-pill);
+  font-weight: 500;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .connection-sidebar .connection-create-button .ui-icon,
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-new-config .ui-icon {
+  width: 13px;
+  height: 13px;
+  color: var(--accent);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .connection-sidebar .connection-create-button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-new-config:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .connection-sidebar .connection-search .search-input,
+.app-shell:is(.theme-light, .theme-dark) .settings-search,
+.app-shell:is(.theme-light, .theme-dark) .session-search {
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-chrome);
+  color: var(--text-primary);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-search input,
+.app-shell:is(.theme-light, .theme-dark) .session-search input,
+.app-shell:is(.theme-light, .theme-dark) .file-location-value > input {
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-primary);
+  box-shadow: none;
+  padding: 0;
+  text-overflow: ellipsis;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-search input:focus,
+.app-shell:is(.theme-light, .theme-dark) .session-search input:focus,
+.app-shell:is(.theme-light, .theme-dark) .file-location-value > input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .connection-sidebar .connection-search .search-input:focus,
+.app-shell:is(.theme-light, .theme-dark) .settings-search:focus-within,
+.app-shell:is(.theme-light, .theme-dark) .session-search:focus-within,
+.app-shell:is(.theme-light, .theme-dark) .file-location-value:focus-within {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.server-list {
+  gap: 3px;
+  padding: 6px 8px 12px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card {
+  --connection-row-surface: var(--bg-panel);
+  min-height: 54px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 130ms ease, border-color 130ms ease, box-shadow 130ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card:hover {
+  --connection-row-surface: var(--bg-hover);
+  border-color: transparent;
+  background: var(--bg-hover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card.active {
+  --connection-row-surface: var(--bg-chrome);
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card .card-actions {
+  top: 6px;
+  right: 6px;
+  border-radius: 6px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card .card-actions .icon-button.connect .ui-icon path,
+.app-shell:is(.theme-light, .theme-dark) .server-card .card-actions .icon-button.connect .ui-icon polygon {
+  fill: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card .card-actions .icon-button {
+  border-radius: 6px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .server-card .card-actions .icon-button.connect:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ============================================================================
+   4. WORKSPACE RESIZER — REMOVE STRAY PERMANENT BLACK BAR ARTIFACT
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) .workspace-resizer::after {
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  border-radius: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-resizer:hover::after,
+.app-shell:is(.theme-light, .theme-dark) .workspace-resizer:focus-visible::after,
+.app-shell:is(.theme-light, .theme-dark).workspace-is-resizing .workspace-resizer::after {
+  opacity: 1;
+  background: var(--accent);
+}
+
+/* ============================================================================
+   5. RIGHT WORKSPACE & AI PANEL
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) .right-panel,
+.app-shell:is(.theme-light, .theme-dark) .workspace-panel {
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-bar {
+  min-height: 40px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--bg-track);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs button {
+  height: 26px;
+  min-height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs button:not(.active):hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs button.active,
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs button.active:hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs button.active .ui-icon {
+  color: var(--accent);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .workspace-tabs button.active::after {
+  display: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .assistant-panel.ai-chat-panel {
+  --chat-surface: var(--bg-panel);
+  --chat-elevated: var(--bg-elevated);
+  --chat-code: var(--bg-canvas);
+  --chat-subtle: var(--bg-canvas);
+  --chat-text: var(--text-primary);
+  --chat-muted: var(--text-secondary);
+  --chat-disabled: var(--text-muted);
+  --chat-line: var(--border-subtle);
+  --chat-hover: var(--bg-hover);
+  --chat-user: var(--bg-elevated);
+  --chat-accent: var(--accent-text);
+  --chat-accent-soft: var(--accent-soft);
+  --chat-danger: var(--danger);
+  --chat-danger-soft: var(--danger-soft);
+  --chat-warning: var(--warning);
+  --chat-warning-soft: var(--warning-soft);
+  --chat-warning-line: var(--warning-border);
+  --chat-input-surface: var(--bg-elevated);
+  --chat-input-accent: var(--accent);
+  background: var(--bg-panel);
+}
+
+.theme-light .ai-chat-panel {
+  --chat-code: #f6f8fa;
+  --chat-user: #f2f4f7;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head {
+  min-height: 36px;
+  padding: 4px var(--chat-gutter) 0;
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-input-shell {
+  border: 1px solid var(--border-default);
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-hover);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:active:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-active);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-popover {
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-popover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-search {
+  margin: 8px 8px 4px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-list {
+  padding: 4px 6px 6px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-row {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-row:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-row.active {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-row.active strong {
+  color: var(--accent-text);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-latest {
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-popover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-latest:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--bg-chrome);
+  color: var(--accent-text);
+}
+
+/* ============================================================================
+   6. SFTP / FILES VIEW — ELIMINATE BOXY BUTTONS & EXCEL TABLE LINES
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) .session-files-view,
+.app-shell:is(.theme-light, .theme-dark) .files-panel {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-workspace-head {
+  min-height: 42px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .transfer-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--bg-track);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .transfer-mode-tabs button {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .transfer-mode-tabs button:not(.active):hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .transfer-mode-tabs button.active,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .transfer-mode-tabs button.active:hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace-tools button,
+.app-shell:is(.theme-light, .theme-dark) .file-pane-location .icon-button,
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions .icon-button,
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions > button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  border-radius: 6px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-workspace-tools button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-pane-location .icon-button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions .icon-button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions > button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace-tools {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-connection-status,
+.app-shell:is(.theme-light, .theme-dark) .file-operation-notice {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-browsers {
+  padding: 0;
+  background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-browsers .file-browser-pane {
+  border: 0;
+  border-radius: 0;
+  background: var(--bg-canvas);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-heading {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-location {
+  padding: 6px 8px 4px;
+  background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-location-value {
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions {
+  padding: 2px 8px 6px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-search input {
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-resizer {
+  background: var(--border-subtle);
+  border-radius: 0;
+  margin-block: 0;
+  width: 1px;
+  justify-self: center;
+  transition: background-color 150ms ease, width 150ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-resizer:hover,
+.app-shell:is(.theme-light, .theme-dark) .file-pane-resizer:focus-visible {
+  width: 3px;
+  background: var(--accent);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-grid-head {
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid {
+  background: var(--bg-canvas);
+  padding-block: 3px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row {
+  margin: 1px 6px;
+  padding: 0 8px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover {
+  background: var(--bg-hover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.directory.active {
+  background: var(--accent-soft);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-footer {
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+/* ============================================================================
+   7. HISTORY, SCRIPTS, SETTINGS, OVERLAYS & SCROLLBARS
+   ============================================================================ */
+.app-shell:is(.theme-light, .theme-dark) .history-panel,
+.app-shell:is(.theme-light, .theme-dark) .history-head,
+.app-shell:is(.theme-light, .theme-dark) .history-toolbar,
+.app-shell:is(.theme-light, .theme-dark) .history-list {
+  background: var(--bg-panel);
+  border-color: var(--border-subtle);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-view-tab {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-view-tab[aria-selected="true"] {
+  border-color: transparent;
+  background: var(--bg-track);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-toolbar input {
+  border-color: var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-row {
+  margin: 1px 6px;
+  border-bottom: 0;
+  border-radius: 7px;
+  background: transparent;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-row:hover {
+  background: var(--bg-hover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-row code {
+  color: var(--text-primary);
+  font-size: var(--font-sm);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-row span,
+.app-shell:is(.theme-light, .theme-dark) .history-row .history-frequency,
+.app-shell:is(.theme-light, .theme-dark) .history-status {
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-actions .icon-button {
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-actions .history-action-fill {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-actions .history-action-fill:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent-text);
+}
+
+/* Script workbench */
+.app-shell:is(.theme-light, .theme-dark) .script-panel,
+.app-shell:is(.theme-light, .theme-dark) .script-generate,
+.app-shell:is(.theme-light, .theme-dark) .script-library,
+.app-shell:is(.theme-light, .theme-dark) .script-preview,
+.app-shell:is(.theme-light, .theme-dark) .script-workbench,
+.app-shell:is(.theme-light, .theme-dark) .script-conversation,
+.app-shell:is(.theme-light, .theme-dark) .script-conversation-head,
+.app-shell:is(.theme-light, .theme-dark) .script-conversation .script-replies-list,
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose,
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose {
+  background: var(--bg-panel);
+  border-color: var(--border-subtle);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-generate .script-draft-card,
+.app-shell:is(.theme-light, .theme-dark) .script-library-editor {
+  border-color: var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-canvas);
+  box-shadow: var(--shadow-card);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-editor-toolbar,
+.app-shell:is(.theme-light, .theme-dark) .script-editor-statusbar {
+  border-color: var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-editor-shell {
+  border-color: var(--border-subtle);
+  background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-line-rail {
+  border-right-color: var(--border-subtle);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-head .script-primary-actions > .text-button:not(.record-action):not(.danger) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-head .script-primary-actions > .text-button:not(.record-action):not(.danger):hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-head .script-primary-actions > .text-button.primary-action,
+.app-shell:is(.theme-light, .theme-dark) .script-head .script-primary-actions > .text-button.primary-action:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-head .record-action {
+  border-color: var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-head .icon-button,
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .icon-button:not(.script-run-button) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-head .icon-button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .icon-button:not(.script-run-button):hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-hover);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:active:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-active);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:disabled {
+  border-color: transparent;
+  background: var(--bg-track);
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--accent-solid-hover);
+  color: var(--accent-on-solid);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button:disabled,
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button:disabled {
+  border-color: transparent;
+  background: var(--bg-track);
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-recorder {
+  border-left-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+/* Settings sidebar elevated tab pills & clean cards */
+.app-shell:is(.theme-light, .theme-dark) .settings-hub {
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-track);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab {
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab:not(.active):hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab.active,
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab.active:hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-pill);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab.active .settings-option-icon {
+  color: var(--accent);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-center > .settings-section {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 2px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-field input:not([type="checkbox"]):not([type="radio"]) {
+  height: var(--control-h, 32px);
+  padding: 0 10px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .agent-manual-add {
+  align-items: center;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .agent-manual-add button {
+  height: var(--control-h, 32px);
+  padding-inline: 12px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-card.active {
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+  box-shadow: none;
+}
+
+/* Teleported & modal-scoped polish: password toggle, AI config modal, quick commands modal */
+:root:is(.theme-light, .theme-dark) .password-visibility-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+:root:is(.theme-light, .theme-dark) .password-visibility-button:hover:not(:disabled),
+:root:is(.theme-light, .theme-dark) .password-visibility-button:focus-visible {
+  border-color: transparent;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .ai-config-modal .ai-config {
+  border-bottom: 0;
+  background: transparent;
+  padding: 14px 16px 16px;
+}
+
+:root:is(.theme-light, .theme-dark) .ai-config .config-grid label > span,
+:root:is(.theme-light, .theme-dark) .ai-config .config-footer {
+  color: var(--text-secondary);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-row {
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-row input {
+  border-color: var(--border-default);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-row-actions .icon-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-row-actions .icon-button:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-summary,
+:root:is(.theme-light, .theme-dark) .quick-command-recommendations {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border-subtle));
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-recommendation-head span {
+  color: var(--text-secondary);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-recommendation {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border-default));
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-recommendation:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* Modals, Popovers, Context Menus & Toasts */
+.modal-backdrop {
+  background: rgba(6, 8, 12, 0.52);
+  backdrop-filter: blur(6px);
+}
+
+:root[data-theme="light"] .modal-backdrop,
+.theme-light .modal-backdrop {
+  background: rgba(15, 23, 42, 0.30);
+}
+
+.modal,
+.theme-light .modal,
+.history-preview-modal,
+.remote-file-editor-modal {
+  border-color: var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-modal);
+}
+
+.modal-head,
+.theme-light .modal-head,
+.history-preview-modal .modal-head,
+.history-preview-actions,
+.quick-command-actions,
+.profile-editor-actions,
+.remote-file-editor-modal .modal-actions {
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+.modal-head strong,
+.theme-light .modal-head strong {
+  color: var(--text-primary);
+}
+
+.modal-head span,
+.theme-light .modal-head span {
+  color: var(--text-secondary);
+}
+
+.context-menu,
+.theme-light .context-menu,
+.terminal-tabs-popover,
+.file-location-menu,
+.file-task-center,
+.file-context-menu {
+  border-color: var(--border-default);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-popover);
+}
+
+.app-toast,
+.theme-light .app-toast {
+  border-color: var(--border-default);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-popover);
+}
+
+.app-toast.success { border-left-color: var(--accent); }
+.app-toast.warning { border-left-color: var(--warning); }
+.app-toast.error { border-left-color: var(--danger); }
+.app-toast small,
+.theme-light .app-toast small { color: var(--text-secondary); }
+
+/* Hide obsolete floating handle */
+.workspace-open-handle {
+  display: none !important;
+}
+
+/* Windows subtle thin scrollbars */
+:root[data-platform="windows"] * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
+:root[data-platform="windows"] *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-platform="windows"] *::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+  background-clip: padding-box;
+}
+
+:root[data-platform="windows"] *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(148, 163, 184, 0.48);
+}
+
+:root[data-platform="windows"][data-theme="light"] * {
+  scrollbar-color: rgba(71, 85, 105, 0.26) transparent;
+}
+
+:root[data-platform="windows"][data-theme="light"] *::-webkit-scrollbar-thumb {
+  background-color: rgba(71, 85, 105, 0.26);
+}
+
+:root[data-platform="windows"][data-theme="light"] *::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(71, 85, 105, 0.44);
+}

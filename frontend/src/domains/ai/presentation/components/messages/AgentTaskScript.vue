@@ -2,12 +2,14 @@
 import { computed, ref, watch } from 'vue'
 import type { TaskScriptSource, TaskScriptDraft } from '../../../../scripts/types'
 import { createTaskScriptDraft, taskScriptCandidates, taskScriptEnvironmentKey } from '../../../../scripts/index'
+import UiSelect from '../../../../../shared/ui/UiSelect.vue'
 const props = defineProps<{ source: TaskScriptSource }>()
 const emit = defineEmits<{ create: [draft: TaskScriptDraft]; close: [] }>()
 const selectedScope = ref(''), selectedIds = ref<string[]>([])
 const fileActions = { create: '新建', replace: '修改', delete: '删除', verify: '核验' }
 const candidates = computed(() => taskScriptCandidates(props.source))
 const scopes = computed(() => [...new Map(candidates.value.filter(item => item.eligible).map(({ step }) => [taskScriptEnvironmentKey(step.environment!), step.environment!])).entries()])
+const scopeOptions = computed(() => scopes.value.map(([key, scope]) => ({ value: key, label: `${scope.profileId} · ${scope.user} · ${scope.environmentScope}` })))
 watch(() => props.source, () => { selectedScope.value = scopes.value[0]?.[0] ?? '' }, { immediate: true })
 watch(selectedScope, () => { selectedIds.value = candidates.value.filter(item => item.eligible && taskScriptEnvironmentKey(item.step.environment!) === selectedScope.value).slice(0, 64).map(item => item.step.id) }, { immediate: true })
 const result = computed(() => {
@@ -18,7 +20,7 @@ const result = computed(() => {
 <template>
   <section class="agent-task-script" aria-label="选择任务脚本步骤">
     <strong>整理为脚本草稿</strong>
-    <label v-if="scopes.length">目标范围<select v-model="selectedScope"><option v-for="[key, scope] in scopes" :key="key" :value="key">{{ scope.profileId }} · {{ scope.user }} · {{ scope.environmentScope }}</option></select></label>
+    <label v-if="scopes.length">目标范围<UiSelect v-model="selectedScope" :options="scopeOptions" aria-label="目标范围" /></label>
     <p>按原顺序整理成功命令和文件变更，目录、服务名和文件路径可填写参数。文件写入先检查基线；命令凭据通过目标环境变量提供，敏感文件内容通过外部文件提供。</p>
     <label v-for="item in candidates" :key="item.step.id" class="task-script-choice">
       <input v-model="selectedIds" type="checkbox" :value="item.step.id" :disabled="!item.eligible || taskScriptEnvironmentKey(item.step.environment!) !== selectedScope" />

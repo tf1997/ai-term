@@ -8,6 +8,8 @@ import type { AppUserSettings } from '../../domain/settings'
 import { createDefaultUserSettings, LINUX_SYSTEM_TERMINAL_FONT_FAMILY, MAX_AGENT_COMMAND_TIMEOUT_SEC, MAX_TERMINAL_FONT_SIZE, MIN_AGENT_COMMAND_TIMEOUT_SEC, MIN_TERMINAL_FONT_SIZE, normalizeUserSettings, SYSTEM_TERMINAL_FONT_FAMILY } from '../../domain/userSettings'
 import { AiConfigPanel } from '../../../ai/views'
 import UiIcon from '../../../../shared/ui/UiIcon.vue'
+import UiSelect from '../../../../shared/ui/UiSelect.vue'
+import type { UiSelectOption } from '../../../../shared/ui/UiSelect.vue'
 
 type SettingsSection = 'ai' | 'terminal' | 'agent' | 'application'
 const platform = desktopPlatform()
@@ -47,6 +49,51 @@ const draft = reactive<AppUserSettings>({ ...props.settings })
 const savedLinuxFont = computed(() => linuxPlatform && ![
   LINUX_SYSTEM_TERMINAL_FONT_FAMILY, 'JetBrains Mono, Consolas, monospace', 'Fira Code, Consolas, monospace'
 ].includes(draft.terminalFontFamily))
+
+const terminalFontOptions = computed<UiSelectOption[]>(() => {
+  const options: UiSelectOption[] = []
+  if (windowsPlatform) {
+    options.push({
+      value: '"Cascadia Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace',
+      label: 'Windows 优化 Cascadia Mono（推荐）'
+    })
+  }
+  options.push({
+    value: linuxPlatform ? LINUX_SYSTEM_TERMINAL_FONT_FAMILY : SYSTEM_TERMINAL_FONT_FAMILY,
+    label: '系统等宽'
+  })
+  if (!linuxPlatform) {
+    options.push({ value: 'Cascadia Mono, Cascadia Code, Consolas, monospace', label: 'Cascadia Mono' })
+    options.push({ value: 'Consolas, Lucida Console, monospace', label: 'Consolas' })
+  }
+  options.push({ value: 'JetBrains Mono, Consolas, monospace', label: 'JetBrains Mono（内置）' })
+  options.push({ value: 'Fira Code, Consolas, monospace', label: 'Fira Code（内置）' })
+  if (!linuxPlatform) {
+    options.push({ value: 'Menlo, Monaco, Consolas, monospace', label: 'Menlo / Monaco' })
+  }
+  if (savedLinuxFont.value) {
+    options.push({
+      value: draft.terminalFontFamily,
+      label: `${draft.terminalFontFamily.split(',')[0]}（已保存，需系统安装）`
+    })
+  }
+  return options
+})
+
+const defaultShellOptions: UiSelectOption[] = [
+  { value: 'system', label: '跟随系统' },
+  { value: 'powershell', label: 'PowerShell' },
+  { value: 'cmd', label: 'cmd.exe' },
+  { value: 'bash', label: 'bash/zsh' }
+]
+
+const terminalThemeOptions: UiSelectOption[] = [
+  { value: 'midnight', label: 'Obsidian（默认）', description: '中性石墨底色，与深色界面无缝融合' },
+  { value: 'tokyo-night', label: 'Tokyo Night', description: '经典深蓝靛色调，高可读语法对比' },
+  { value: 'catppuccin', label: 'Catppuccin Mocha', description: '柔和低疲劳粉彩配色' },
+  { value: 'one-dark', label: 'One Dark Pro', description: '经典编辑器高对比配色' },
+  { value: 'matrix', label: 'Emerald Matrix', description: '深翠终端配色' }
+]
 
 const settingsGroups: Array<{
   key: SettingsSection
@@ -222,16 +269,7 @@ function agentEntryMeta(entry: AgentAllowlistEntry) {
         <div class="terminal-settings-form">
           <label class="settings-field">
             <span>字体</span>
-            <select v-model="draft.terminalFontFamily" aria-label="选择终端字体" @change="saveSettings">
-              <option v-if="windowsPlatform" value="&quot;Cascadia Mono&quot;, &quot;Cascadia Code&quot;, &quot;JetBrains Mono&quot;, Consolas, monospace">Windows 优化 Cascadia Mono（推荐）</option>
-              <option :value="linuxPlatform ? LINUX_SYSTEM_TERMINAL_FONT_FAMILY : SYSTEM_TERMINAL_FONT_FAMILY">系统等宽</option>
-              <option v-if="!linuxPlatform" value="Cascadia Mono, Cascadia Code, Consolas, monospace">Cascadia Mono</option>
-              <option v-if="!linuxPlatform" value="Consolas, Lucida Console, monospace">Consolas</option>
-              <option value="JetBrains Mono, Consolas, monospace">JetBrains Mono（内置）</option>
-              <option value="Fira Code, Consolas, monospace">Fira Code（内置）</option>
-              <option v-if="!linuxPlatform" value="Menlo, Monaco, Consolas, monospace">Menlo / Monaco</option>
-              <option v-if="savedLinuxFont" :value="draft.terminalFontFamily">{{ draft.terminalFontFamily.split(',')[0] }}（已保存，需系统安装）</option>
-            </select>
+            <UiSelect v-model="draft.terminalFontFamily" :options="terminalFontOptions" aria-label="选择终端字体" @change="saveSettings" />
             <small>切换后立即生效。内置字体无需安装。</small>
           </label>
           <label class="settings-field inline">
@@ -239,13 +277,13 @@ function agentEntryMeta(entry: AgentAllowlistEntry) {
             <input v-model.number="draft.terminalFontSize" type="number" :min="MIN_TERMINAL_FONT_SIZE" :max="MAX_TERMINAL_FONT_SIZE" @change="saveSettings" />
           </label>
           <label class="settings-field">
+            <span>深色终端配色</span>
+            <UiSelect v-model="draft.terminalTheme" :options="terminalThemeOptions" aria-label="选择终端配色" @change="saveSettings" />
+            <small>浅色模式下自动联动 Porcelain Light 清透配色。</small>
+          </label>
+          <label class="settings-field">
             <span>默认 Shell 偏好</span>
-            <select v-model="draft.defaultShell">
-              <option value="system">跟随系统</option>
-              <option value="powershell">PowerShell</option>
-              <option value="cmd">cmd.exe</option>
-              <option value="bash">bash/zsh</option>
-            </select>
+            <UiSelect v-model="draft.defaultShell" :options="defaultShellOptions" aria-label="默认 Shell 偏好" @change="saveSettings" />
             <small>当前仅保存偏好，后续接入本地终端启动命令。</small>
           </label>
         </div>
@@ -341,7 +379,7 @@ function agentEntryMeta(entry: AgentAllowlistEntry) {
 
         <label class="settings-search">
           <UiIcon name="search" size="14" />
-          <input v-model="aiConfigSearch" type="search" placeholder="搜索 AI 配置、模型或地址" aria-label="搜索 AI 配置" />
+          <input v-model="aiConfigSearch" type="search" placeholder="搜索 AI 配置或模型" aria-label="搜索 AI 配置" />
         </label>
 
         <div class="settings-config-list">

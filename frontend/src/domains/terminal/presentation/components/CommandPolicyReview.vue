@@ -185,7 +185,7 @@ onBeforeUnmount(() => { explainEpoch += 1; if (returnFocus?.isConnected) returnF
   --policy-warning-bg: #e5b5670d;
   --policy-danger: #f29b9b;
   --policy-danger-bg: #f29b9b0d;
-  --policy-action-text: #09291a;
+  --policy-action-text: #ffffff;
   position: fixed;
   inset: 0;
   z-index: 2201;
@@ -291,8 +291,9 @@ summary::-webkit-details-marker { display: none; }
 .policy-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; font-size: 12px; font-weight: 500; border-radius: 7px; }
 .policy-cancel { min-width: 76px; border: 1px solid var(--policy-line); background: var(--policy-surface); color: var(--policy-text); }
 .policy-cancel:hover { border-color: var(--policy-muted); background: var(--policy-subtle); }
-.primary-button { min-width: 144px; border: 1px solid transparent; background: var(--workbench-accent); color: var(--policy-action-text); }
-.primary-button:hover:not(:disabled) { background: var(--workbench-accent-strong); color: var(--policy-action-text); }
+.primary-button { min-width: 144px; border: 1px solid transparent; background: var(--accent-solid, var(--workbench-accent)); color: var(--policy-action-text); }
+.primary-button:hover:not(:disabled) { border-color: transparent; background: var(--accent-solid-hover, var(--workbench-accent-strong)); color: var(--policy-action-text); }
+.primary-button:active:not(:disabled) { border-color: transparent; background: var(--accent-solid-active, var(--workbench-accent-strong)); color: var(--policy-action-text); }
 .primary-button:disabled { opacity: 1; border-color: var(--policy-line); background: var(--policy-subtle); color: var(--policy-muted); }
 .policy-review-dialog :is(button, input, summary, a):focus-visible { outline: 2px solid var(--workbench-accent); outline-offset: 3px; }
 .policy-source:focus-visible { outline: 2px solid var(--workbench-accent); outline-offset: -2px; }

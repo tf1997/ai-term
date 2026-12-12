@@ -86,8 +86,12 @@
   color: var(--workbench-muted);
   box-shadow: none;
 }
-.script-workspace .icon-button:hover:not(:disabled),
+.script-workspace .icon-button:not(.script-run-button):hover:not(:disabled),
 .script-library-popover .icon-button:hover:not(:disabled) { background: var(--workbench-hover); color: var(--workbench-text); }
+.script-workspace .script-run-button:not(:disabled) { border-color: transparent; background: var(--accent-solid, var(--workbench-action-bg)); color: var(--accent-on-solid, var(--workbench-action-text)); }
+.script-workspace .script-run-button:hover:not(:disabled) { border-color: transparent; background: var(--accent-solid-hover, var(--workbench-action-hover)); color: var(--accent-on-solid, var(--workbench-action-text)); }
+.script-workspace .script-run-button:active:not(:disabled) { border-color: transparent; background: var(--accent-solid-active, var(--workbench-action-active)); color: var(--accent-on-solid, var(--workbench-action-text)); }
+.script-workspace .script-run-button:disabled { border-color: transparent; background: var(--bg-track, var(--workbench-hover)); color: var(--text-muted, var(--workbench-disabled)); opacity: 1; }
 .script-workspace .icon-button:focus-visible,
 .script-library-popover .icon-button:focus-visible { outline: 2px solid var(--workbench-muted); outline-offset: 1px; box-shadow: none; }
 .script-workspace .icon-button[aria-expanded="true"] { color: var(--workbench-accent-strong); background: var(--workbench-accent-soft); }

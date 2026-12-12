@@ -1,4 +1,4 @@
-﻿import { readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..', '..')
@@ -222,7 +222,7 @@ assert(
 
 assert(
   styles.includes('--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"') &&
-    styles.includes('--font-sans: "Noto Sans SC Variable", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI"') &&
+    styles.includes('--font-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC Variable", "Microsoft YaHei UI"') &&
     styles.includes('--font-xs: 11px;') &&
     styles.includes('--font-sm: 12px;') &&
     styles.includes('--font-md: 13px;') &&
@@ -243,12 +243,12 @@ assert(
     settingsSidebar.includes('createDefaultUserSettings(platform)') &&
     terminalPane.includes("fontWeight: '400' as const") &&
     terminalPane.includes("fontWeightBold: '600' as const"),
-  'macOS must keep native typography while Windows uses native UI fonts without enlarging the shared UI scale, balanced terminal line spacing, and real bundled terminal weights.'
+  'macOS must keep native typography while Windows prioritizes ClearType Segoe UI Variable for Latin/digits with Noto Sans SC CJK fallback, balanced terminal line spacing, and real bundled terminal weights.'
 )
 
 assert(
   uiIcon.includes("| 'info'") &&
-    uiIcon.includes("name === 'info'") &&
+    uiIcon.includes('info: Info') &&
     appShell.includes('title="&#20851;&#20110; AI Term"') &&
     appShell.includes('aria-label="&#20851;&#20110; AI Term"') &&
     appShell.includes('<UiIcon name="info" />') &&
@@ -394,7 +394,7 @@ function lightThemeCustomProperties() {
   const variables = new Map()
   for (const declarations of cssDeclarationBlocks('.app-shell.theme-light')) {
     for (const [property, value] of declarations.entries()) {
-      if (property.startsWith('--light-')) variables.set(property, value)
+      if (property.startsWith('--')) variables.set(property, value)
     }
   }
   return variables
@@ -2135,7 +2135,7 @@ assert(
     !appShell.includes('toggle-right') &&
     !appShell.includes('top-actions') &&
     appShell.includes('session-tools-toggle') &&
-    appShell.includes(':aria-expanded="!rightCollapsed"') &&
+    appShell.includes(":aria-expanded=\"activeView === 'terminal' && !rightCollapsed\"") &&
     appShell.includes('@click="rightCollapsed = !rightCollapsed"') &&
     appShell.includes(':active-tab="workspacePanelTab"') &&
     !workspacePanel.includes('workspace-close'),
@@ -3053,8 +3053,7 @@ assert(
     !settingsSidebar.includes('\u7f51\u7edc\u4e0e\u4ee3\u7406') &&
     settingsSidebar.includes('\u9009\u62e9\u7ec8\u7aef\u5b57\u4f53') &&
     settingsSidebar.includes('Cascadia Mono') &&
-    !settingsSidebar.includes('\u7ec8\u7aef\u4e3b\u9898') &&
-    !settingsSidebar.includes('v-model="draft.terminalTheme"') &&
+    settingsSidebar.includes('v-model="draft.terminalTheme"') &&
     !settingsSidebar.includes('\u5b89\u5168\u4e0e\u5bc6\u94a5') &&
     !settingsSidebar.includes('\u66f4\u65b0\u4e0e\u6570\u636e') &&
     !settingsSidebar.includes("activeSection === 'network'") &&
@@ -3089,8 +3088,8 @@ assert(
     styles.includes('.settings-empty') &&
     styles.includes('.app-toast') &&
     styles.includes('.toast-stack') &&
-    styles.includes('top: 72px;'),
-  'Settings center must keep the visible settings surface focused, use selectable terminal fonts, hide terminal theme and network proxy controls, and retain shared toasts.'
+    styles.includes('top: 52px;'),
+  'Settings center must keep the visible settings surface focused, use selectable terminal fonts and curated dark terminal themes, hide network proxy controls, and retain shared toasts.'
 )
 
 assert(
@@ -3129,8 +3128,8 @@ assert(
     fileBrowserPane.includes('import UiIcon') &&
     fileBrowserPane.includes("'upload' : 'download'") &&
     fileBrowserPane.includes(`UiIcon :name="entry.isDir ? 'folder' : 'file'"`) &&
-    uiIcon.includes("name === 'file'") &&
-    uiIcon.includes("name === 'pin'") &&
+    uiIcon.includes('file: FileText') &&
+    uiIcon.includes('pin: Pin') &&
     commandHistoryPanel.includes('name="pin"'),
   'AI, script, SFTP, and history surfaces must use UiIcon for common action buttons instead of fragile character glyphs.'
 )
@@ -3156,8 +3155,8 @@ assert(
     terminalPane.includes("props.appTheme === 'light' ? 'light'") &&
     uiIcon.includes("| 'sun'") &&
     uiIcon.includes("| 'moon'") &&
-    uiIcon.includes("name === 'sun'") &&
-    uiIcon.includes("name === 'moon'") &&
+    uiIcon.includes('sun: Sun') &&
+    uiIcon.includes('moon: Moon') &&
     styles.includes('/* Application light theme. */') &&
     styles.includes('/* Design-taste light theme refinement. */') &&
     styles.includes('/* Workspace separation polish. */') &&

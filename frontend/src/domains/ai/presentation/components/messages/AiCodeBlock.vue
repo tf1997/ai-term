@@ -216,7 +216,7 @@ onBeforeUnmount(() => {
 .tool-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--code-block-inset, 12px); border-bottom: 1px solid var(--chat-line, var(--workbench-line)); }
 .tool-preview-header strong { min-width: 0; font-weight: var(--ai-weight-strong); font-size: var(--ai-font-heading); overflow-wrap: anywhere; line-height: var(--ai-leading-heading); }
 .tool-preview-actions { display: flex; align-items: center; gap: 6px; }
-.tool-preview-options { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px var(--code-block-inset, 12px); color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
+.tool-preview-options { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px var(--code-block-inset, 12px); border-bottom: 1px solid var(--border-subtle, var(--chat-line, var(--workbench-line))); background: var(--bg-chrome, var(--chat-surface, var(--workbench-panel-strong))); color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .tool-preview-options label { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; line-height: var(--ai-leading-ui); cursor: pointer; }
 .tool-preview-options input[type='checkbox'] { appearance: auto; display: inline-block; width: 14px; height: 14px; flex: 0 0 14px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; accent-color: var(--chat-accent, var(--workbench-accent)); }
 .tool-preview-body { display: flex; flex: 0 1 auto; min-height: 0; overflow: hidden; }

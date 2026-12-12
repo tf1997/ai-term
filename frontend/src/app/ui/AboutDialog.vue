@@ -24,19 +24,16 @@ interface AboutSignal {
 }
 
 const APP_VERSION = '0.4.4'
-
 const APP_CHANNEL = 'Stable'
-
 const APP_LICENSE = 'Apache-2.0'
-
 const APP_AUTHOR = 'tf1997 & gpt-6-astra & gpt-5.5 & gpt-5.6-sol'
 
 const aboutSignals: AboutSignal[] = [
-  { icon: 'terminal', label: 'Terminal Core', value: 'PTY / SSH' },
-  { icon: 'ai', label: 'AI Runtime', value: 'Command / Script' },
-  { icon: 'network', label: 'Transfer Mesh', value: 'SFTP / Bastion' },
-  { icon: 'shield', label: 'Safety Layer', value: 'Keys / Risk' },
-  { icon: 'database', label: 'Local Store', value: 'SQLite / Keychain' }
+  { icon: 'terminal', label: '终端核心', value: 'PTY / SSH · WebGL 渲染' },
+  { icon: 'ai', label: 'AI 协作', value: 'Chat / Agent / 脚本工作台' },
+  { icon: 'network', label: '文件传输', value: 'SFTP / 堡垒机路由' },
+  { icon: 'shield', label: '安全控制', value: '命令审批 · 风险识别' },
+  { icon: 'database', label: '本地存储', value: 'SQLite · 系统钥匙串' }
 ]
 
 async function copyAboutInfo() {
@@ -65,102 +62,279 @@ async function copyAboutInfo() {
 </script>
 
 <template>
-    <div class="modal-backdrop about-backdrop" role="presentation" @click.self="closeAboutPage">
-      <section class="modal about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" aria-describedby="about-summary">
-        <div class="modal-head about-head">
-          <div>
-            <strong id="about-title">关于 AI Term</strong>
-            <span>v{{ APP_VERSION }} · {{ APP_CHANNEL }} · {{ APP_LICENSE }}</span>
+  <div class="modal-backdrop about-backdrop-modern" role="presentation" @click.self="closeAboutPage">
+    <section
+      class="modal about-card-modern"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="about-title"
+      aria-describedby="about-summary"
+    >
+      <header class="about-card-head">
+        <div class="about-identity">
+          <img class="about-logo" src="/icon.svg" alt="" aria-hidden="true" />
+          <div class="about-title-group">
+            <div class="about-title-row">
+              <h2 id="about-title">AI Term</h2>
+              <span class="about-pill accent">v{{ APP_VERSION }}</span>
+              <span class="about-pill">{{ APP_CHANNEL }}</span>
+              <span class="about-pill">{{ APP_LICENSE }}</span>
+            </div>
+            <p id="about-summary">面向服务器操作的现代 AI 终端工作台</p>
           </div>
-          <button class="icon-button" type="button" title="关闭" aria-label="关闭" @click="closeAboutPage"><UiIcon name="close" /></button>
         </div>
-        <div class="about-body">
-          <section class="about-hero">
-            <div class="about-copy">
-              <span class="about-kicker">AI TERM / SECURE OPS</span>
-              <h2>AI Term</h2>
-              <p id="about-summary">面向服务器操作的 AI 终端工作台。</p>
-              <div class="about-version-strip" aria-label="版本信息">
-                <span>v{{ APP_VERSION }}</span>
-                <span>{{ APP_CHANNEL }}</span>
-                <span>{{ APP_LICENSE }}</span>
-              </div>
-              <div class="about-source" aria-label="作者">
-                <span>Author {{ APP_AUTHOR }}</span>
-              </div>
+        <button class="icon-button about-close-btn" type="button" title="关闭" aria-label="关闭" @click="closeAboutPage">
+          <UiIcon name="close" size="15" />
+        </button>
+      </header>
+
+      <div class="about-card-body">
+        <section class="about-metrics" aria-label="运行信息">
+          <article v-for="item in aboutRuntimeStats" :key="item.label" class="about-metric-item">
+            <span>{{ item.label }}</span>
+            <strong>{{ item.value }}</strong>
+          </article>
+        </section>
+
+        <section class="about-capabilities" aria-label="核心能力">
+          <article v-for="item in aboutSignals" :key="item.label" class="about-capability-item">
+            <span class="about-capability-icon">
+              <UiIcon :name="item.icon" size="15" />
+            </span>
+            <div class="about-capability-copy">
+              <strong>{{ item.label }}</strong>
+              <small>{{ item.value }}</small>
             </div>
-            <div class="about-visual" aria-hidden="true">
-              <div class="about-visual-top">
-                <span />
-                <span />
-                <span />
-              </div>
-              <div class="about-scan-grid">
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-                <i />
-              </div>
-              <div class="about-terminal-lines">
-                <span>$ ai-term boot --workspace</span>
-                <span>ssh route ........... online</span>
-                <span>sftp mesh ........... ready</span>
-                <span>script guard ........ armed</span>
-              </div>
-            </div>
-          </section>
-          <section class="about-runtime" aria-label="运行信息">
-            <article v-for="item in aboutRuntimeStats" :key="item.label">
-              <span>{{ item.label }}</span>
-              <strong>{{ item.value }}</strong>
-            </article>
-          </section>
-          <section class="about-signal-grid" aria-label="能力矩阵">
-            <article v-for="item in aboutSignals" :key="item.label" class="about-signal">
-              <span class="about-signal-icon"><UiIcon :name="item.icon" /></span>
-              <div>
-                <strong>{{ item.label }}</strong>
-                <small>{{ item.value }}</small>
-              </div>
-            </article>
-          </section>
-          <section class="about-command-panel" aria-label="运行摘要">
-            <div class="about-command-head">
-              <span>runtime://summary</span>
-              <strong>ready</strong>
-            </div>
-            <div class="about-build-grid">
-              <article>
-                <span>Version</span>
-                <strong>{{ APP_VERSION }}</strong>
-              </article>
-              <article>
-                <span>Channel</span>
-                <strong>{{ APP_CHANNEL }}</strong>
-              </article>
-              <article>
-                <span>Theme</span>
-                <strong>{{ appTheme }}</strong>
-              </article>
-              <article>
-                <span>Workspace</span>
-                <strong>{{ rightCollapsed ? 'compact' : workspacePanelTab }}</strong>
-              </article>
-            </div>
-          </section>
-        </div>
-        <div class="modal-actions about-actions">
-          <button type="button" @click="copyAboutInfo">
-            <UiIcon name="copy" size="14" />
-            <span>复制信息</span>
-          </button>
-          <button class="primary" type="button" @click="closeAboutPage">完成</button>
-        </div>
-      </section>
-    </div>
+          </article>
+        </section>
+
+        <p class="about-author-line">Author · {{ APP_AUTHOR }}</p>
+      </div>
+
+      <footer class="about-card-footer">
+        <button type="button" class="about-copy-btn" @click="copyAboutInfo">
+          <UiIcon name="copy" size="14" />
+          <span>复制运行信息</span>
+        </button>
+        <button class="primary" type="button" @click="closeAboutPage">完成</button>
+      </footer>
+    </section>
+  </div>
 </template>
+
+<style scoped>
+.about-backdrop-modern {
+  z-index: 60;
+}
+
+.about-card-modern {
+  width: min(560px, calc(100vw - 32px));
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border-default, var(--workbench-line));
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-panel, var(--workbench-panel));
+  color: var(--text-primary, var(--workbench-text));
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+}
+
+.about-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 16px 20px;
+  border-bottom: 1px solid var(--border-subtle, var(--workbench-line-soft));
+  background: var(--bg-elevated, var(--workbench-panel-strong));
+}
+
+.about-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.about-logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+}
+
+.about-title-group {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.about-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.about-title-row h2 {
+  margin: 0 4px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-primary, var(--workbench-text-strong));
+}
+
+.about-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--border-subtle, var(--workbench-line-soft));
+  border-radius: 999px;
+  background: var(--bg-panel, var(--workbench-panel));
+  color: var(--text-secondary, var(--workbench-muted));
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+}
+
+.about-pill.accent {
+  border-color: transparent;
+  background: var(--accent-soft, var(--workbench-accent-soft));
+  color: var(--accent-text, var(--workbench-accent-strong));
+  font-weight: 500;
+}
+
+.about-title-group p {
+  margin: 0;
+  color: var(--text-secondary, var(--workbench-muted));
+  font-size: var(--font-sm);
+}
+
+.about-close-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary, var(--workbench-muted));
+}
+
+.about-close-btn:hover {
+  background: var(--bg-hover, var(--workbench-hover));
+  color: var(--text-primary, var(--workbench-text-strong));
+}
+
+.about-card-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.about-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.about-metric-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle, var(--workbench-line-soft));
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-elevated, var(--workbench-panel-strong));
+}
+
+.about-metric-item span {
+  color: var(--text-secondary, var(--workbench-muted));
+  font-size: var(--font-xs);
+}
+
+.about-metric-item strong {
+  color: var(--text-primary, var(--workbench-text-strong));
+  font-family: var(--font-mono);
+  font-size: var(--font-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.about-capabilities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.about-capability-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-subtle, var(--workbench-line-soft));
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-elevated, var(--workbench-panel-strong));
+}
+
+.about-capability-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--accent-soft, var(--workbench-accent-soft));
+  color: var(--accent-text, var(--workbench-accent-strong));
+}
+
+.about-capability-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.about-capability-copy strong {
+  color: var(--text-primary, var(--workbench-text-strong));
+  font-size: var(--font-sm);
+  font-weight: 600;
+}
+
+.about-capability-copy small {
+  color: var(--text-secondary, var(--workbench-muted));
+  font-size: var(--font-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.about-author-line {
+  margin: 0;
+  color: var(--text-muted, var(--workbench-quiet));
+  font-family: var(--font-mono);
+  font-size: var(--font-xs);
+}
+
+.about-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-subtle, var(--workbench-line-soft));
+  background: var(--bg-elevated, var(--workbench-panel-strong));
+}
+
+.about-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--font-sm);
+}
+
+.about-card-footer .primary {
+  height: 30px;
+  min-width: 72px;
+  padding: 0 14px;
+  font-size: var(--font-sm);
+}
+</style>

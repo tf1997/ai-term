@@ -1,5 +1,13 @@
-import type { AppUserSettings } from './settings'
+import type { AppUserSettings, TerminalTheme } from './settings'
 import type { DesktopPlatform } from '../../../shared/platform/platform'
+
+const SELECTABLE_TERMINAL_THEMES = new Set<TerminalTheme>([
+  'midnight',
+  'tokyo-night',
+  'catppuccin',
+  'one-dark',
+  'matrix'
+])
 
 // Boolean callers retain the historical Windows / system defaults.
 export type SettingsPlatform = DesktopPlatform | boolean
@@ -52,11 +60,14 @@ export function normalizeUserSettings(value: unknown, platform: SettingsPlatform
   const terminalFontSize = parseNumericSetting(settings.terminalFontSize) || defaults.terminalFontSize
   const defaultShell = typeof settings.defaultShell === 'string' ? settings.defaultShell.trim() : ''
 
+  const rawTheme = typeof settings.terminalTheme === 'string' ? settings.terminalTheme.trim() as TerminalTheme : 'midnight'
+  const terminalTheme: TerminalTheme = SELECTABLE_TERMINAL_THEMES.has(rawTheme) ? rawTheme : 'midnight'
+
   return {
     debugMode: settings.debugMode === true,
     terminalFontFamily: terminalFontFamily || defaults.terminalFontFamily,
     terminalFontSize: Math.max(MIN_TERMINAL_FONT_SIZE, Math.min(MAX_TERMINAL_FONT_SIZE, terminalFontSize)),
-    terminalTheme: 'midnight',
+    terminalTheme,
     defaultShell: defaultShell || defaults.defaultShell,
     agentAutoExecReadonly: typeof settings.agentAutoExecReadonly === 'boolean'
       ? settings.agentAutoExecReadonly

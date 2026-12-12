@@ -85,8 +85,11 @@ const status = computed(() => {
 .file-edit-count span:first-child { color: var(--chat-accent); }.file-edit-count span:last-child { color: var(--chat-danger); }
 .file-edit-patch { max-width: 100%; max-height: 320px; margin: 8px 0; padding: 10px; overflow: auto; border: 1px solid var(--chat-line); border-radius: 4px; background: var(--chat-elevated); font: var(--ai-font-ui)/1.6 var(--font-mono); white-space: pre; tab-size: 4; }
 .file-edit-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.file-edit-action { height: auto; min-height: 30px; padding: 5px 9px; border: 1px solid var(--chat-line); border-radius: 5px; color: var(--chat-text); background: var(--chat-elevated); }
-.file-edit-action.is-primary { color: var(--workbench-action-text); background: var(--workbench-action-bg); border-color: var(--workbench-action-border); }
+.file-edit-action { height: auto; min-height: 30px; padding: 5px 10px; border: 1px solid var(--chat-line); border-radius: 6px; color: var(--chat-text); background: var(--chat-elevated); }
+.file-edit-action:hover:not(:disabled) { border-color: var(--border-strong, var(--chat-line)); background: var(--bg-track, var(--chat-hover)); color: var(--chat-text); }
+.file-edit-action.is-primary { color: var(--workbench-action-text); background: var(--workbench-action-bg); border-color: var(--workbench-action-border); font-weight: 500; }
+.file-edit-action.is-primary:hover:not(:disabled) { color: var(--workbench-action-text); background: var(--workbench-action-hover); border-color: transparent; }
+.file-edit-action.is-primary:active:not(:disabled) { color: var(--workbench-action-text); background: var(--workbench-action-active); border-color: transparent; }
 .file-edit-action:disabled { color: var(--chat-disabled); cursor: not-allowed; }
 .file-edit-action:focus-visible, .file-edit-heading:focus-visible, .file-edit-patch:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; }
 </style>

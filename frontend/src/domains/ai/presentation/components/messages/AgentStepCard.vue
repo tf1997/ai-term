@@ -288,12 +288,14 @@ function toggleDetails() {
 .tool-step-output-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0 0 12px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--chat-danger); font: var(--ai-font-ui)/var(--ai-leading-ui) var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tool-step-timeout-hint { color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-body); line-height: var(--ai-leading-body); }
 .tool-step-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.tool-step-action { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 4px 8px; border: 1px solid var(--chat-line, var(--workbench-line)); border-radius: 5px; background: var(--chat-surface, var(--workbench-panel-strong)); color: var(--chat-text, var(--workbench-text)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); cursor: pointer; }
-.tool-step-action.is-primary { background: var(--workbench-action-bg); color: var(--workbench-action-text); border-color: var(--workbench-action-border); }
-.tool-step-action.is-primary:not(.is-risk):hover:not(:disabled) { background: var(--workbench-action-hover); filter: none; }
-.tool-step-action.is-primary:not(.is-risk):active:not(:disabled) { background: var(--workbench-action-active); }
-.tool-step-action.is-primary.is-risk { background: var(--chat-warning-button, #855b18); color: #fff; border-color: transparent; }
-.tool-step-action:hover:not(:disabled) { filter: brightness(.95); }
+.tool-step-action { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 4px 10px; border: 1px solid var(--chat-line, var(--workbench-line)); border-radius: 6px; background: var(--chat-surface, var(--workbench-panel-strong)); color: var(--chat-text, var(--workbench-text)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); cursor: pointer; }
+.tool-step-action:hover:not(:disabled) { border-color: var(--border-strong, var(--chat-line)); background: var(--bg-track, var(--chat-hover)); color: var(--chat-text, var(--workbench-text)); }
+.tool-step-action.is-primary { background: var(--workbench-action-bg); color: var(--workbench-action-text); border-color: var(--workbench-action-border); font-weight: 500; }
+.tool-step-action.is-primary:not(.is-risk):hover:not(:disabled) { background: var(--workbench-action-hover); color: var(--workbench-action-text); border-color: transparent; }
+.tool-step-action.is-primary:not(.is-risk):active:not(:disabled) { background: var(--workbench-action-active); color: var(--workbench-action-text); border-color: transparent; }
+.tool-step-action.is-primary.is-risk { background: var(--chat-warning-button, #b06710); color: #fff; border-color: transparent; }
+.tool-step-action.is-primary.is-risk:hover:not(:disabled) { background: #96560c; color: #fff; border-color: transparent; }
+.tool-step-action.is-primary.is-risk:active:not(:disabled) { background: #7d4709; color: #fff; border-color: transparent; }
 .tool-step .tool-step-action:disabled { opacity: 1; cursor: not-allowed; color: var(--chat-disabled, var(--workbench-disabled)); background: var(--chat-elevated, var(--workbench-panel-strong)); border-color: var(--chat-line, var(--workbench-line)); }
 .tool-step-action:focus-visible, .tool-step-allow:focus-visible { outline: 2px solid var(--chat-accent, var(--workbench-accent)); outline-offset: 2px; }
 .tool-step-action.is-icon { width: 32px; padding: 0; flex: 0 0 32px; }

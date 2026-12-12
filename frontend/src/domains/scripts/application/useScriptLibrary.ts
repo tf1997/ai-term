@@ -5,6 +5,7 @@ import type { UpdateScript } from '../domain/recording'
 import { formatError, isTauriUnavailableError, nowText } from '../domain/scriptPresentation'
 import { createScriptPreviewStorage } from '../infrastructure/storage/scriptPreviewStorage'
 import * as tauri from '../infrastructure/api'
+import { appConfirm } from '../../../shared/ui/appDialog'
 
 interface ScriptLibraryOptions {
   panelError: Ref<string>
@@ -111,7 +112,7 @@ export function useScriptLibrary(options: ScriptLibraryOptions, source: ScriptLi
   }
 
   async function removeScript(script: UpdateScript) {
-    if (!window.confirm(`删除脚本 ${script.name}？`)) return
+    if (!await appConfirm(`删除脚本 ${script.name}？`, { title: '删除脚本', confirmLabel: '删除', danger: true })) return
     try {
       if (scriptStoreMode.value === 'sqlite') {
         await deleteUpdateScript(script.id)

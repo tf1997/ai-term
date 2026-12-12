@@ -4,10 +4,17 @@ import type { useHostKnowledge } from '../../application/useHostKnowledge'
 import type { AiMessage } from '../../domain/conversation'
 import { emptyKnowledgeDraft, hostKnowledgeKinds, hostKnowledgeStatuses, sameKnowledgeScope } from '../../domain/hostKnowledge'
 import type { HostKnowledge, HostKnowledgeDraft } from '../../domain/hostKnowledge'
+import UiSelect from '../../../../shared/ui/UiSelect.vue'
 const props = defineProps<{ model: ReturnType<typeof useHostKnowledge>; messages: AiMessage[]; taskBusy: boolean }>()
 const { open, busy, error, notice, records, scope, candidates, contextEnabled } = props.model
 const draft = ref<HostKnowledgeDraft | null>(null), confirmed = ref(false), sourceMessage = ref('')
 const completed = computed(() => props.messages.filter(message => message.role === 'assistant' && message.mode === 'agent' && message.agentStatus === 'done').slice(-12).reverse())
+const completedOptions = computed(() => [
+  { value: '', label: '选择任务' },
+  ...completed.value.map((message) => ({ value: message.id, label: (message.text || message.id).slice(0, 70) }))
+])
+const kindOptions = Object.entries(hostKnowledgeKinds).map(([value, label]) => ({ value, label }))
+const statusOptions = Object.entries(hostKnowledgeStatuses).map(([value, label]) => ({ value, label }))
 const date = (value: number | null) => value ? new Date(value).toLocaleString() : '尚未确认'
 watch([open, scope], () => { draft.value = null; confirmed.value = false; sourceMessage.value = '' })
 function edit(record?: HostKnowledge) {
@@ -31,17 +38,17 @@ async function save() {
       <div class="knowledge-actions"><button type="button" :disabled="busy || taskBusy" @click="model.refresh(true)">核对当前环境</button><button type="button" :disabled="busy" @click="model.refresh()">刷新记录</button><button type="button" :disabled="busy || !scope" @click="edit()">添加知识</button></div>
       <p v-if="error" class="knowledge-error" role="alert">{{ error }}</p><p v-if="notice" role="status">{{ notice }}</p>
       <div v-if="completed.length && scope" class="knowledge-import">
-        <label>从成功任务选择路径或方法<select v-model="sourceMessage" :disabled="busy"><option value="">选择任务</option><option v-for="message in completed" :key="message.id" :value="message.id">{{ (message.text || message.id).slice(0, 70) }}</option></select></label>
+        <label>从成功任务选择路径或方法<UiSelect v-model="sourceMessage" :options="completedOptions" :disabled="busy" aria-label="从成功任务选择路径或方法" /></label>
         <button type="button" :disabled="busy || !sourceMessage" @click="model.discover(sourceMessage)">查看候选</button>
         <button v-for="(candidate, index) in candidates" :key="index" class="knowledge-candidate" type="button" :disabled="busy" @click="importCandidate(candidate)">{{ candidate.value }}<small>来源步骤 {{ candidate.evidence?.stepId }} · 点击后编辑并确认保存</small></button>
       </div>
       <form v-if="draft && scope" class="knowledge-form" @submit.prevent="save">
         <strong>{{ draft.id ? '修改知识' : '添加知识' }}</strong>
-        <label>类型<select v-model="draft.kind" :disabled="busy" @change="editedValue"><option v-for="(label, kind) in hostKnowledgeKinds" :key="kind" :value="kind">{{ label }}</option></select></label>
+        <label>类型<UiSelect v-model="draft.kind" :options="kindOptions" :disabled="busy" aria-label="类型" @change="editedValue" /></label>
         <label>标题<input v-model="draft.title" :disabled="busy" maxlength="80" required placeholder="例如 nginx 配置" /></label>
         <label>路径或方法<input v-model="draft.value" :disabled="busy" maxlength="600" required placeholder="例如 /etc/nginx/nginx.conf" @input="editedValue" /></label>
         <small>只保存简短路径或方法，不要填写密码、令牌、环境变量或文件正文。</small>
-        <label>有效性<select v-model="draft.status" :disabled="busy"><option v-for="(label, status) in hostKnowledgeStatuses" :key="status" :value="status">{{ label }}</option></select></label>
+        <label>有效性<UiSelect v-model="draft.status" :options="statusOptions" :disabled="busy" aria-label="有效性" /></label>
         <label v-if="draft.status === 'active'">确认后有效天数<input v-model.number="draft.validForDays" type="number" min="1" max="365" step="1" required :disabled="busy" /></label>
         <small v-if="draft.status === 'active'">到期自动转为待确认，不再附加旧值。读取知识不会延长有效期。</small>
         <small>{{ draft.evidence ? `来源：任务 ${draft.evidence.runId} / ${draft.evidence.stepId}` : '来源：用户手动记录' }}</small>
@@ -61,20 +68,27 @@ async function save() {
   </div>
 </template>
 <style scoped>
-.host-knowledge { border-bottom: 1px solid var(--border-color, #5554); font-size: 12px; min-width: 0; }
-.knowledge-toggle { display: flex; justify-content: space-between; width: 100%; padding: 7px 12px; background: transparent; color: inherit; border: 0; text-align: left; cursor: pointer; }
-.knowledge-toggle span, small { opacity: .72; }
-.knowledge-panel { padding: 0 12px 12px; max-height: min(65vh, 600px); overflow: auto; }
-p { margin: 7px 0; overflow-wrap: anywhere; } small { display: block; overflow-wrap: anywhere; }
-button, input, select { font: inherit; color: inherit; background: var(--panel-bg, #8881); border: 1px solid var(--border-color, #8885); border-radius: 4px; padding: 5px 7px; min-width: 0; }
-button { cursor: pointer; } button:disabled { opacity: .5; cursor: default; }
+.host-knowledge { border-bottom: 1px solid var(--chat-line, var(--border-subtle)); font-size: var(--font-sm); min-width: 0; color: var(--chat-text, var(--text-primary)); }
+.knowledge-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; height: auto; min-height: 32px; padding: 6px 12px; background: transparent; color: inherit; border: 0; border-radius: 0; text-align: left; cursor: pointer; }
+.knowledge-toggle:hover { background: var(--chat-hover, var(--bg-hover)); }
+.knowledge-toggle span, small { color: var(--chat-muted, var(--text-secondary)); }
+.knowledge-panel { padding: 4px 12px 12px; max-height: min(65vh, 600px); overflow: auto; }
+p { margin: 6px 0; overflow-wrap: anywhere; color: var(--chat-muted, var(--text-secondary)); line-height: 1.5; }
+small { display: block; overflow-wrap: anywhere; font-size: var(--font-xs); line-height: 1.5; }
+.knowledge-panel button { height: 28px; padding: 0 10px; font: inherit; font-size: var(--font-sm); color: var(--chat-text, var(--text-primary)); background: var(--chat-elevated, var(--bg-elevated)); border: 1px solid var(--border-default, var(--chat-line)); border-radius: 6px; min-width: 0; cursor: pointer; }
+.knowledge-panel button:hover:not(:disabled) { border-color: var(--border-strong, var(--chat-line)); background: var(--chat-hover, var(--bg-hover)); }
+.knowledge-panel button:disabled { opacity: .45; cursor: default; }
+.knowledge-panel input:not([type="checkbox"]) { width: 100%; height: 30px; padding: 0 9px; font: inherit; color: var(--chat-text, var(--text-primary)); background: var(--chat-elevated, var(--bg-elevated)); border: 1px solid var(--border-default, var(--chat-line)); border-radius: 6px; min-width: 0; }
 .knowledge-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.knowledge-form, .knowledge-record, .knowledge-import { border: 1px solid var(--border-color, #8884); padding: 9px; border-radius: 5px; margin-top: 10px; }
-.knowledge-form { display: grid; gap: 7px; }
-label { display: grid; gap: 4px; } .knowledge-confirm { display: flex; align-items: start; }
-.knowledge-candidate { display: block; width: 100%; height: auto; min-height: 32px; line-height: 1.5; white-space: normal; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
-.knowledge-import select { width: 100%; margin-bottom: 6px; }
-.knowledge-error { color: var(--danger-color, #d77d6f); }
-.knowledge-record code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin: 7px 0; }
-.knowledge-record details { margin-top: 6px; } .knowledge-scope small { overflow-wrap: anywhere; }
+.knowledge-form, .knowledge-record, .knowledge-import { border: 1px solid var(--chat-line, var(--border-subtle)); background: var(--bg-chrome, var(--chat-surface)); padding: 10px; border-radius: 8px; margin-top: 10px; }
+.knowledge-form { display: grid; gap: 8px; }
+label { display: grid; gap: 4px; color: var(--chat-text, var(--text-primary)); }
+.knowledge-confirm { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+.knowledge-confirm input { width: 15px; height: 15px; margin: 0; padding: 0; flex: none; }
+.knowledge-candidate { display: block; width: 100%; height: auto; min-height: 32px; padding: 6px 9px; line-height: 1.5; white-space: normal; text-align: left; margin-top: 6px; overflow-wrap: anywhere; }
+.knowledge-error { color: var(--chat-danger, var(--danger)); }
+.knowledge-record code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; margin: 7px 0; padding: 6px 8px; border-radius: 6px; background: var(--chat-code, var(--bg-canvas)); font-family: var(--font-mono); font-size: var(--font-xs); }
+.knowledge-record details { margin-top: 6px; }
+.knowledge-scope { color: var(--chat-text, var(--text-primary)); }
+.knowledge-scope small { overflow-wrap: anywhere; }
 </style>

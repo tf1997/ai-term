@@ -4,6 +4,7 @@ import type { SftpFileEntry } from '../domain/transfer'
 import type { RemoteEditorState, LoadDirectoryOptions } from '../domain/transfer'
 import { formatSize, formatError } from '../domain/transferPresentation'
 import * as tauri from '../infrastructure/api'
+import { appConfirm } from '../../../shared/ui/appDialog'
 
 interface RemoteEditorOptions {
   props: { connectionId: string; terminalConnectionGeneration: number }
@@ -113,10 +114,10 @@ export function useRemoteFileEditor(options: RemoteEditorOptions, source: Remote
     }
   }
 
-  function closeRemoteFileEditor() {
+  async function closeRemoteFileEditor() {
     const editor = remoteEditor.value
     if (!editor || editor.loading || editor.saving) return
-    if (remoteEditorDirty.value && !window.confirm(`放弃对 ${editor.name} 的未保存修改？`)) return
+    if (remoteEditorDirty.value && !await appConfirm(`放弃对 ${editor.name} 的未保存修改？`, { title: '放弃修改', confirmLabel: '放弃', danger: true })) return
     remoteEditor.value = null
   }
 
@@ -158,7 +159,7 @@ export function useRemoteFileEditor(options: RemoteEditorOptions, source: Remote
       reportTargetChange(err, editor)
       const message = formatError(err)
       if (message.includes('REMOTE_FILE_CHANGED:')) {
-        const overwrite = window.confirm(`${editor.name} 在远端已被修改。是否覆盖远端版本？`)
+        const overwrite = await appConfirm(`${editor.name} 在远端已被修改。是否覆盖远端版本？`, { title: '远端文件冲突', confirmLabel: '覆盖保存', danger: true })
         editor.saving = false
         if (overwrite) await saveRemoteFileEditor(true)
         return

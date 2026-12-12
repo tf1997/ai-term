@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { createAgentFileToolService } from '../../domains/transfer'
 import { captureSurfaceWidth } from '../../shared/ui/surfaceMotion'
 import { useCommandPolicyReview, commandReviewerKey, createApplicationCommandExecutor, createSshTaskService } from '../../domains/terminal/index'
@@ -8,6 +8,9 @@ import { explainCommandRisk } from '../../domains/ai/index'
 import { AiMarkdownMessage } from '../../domains/ai/views'
 import { commandPolicyRisks } from '../../shared/security/commandPolicyPresentation'
 import AboutDialog from './AboutDialog.vue'
+import WindowCaptionControls from './WindowCaptionControls.vue'
+import { desktopPlatform } from '../../shared/platform/platform'
+import { startDesktopWindowDragging, toggleMaximizeDesktopWindow } from '../../shared/platform/windowChrome'
 import { useChromeSelection } from '../layout/useChromeSelection'
 import { useTerminalInputRouter } from '../../domains/terminal/index'
 import { useScriptRecording } from '../../domains/scripts/index'
@@ -45,6 +48,8 @@ import { createReadyAgentCommand } from '../../domains/terminal'
 import { createStableRefRegistry } from '../../domains/terminal/index'
 import { ConnectionSidebar } from '../../domains/connections/views'
 import ContextMenu from '../../shared/ui/ContextMenu.vue'
+import AppDialogHost from '../../shared/ui/AppDialogHost.vue'
+import { appAlert, appConfirm } from '../../shared/ui/appDialog'
 import { SettingsSidebar } from '../../domains/settings/views'
 import { TerminalPane, TerminalTabsBar } from '../../domains/terminal/views'
 import { FileTransferPanel, TransferTaskCenter } from '../../domains/transfer/views'
@@ -55,6 +60,8 @@ import UiIcon from '../../shared/ui/UiIcon.vue'
 
 type LeftPanelMode = 'connections' | 'settings'
 const LOCAL_CONNECTION_ID = 'local'
+const currentPlatform = desktopPlatform()
+const showCustomWindowControls = currentPlatform === 'windows'
 const connectingProfileId = ref('')
 const aboutOpen = ref(false)
 const layoutPreferences = loadWorkspaceLayoutPreferences()
@@ -83,7 +90,7 @@ type FilePanelHandle = {
   focusView: () => void
   acceptTerminalOutput: (event: TerminalOutputDeltaEvent) => void
   openLocation: (job: TransferJob) => Promise<void>
-  confirmClose: () => boolean
+  confirmClose: () => boolean | Promise<boolean>
 }
 const filePanelRegistry = createStableRefRegistry<FilePanelHandle>()
 const terminalFileBridges = new Map<string, TerminalFileBridge>()
@@ -668,12 +675,12 @@ async function deleteWorkspaceSessionForActiveConnection(sessionId: string) {
   }
   const sessions = workspaceSessions.value
   if (sessions.length <= 1) {
-    window.alert('至少保留一个会话')
+    await appAlert('至少保留一个会话', { title: '无法删除会话' })
     return
   }
   const session = sessions.find((item) => item.id === sessionId)
   if (!session) return
-  if (!window.confirm(`删除 AI 会话 ${session.name}？该会话中的 AI 消息会被删除，命令历史不受影响。`)) return
+  if (!await appConfirm(`删除 AI 会话「${session.name}」？\n该会话中的 AI 消息会被删除，命令历史不受影响。`, { title: '删除 AI 会话', confirmLabel: '删除', danger: true })) return
   try {
     if (!await deleteAiSession(sessionId)) return
     delete aiSessionActivities.value[sessionId]
@@ -711,12 +718,12 @@ function createTerminalTab(profile?: ConnectionProfile) {
   void loadCommandHistoryForConnection(tab.connectionId)
 }
 
-function closeTerminalTab(tabId: string) {
+async function closeTerminalTab(tabId: string) {
   if (agentTakeoverTerminalIds.value.has(tabId)) {
     showToast('warning', '终端正在被 Agent 使用', '任务结束后才能关闭此终端；你可以切换到其他终端。')
     return
   }
-  if (filePanelRegistry.values[tabId]?.confirmClose() === false) return
+  if ((await filePanelRegistry.values[tabId]?.confirmClose()) === false) return
   if (!removeTerminalTab(tabId)) return
   cleanUpClosedTerminal(tabId)
 }
@@ -734,23 +741,27 @@ function cleanUpClosedTerminal(tabId: string) {
   removeScriptRecording(tabId)
 }
 
-function closeOtherTerminalTabs(tabId: string) {
+async function closeOtherTerminalTabs(tabId: string) {
   if (!terminalTabs.value.some(tab => tab.id === tabId)) return
   const ids = terminalTabs.value
     .filter(tab => tab.id !== tabId && !agentTakeoverTerminalIds.value.has(tab.id))
     .map(tab => tab.id)
-  if (ids.some(id => filePanelRegistry.values[id]?.confirmClose() === false)) return
+  for (const id of ids) {
+    if ((await filePanelRegistry.values[id]?.confirmClose()) === false) return
+  }
   const closedIds = removeTerminalTabs(ids, tabId)
   closedIds.forEach(cleanUpClosedTerminal)
 }
 
-function closeTerminalTabsToRight(tabId: string) {
+async function closeTerminalTabsToRight(tabId: string) {
   const index = terminalTabs.value.findIndex(tab => tab.id === tabId)
   if (index < 0) return
   const ids = terminalTabs.value.slice(index + 1)
     .filter(tab => !agentTakeoverTerminalIds.value.has(tab.id))
     .map(tab => tab.id)
-  if (ids.some(id => filePanelRegistry.values[id]?.confirmClose() === false)) return
+  for (const id of ids) {
+    if ((await filePanelRegistry.values[id]?.confirmClose()) === false) return
+  }
   const closedIds = removeTerminalTabs(ids, tabId)
   closedIds.forEach(cleanUpClosedTerminal)
 }
@@ -888,6 +899,22 @@ async function refreshConnectionProfilesAfterTerminalAuth(profileId: string) {
   }
 }
 
+function isTitlebarInteractiveTarget(target: EventTarget | null) {
+  return target instanceof Element && Boolean(
+    target.closest('button, input, select, textarea, a, [role="tab"], [role="button"], .tab, .terminal-tabs-popover, .window-caption-controls')
+  )
+}
+
+function handleTitlebarMouseDown(event: MouseEvent) {
+  if (event.button !== 0 || event.detail > 1 || isTitlebarInteractiveTarget(event.target)) return
+  void startDesktopWindowDragging()
+}
+
+function handleTitlebarDoubleClick(event: MouseEvent) {
+  if (isTitlebarInteractiveTarget(event.target)) return
+  void toggleMaximizeDesktopWindow()
+}
+
 function handleGlobalKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') {
     if (aboutOpen.value) closeAboutPage()
@@ -925,10 +952,10 @@ onBeforeUnmount(() => {
     <template #explanation="{ text }"><AiMarkdownMessage :content="text" /></template>
   </CommandPolicyReview>
   <div class="app-shell" :class="{ 'left-collapsed': leftCollapsed, 'right-collapsed': rightCollapsed, 'sftp-workbench-active': sftpWorkbenchActive, 'workspace-is-resizing': workspaceResizing, 'theme-light': appTheme === 'light', 'theme-dark': appTheme === 'dark' }" :style="workspaceLayoutStyle">
-    <header class="titlebar">
-      <div class="brand">
+    <header class="titlebar" @mousedown="handleTitlebarMouseDown" @dblclick="handleTitlebarDoubleClick">
+      <div class="brand" title="AI Term">
         <img class="brand-mark" src="/icon.svg" alt="" aria-hidden="true" />
-        <span>AI Term</span>
+        <span class="brand-name">AI Term</span>
       </div>
       <TerminalTabsBar
         :terminal-tabs="terminalTabs"
@@ -950,6 +977,51 @@ onBeforeUnmount(() => {
         @open-popover="closeContextMenu"
         @focus-terminal="focusActiveTerminal"
       />
+      <div class="titlebar-utilities">
+        <nav class="session-view-tabs" role="tablist" aria-label="当前会话视图" @keydown="handleSessionViewKeydown">
+          <button
+            id="session-view-terminal"
+            type="button"
+            role="tab"
+            :aria-selected="activeView === 'terminal'"
+            aria-controls="session-terminal-view"
+            :tabindex="activeView === 'terminal' ? 0 : -1"
+            :class="{ active: activeView === 'terminal' }"
+            @click="selectSessionView('terminal')"
+          >
+            <UiIcon name="terminal" size="14" />
+            <span>终端</span>
+          </button>
+          <button
+            id="session-view-files"
+            type="button"
+            role="tab"
+            :aria-selected="activeView === 'files'"
+            aria-controls="session-files-view"
+            :tabindex="activeView === 'files' ? 0 : -1"
+            :class="{ active: activeView === 'files' }"
+            @click="selectSessionView('files')"
+          >
+            <UiIcon name="folder" size="14" />
+            <span>文件</span>
+          </button>
+        </nav>
+        <TransferTaskCenter @open-location="openTransferLocation" />
+        <button
+          class="session-tools-toggle"
+          :class="{ active: activeView === 'terminal' && !rightCollapsed }"
+          type="button"
+          :disabled="activeView !== 'terminal'"
+          :aria-expanded="activeView === 'terminal' && !rightCollapsed"
+          aria-controls="session-workspace-tools"
+          :title="activeView !== 'terminal' ? '切换到终端视图后可使用辅助工具' : rightCollapsed ? '打开 AI、历史与脚本' : '收起辅助工具'"
+          @click="rightCollapsed = !rightCollapsed"
+        >
+          <UiIcon name="ai" size="14" />
+          <span>辅助工具</span>
+        </button>
+      </div>
+      <WindowCaptionControls v-if="showCustomWindowControls" />
     </header>
     <aside class="app-rail" aria-label="主导航">
       <button
@@ -962,7 +1034,7 @@ onBeforeUnmount(() => {
         aria-controls="left-sidebar-panel"
         @click="toggleConnectionsPanel"
       >
-        <UiIcon name="terminal" />
+        <UiIcon name="server" />
       </button>
       <button
         class="rail-button"
@@ -1061,51 +1133,6 @@ onBeforeUnmount(() => {
       </Transition>
     </section>
     </Transition>
-    <div class="session-view-bar">
-      <nav class="session-view-tabs" role="tablist" aria-label="当前会话视图" @keydown="handleSessionViewKeydown">
-        <button
-          id="session-view-terminal"
-          type="button"
-          role="tab"
-          :aria-selected="activeView === 'terminal'"
-          aria-controls="session-terminal-view"
-          :tabindex="activeView === 'terminal' ? 0 : -1"
-          :class="{ active: activeView === 'terminal' }"
-          @click="selectSessionView('terminal')"
-        >
-          <UiIcon name="terminal" size="15" />
-          <span>终端</span>
-        </button>
-        <button
-          id="session-view-files"
-          type="button"
-          role="tab"
-          :aria-selected="activeView === 'files'"
-          aria-controls="session-files-view"
-          :tabindex="activeView === 'files' ? 0 : -1"
-          :class="{ active: activeView === 'files' }"
-          @click="selectSessionView('files')"
-        >
-          <UiIcon name="folder" size="15" />
-          <span>文件</span>
-        </button>
-      </nav>
-      <TransferTaskCenter @open-location="openTransferLocation" />
-      <button
-        v-if="activeView === 'terminal'"
-        class="session-tools-toggle"
-        :class="{ active: !rightCollapsed }"
-        type="button"
-        :aria-expanded="!rightCollapsed"
-        aria-controls="session-workspace-tools"
-        :title="rightCollapsed ? '打开 AI、历史与脚本' : '收起辅助工具'"
-        @click="rightCollapsed = !rightCollapsed"
-      >
-        <UiIcon name="ai" size="14" />
-        <span>辅助工具</span>
-        <UiIcon :name="rightCollapsed ? 'arrow-left' : 'arrow-right'" size="12" />
-      </button>
-    </div>
     <section id="session-terminal-view" v-show="activeView === 'terminal'" class="terminal-stack" role="tabpanel" aria-labelledby="session-view-terminal" @contextmenu.prevent="openTerminalAreaContextMenu">
       <TerminalPane
         v-for="tab in terminalTabs"
@@ -1256,5 +1283,6 @@ onBeforeUnmount(() => {
       v-bind="contextMenu"
       @close="closeContextMenu"
     />
+    <AppDialogHost />
   </div>
 </template>

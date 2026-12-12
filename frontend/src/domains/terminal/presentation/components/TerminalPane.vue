@@ -5,6 +5,7 @@ import { useQuickCommands } from '../../application/useQuickCommands'
 import { inject, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
+import { WebglAddon } from '@xterm/addon-webgl'
 import type { IDisposable, ITheme } from '@xterm/xterm'
 import { readText as readClipboardText, writeText as writeClipboardText } from '@tauri-apps/api/clipboard'
 import '@xterm/xterm/css/xterm.css'
@@ -48,7 +49,7 @@ const terminalTypographyOptions = isWindowsPlatform()
 type TerminalRuntimeStatus = 'idle' | 'connecting' | 'local' | 'remote' | 'sftp' | 'preview' | 'error'
 type TerminalSessionKind = 'local' | 'remote' | 'sftp' | 'preview'
 type CompletionSuggestionSource = 'pinned' | 'system' | 'history' | 'session'
-type TerminalTheme = 'midnight' | 'matrix' | 'light'
+type TerminalTheme = 'midnight' | 'tokyo-night' | 'catppuccin' | 'one-dark' | 'matrix' | 'light'
 type TerminalInputTrackResult = 'idle' | 'changed' | 'submitted'
 type TerminalInputContext = 'shell' | 'sensitive' | 'unknown'
 type TerminalCommandReadiness = 'ready' | 'line-busy' | 'shell-busy' | 'unavailable'
@@ -141,6 +142,7 @@ let terminal: Terminal | undefined
 let terminalDisposed = false
 let terminalAppearanceVersion = 0
 let fitAddon: FitAddon | undefined
+let webglAddon: WebglAddon | undefined
 let sessionId = ''
 const { attachTerminalEvents, detachTerminalEvents } = useTerminalEvents({
   sessionId: () => sessionId,
@@ -206,7 +208,10 @@ const { agentCaptureMode, agentCapturePreparing, agentCaptureSupported, ensureAg
   // Queue behind the command dispatch, bound to this session and never synced
   // to other terminals. The capture keeps observing actual completion.
   interruptCommand: () => terminalBackendInputReady() && enqueueTerminalInput('\x03', 'direct'),
-  enableShellIntegration: () => shellIntegrationInjectionEnabled() && activeSessionProfile.value?.shellIntegration !== false
+  enableShellIntegration: () => shellIntegrationInjectionEnabled() && activeSessionProfile.value?.shellIntegration !== false,
+  onCaptureCancelled: () => {
+    if (shellIntegrationInputActive()) applicationPromptPending = undefined
+  }
 })
 let pendingInputControlSequence = ''
 let terminalInputGeneration = 0
@@ -1807,6 +1812,84 @@ function resolvedTerminalSettings() {
 }
 
 function terminalThemeOptions(theme: TerminalTheme): ITheme {
+  if (theme === 'tokyo-night') {
+    return {
+      background: '#1a1b26',
+      foreground: '#c0caf5',
+      cursor: '#c0caf5',
+      cursorAccent: '#1a1b26',
+      selectionBackground: '#33467c80',
+      selectionInactiveBackground: '#33467c44',
+      black: '#15161e',
+      red: '#f7768e',
+      green: '#9ece6a',
+      yellow: '#e0af68',
+      blue: '#7aa2f7',
+      magenta: '#bb9af7',
+      cyan: '#7dcfff',
+      white: '#a9b1d6',
+      brightBlack: '#565f89',
+      brightRed: '#ff899d',
+      brightGreen: '#9fe044',
+      brightYellow: '#faba4a',
+      brightBlue: '#8db0ff',
+      brightMagenta: '#c7a9ff',
+      brightCyan: '#a4daff',
+      brightWhite: '#c0caf5'
+    }
+  }
+  if (theme === 'catppuccin') {
+    return {
+      background: '#1e1e2e',
+      foreground: '#cdd6f4',
+      cursor: '#f5e0dc',
+      cursorAccent: '#1e1e2e',
+      selectionBackground: '#585b7066',
+      selectionInactiveBackground: '#585b7038',
+      black: '#45475a',
+      red: '#f38ba8',
+      green: '#a6e3a1',
+      yellow: '#f9e2af',
+      blue: '#89b4fa',
+      magenta: '#f5c2e7',
+      cyan: '#94e2d5',
+      white: '#bac2de',
+      brightBlack: '#585b70',
+      brightRed: '#f38ba8',
+      brightGreen: '#a6e3a1',
+      brightYellow: '#f9e2af',
+      brightBlue: '#89b4fa',
+      brightMagenta: '#f5c2e7',
+      brightCyan: '#94e2d5',
+      brightWhite: '#a6adc8'
+    }
+  }
+  if (theme === 'one-dark') {
+    return {
+      background: '#1e2127',
+      foreground: '#abb2bf',
+      cursor: '#528bff',
+      cursorAccent: '#1e2127',
+      selectionBackground: '#3e445199',
+      selectionInactiveBackground: '#3e445155',
+      black: '#282c34',
+      red: '#e06c75',
+      green: '#98c379',
+      yellow: '#e5c07b',
+      blue: '#61afef',
+      magenta: '#c678dd',
+      cyan: '#56b6c2',
+      white: '#abb2bf',
+      brightBlack: '#5c6370',
+      brightRed: '#e88388',
+      brightGreen: '#a8cc8c',
+      brightYellow: '#dbab79',
+      brightBlue: '#71bef2',
+      brightMagenta: '#d290e4',
+      brightCyan: '#66c2cd',
+      brightWhite: '#d7dae0'
+    }
+  }
   if (theme === 'matrix') {
     return {
       background: '#050807',
@@ -1836,47 +1919,47 @@ function terminalThemeOptions(theme: TerminalTheme): ITheme {
   if (theme === 'light') {
     return {
       background: '#ffffff',
-      foreground: '#172033',
-      cursor: '#334155',
+      foreground: '#111827',
+      cursor: '#0f8a5f',
       cursorAccent: '#ffffff',
       selectionBackground: '#5b7b9b2e',
       selectionInactiveBackground: '#64748b1f',
       black: '#172033',
-      red: '#dc2626',
-      green: '#047857',
-      yellow: '#a16207',
+      red: '#c03443',
+      green: '#0f8a5f',
+      yellow: '#9a6312',
       blue: '#2563eb',
-      magenta: '#a21caf',
+      magenta: '#9333ea',
       cyan: '#087c91',
       white: '#647083',
       brightBlack: '#64748b',
       brightRed: '#b91c1c',
-      brightGreen: '#087f5b',
-      brightYellow: '#936500',
+      brightGreen: '#0b744f',
+      brightYellow: '#85580f',
       brightBlue: '#1d4ed8',
-      brightMagenta: '#9333ea',
+      brightMagenta: '#7e22ce',
       brightCyan: '#0e7490',
       brightWhite: '#374151'
     }
   }
   return {
-    background: '#0b0d0e',
-    foreground: '#d5dde5',
-    cursor: '#cbd5e1',
-    cursorAccent: '#0b0d0e',
+    background: '#0b0d11',
+    foreground: '#e2e8f0',
+    cursor: '#57d69a',
+    cursorAccent: '#0b0d11',
     selectionBackground: '#829bb83d',
     selectionInactiveBackground: '#8b9aab29',
     black: '#20272e',
     red: '#f08080',
-    green: '#7ee094',
-    yellow: '#ffc95e',
+    green: '#6dd9a0',
+    yellow: '#efc47e',
     blue: '#88b7ff',
     magenta: '#c8a0e8',
     cyan: '#60d8e8',
     white: '#c4cdd5',
     brightBlack: '#7d8b99',
     brightRed: '#ffa0a0',
-    brightGreen: '#a1edb2',
+    brightGreen: '#95e9bc',
     brightYellow: '#ffdc91',
     brightBlue: '#b0ceff',
     brightMagenta: '#dfbdf5',
@@ -1963,6 +2046,17 @@ onMounted(async () => {
     onCommandFinished: (result) => recordCommand(result.command, result.exitCode)
   })
   terminal.open(terminalHost.value)
+  try {
+    const addon = new WebglAddon()
+    addon.onContextLoss(() => {
+      addon.dispose()
+      if (webglAddon === addon) webglAddon = undefined
+    })
+    terminal.loadAddon(addon)
+    webglAddon = addon
+  } catch {
+    // Gracefully fall back to the default DOM renderer if WebGL is unavailable.
+  }
   syncTerminalSize()
   void applyTerminalAppearance()
   if (props.active) terminal.focus()
@@ -2434,7 +2528,10 @@ async function prepareCommandIntent(source: string, operation: CommandIntent['op
   const target = await prepareExecutionTarget(capture || multiline)
   const mode = capture ? agentCaptureMode() : 'none'
   if (mode === 'unsupported') throw new Error('当前终端不支持可靠命令捕获')
-  const transport = multiline && agentCaptureMode() === 'markers' && await ensureBracketedCapture() ? 'bracketed' : mode
+  let transport: CommandIntent['capture']['kind'] = mode
+  if (multiline && agentCaptureMode() === 'markers') {
+    transport = await ensureBracketedCapture() ? 'bracketed' : (capture ? 'sentinel' : mode)
+  }
   return commandPolicy.analyzeCommandIntent(target, source, operation, transport)
 }
 
@@ -2493,6 +2590,9 @@ function dispatchPreparedCommand(intent: CommandIntent, onWriteFailed?: (error: 
 function forwardInteractiveTerminalInput(data: string, synchronize = true) {
   if (!data || !terminalInputDestinationAvailable()) return false
   shellIntegrationAttachment?.tracker.setSubmittedCommand('')
+  if ((data.includes('\r') || data.includes('\n') || data.includes('\x03')) && shellIntegrationInputActive()) {
+    applicationPromptPending = undefined
+  }
   invalidateCaptureCapability()
   resumeUserOutput()
   const beforeState = terminalInputSyncState()
@@ -2695,6 +2795,8 @@ onBeforeUnmount(() => {
   selectionRenderDisposable?.dispose()
   shellIntegrationAttachment?.dispose()
   shellIntegrationAttachment = undefined
+  webglAddon?.dispose()
+  webglAddon = undefined
   terminal?.dispose()
   fitAddon = undefined
 })

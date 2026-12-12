@@ -2,10 +2,15 @@ import { createApp } from 'vue'
 import App from './app/App.vue'
 import './app/styles/index.css'
 import { desktopPlatform } from './shared/platform/platform'
+import { showDesktopWindow } from './shared/platform/windowChrome'
 
 async function bootstrap() {
   const platform = desktopPlatform()
   document.documentElement.dataset.platform = platform
+  if (import.meta.env.DEV) {
+    const { installDevBridgeIfConfigured } = await import('./shared/platform/devBridge')
+    await installDevBridgeIfConfigured()
+  }
   await Promise.all([
     import('@fontsource/jetbrains-mono/400.css'),
     import('@fontsource/jetbrains-mono/500.css'),
@@ -18,6 +23,9 @@ async function bootstrap() {
   ])
 
   createApp(App).mount('#app')
+  requestAnimationFrame(() => {
+    void showDesktopWindow()
+  })
 }
 
 void bootstrap()

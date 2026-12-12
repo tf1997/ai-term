@@ -57,22 +57,27 @@ pub fn run() {
         approve_ssh_task, prepare_ssh_task, read_ssh_task, start_ssh_task, stop_observing_ssh_task,
     };
     use app::state::AppState;
+    use app::window_chrome::{configure_main_window, sync_window_theme};
     use domain::storage::sqlite::{default_database_path, SqliteConfigStore};
 
-    tauri::Builder::default()
-        .setup(|app| {
-            let app_config_dir = app
-                .path_resolver()
-                .app_config_dir()
-                .ok_or_else(|| "failed to resolve app config directory".to_string())?;
-            let store = SqliteConfigStore::with_platform_credentials(default_database_path(
-                &app_config_dir,
-            ));
-            store.initialize().map_err(|err| err.to_string())?;
-            app.manage(AppState::with_profile_store(store));
-            Ok(())
-        })
-        .invoke_handler(tauri::generate_handler![
+    #[cfg(debug_assertions)]
+    let dev_bridge = app::dev_bridge::DevBridge::from_env();
+
+    #[allow(unused_mut)]
+    let mut builder = tauri::Builder::default();
+    #[cfg(debug_assertions)]
+    if let Some(ref bridge) = dev_bridge {
+        let responder_bridge = std::sync::Arc::clone(bridge);
+        builder = builder.invoke_system(bridge.initialization_script(), move |w, r, s, e| {
+            responder_bridge.handle_response(w, r, s, e);
+        });
+    }
+
+    #[cfg(debug_assertions)]
+    let setup_bridge = dev_bridge;
+
+    let base_handler: Box<dyn Fn(tauri::Invoke<tauri::Wry>) + Send + Sync> =
+        Box::new(tauri::generate_handler![
             begin_agent_run,
             completed_agent_checkpoint_for_message,
             host_knowledge_scope,
@@ -162,8 +167,41 @@ pub fn run() {
             terminal_write,
             terminal_resize,
             terminal_session_active,
-            touch_agent_command_allowlist_entry
-        ])
+            touch_agent_command_allowlist_entry,
+            sync_window_theme
+        ]);
+
+    builder
+        .setup(move |app| {
+            let app_config_dir = app
+                .path_resolver()
+                .app_config_dir()
+                .ok_or_else(|| "failed to resolve app config directory".to_string())?;
+            let store = SqliteConfigStore::with_platform_credentials(default_database_path(
+                &app_config_dir,
+            ));
+            store.initialize().map_err(|err| err.to_string())?;
+            app.manage(AppState::with_profile_store(store));
+            if let Some(main_window) = app.get_window("main") {
+                configure_main_window(&main_window);
+                #[cfg(debug_assertions)]
+                if let Some(bridge) = setup_bridge {
+                    bridge.start(main_window);
+                }
+            }
+            Ok(())
+        })
+        .invoke_handler(move |invoke: tauri::Invoke<tauri::Wry>| {
+            #[cfg(debug_assertions)]
+            if invoke.message.command() == "dev_bridge_register_key" {
+                if let Some(key) = invoke.message.payload().get("key").and_then(|v| v.as_str()) {
+                    app::dev_bridge::register_key_from_message(key.to_string());
+                }
+                invoke.resolver.resolve(());
+                return;
+            }
+            base_handler(invoke);
+        })
         .run(tauri::generate_context!())
         .expect("failed to run ai-term");
 }
