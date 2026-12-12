@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
 .chat-turn-body { display: grid; min-width: 0; gap: 10px; overflow-wrap: anywhere; font-size: var(--ai-font-body); line-height: var(--ai-leading-body); }
 .chat-icon { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: none; border: 0; border-radius: 5px; background: transparent; color: var(--chat-muted); }
 .chat-icon:hover { background: var(--chat-hover); color: var(--chat-text); }
-.chat-icon:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: 1px; }
+.chat-icon:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 1px; }
 .chat-usage { margin-left: auto; }
 .chat-duration ~ .chat-usage { margin-left: 0; }
 .chat-usage-popover { position: absolute; top: 35px; right: 0; z-index: 5; width: min(250px, calc(100% - 8px)); padding: 8px var(--ai-card-inset); border: 1px solid var(--chat-line); border-radius: var(--ai-card-radius); background: var(--chat-surface); color: var(--chat-text); box-shadow: 0 8px 24px #0000001f; outline: none; }
@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
 .chat-usage-popover-head { display: flex; align-items: center; justify-content: space-between; gap: var(--ai-card-gap); padding-bottom: 8px; border-bottom: 1px solid var(--chat-line); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .chat-usage-close { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--chat-muted); cursor: pointer; }
 .chat-usage-close:hover { background: var(--chat-hover); color: var(--chat-text); }
-.chat-usage-close:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: 1px; }
+.chat-usage-close:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 1px; }
 .chat-usage-list { display: grid; grid-template-columns: 1fr auto; gap: 5px 16px; margin: 9px 0 0; font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .chat-usage-list dt { color: var(--chat-muted); }
 .chat-usage-list dd { margin: 0; color: var(--chat-text); font-variant-numeric: tabular-nums; text-align: right; }

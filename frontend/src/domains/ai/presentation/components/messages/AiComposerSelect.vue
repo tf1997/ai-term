@@ -89,7 +89,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 .composer-select-trigger .ui-icon { flex: none; }
 .composer-select-trigger:hover:not(:disabled), .composer-select-trigger.is-open { background: var(--chat-hover); color: var(--chat-text); }
 .composer-select-trigger:disabled { opacity: 1; color: var(--chat-disabled, var(--workbench-disabled)); cursor: default; }
-.composer-select-trigger:focus-visible { outline: 2px solid var(--composer-accent, var(--chat-accent)); outline-offset: -2px; }
+.composer-select-trigger:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; }
 .select-chevron { transform: rotate(90deg); }
 .is-open .select-chevron { transform: rotate(-90deg); }
 .icon-only { flex: 0 0 var(--composer-control-size, 30px); }
@@ -100,8 +100,8 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 .composer-select-heading { padding: 6px 8px 7px; font-size: var(--ai-font-body); font-weight: var(--ai-weight-medium); color: var(--chat-muted); line-height: var(--ai-leading-body); }
 .composer-select-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px; border: 0; border-radius: 5px; background: transparent; color: var(--chat-text); text-align: left; cursor: pointer; }
 .composer-select-option:hover, .composer-select-option:focus-visible { background: var(--chat-hover); outline: none; }
-.composer-select-option[aria-selected="true"] { background: var(--chat-accent-soft); }
-.composer-select-option > .ui-icon { flex: none; color: var(--chat-accent); }
+.composer-select-option[aria-selected="true"] { background: var(--bg-active, var(--chat-hover)); font-weight: 500; }
+.composer-select-option > .ui-icon { flex: none; color: var(--accent-text, var(--chat-accent)); }
 .composer-select-copy { display: grid; gap: 3px; flex: 1; min-width: 0; font-size: var(--ai-font-ui); overflow-wrap: anywhere; line-height: var(--ai-leading-ui); }
 .composer-select-copy small { color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 </style>

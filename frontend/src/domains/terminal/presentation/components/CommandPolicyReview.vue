@@ -286,7 +286,7 @@ summary::-webkit-details-marker { display: none; }
 .policy-stop { display: inline-flex; align-items: center; gap: 6px; margin-right: auto; color: var(--policy-danger); }
 .modal-footer { display: grid; gap: 16px; padding: 16px 24px 20px; border-top: 1px solid var(--policy-line); background: var(--policy-surface); }
 .policy-acknowledgement { display: flex; align-items: center; gap: 8px; width: fit-content; font-size: 12px; cursor: pointer; }
-.policy-acknowledgement input { width: 15px; height: 15px; margin: 0; padding: 0; flex: none; accent-color: var(--workbench-accent); cursor: pointer; }
+.policy-acknowledgement input { width: 15px; height: 15px; margin: 0; padding: 0; flex: none; accent-color: var(--control-check, #64748b); cursor: pointer; }
 .policy-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .policy-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 34px; padding: 0 14px; font-size: 12px; font-weight: 500; border-radius: 7px; }
 .policy-cancel { min-width: 76px; border: 1px solid var(--policy-line); background: var(--policy-surface); color: var(--policy-text); }
@@ -295,8 +295,8 @@ summary::-webkit-details-marker { display: none; }
 .primary-button:hover:not(:disabled) { border-color: transparent; background: var(--accent-solid-hover, var(--workbench-accent-strong)); color: var(--policy-action-text); }
 .primary-button:active:not(:disabled) { border-color: transparent; background: var(--accent-solid-active, var(--workbench-accent-strong)); color: var(--policy-action-text); }
 .primary-button:disabled { opacity: 1; border-color: var(--policy-line); background: var(--policy-subtle); color: var(--policy-muted); }
-.policy-review-dialog :is(button, input, summary, a):focus-visible { outline: 2px solid var(--workbench-accent); outline-offset: 3px; }
-.policy-source:focus-visible { outline: 2px solid var(--workbench-accent); outline-offset: -2px; }
+.policy-review-dialog :is(button, input, summary, a):focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 3px; }
+.policy-source:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; }
 @media (max-width: 480px) {
   .policy-review-backdrop { padding: 12px; }
   .policy-review-dialog { max-height: calc(100dvh - 24px); border-radius: 12px; }

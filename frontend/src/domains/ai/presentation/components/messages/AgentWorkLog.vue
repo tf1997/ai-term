@@ -33,7 +33,7 @@ watch([() => props.message.id, finished], () => { expanded.value = false })
 .agent-work-label { font-variant-numeric: tabular-nums; color: var(--chat-text); font-weight: var(--ai-weight-medium); }
 .agent-work-chevron { flex: none; color: var(--chat-muted); }
 .agent-work-toggle:hover:not(:disabled) { color: var(--chat-text); background: var(--bg-hover, var(--chat-hover)); }
-.agent-work-toggle:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; border-radius: 6px; }
+.agent-work-toggle:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; border-radius: 6px; }
 .agent-work-count { font-size: 11px; margin-left: auto; padding: 1px 6px; border-radius: 999px; background: var(--bg-track, var(--chat-hover)); color: var(--chat-muted); white-space: nowrap; line-height: var(--ai-leading-ui); }
 .agent-work-errors { padding: 1px 6px; border-radius: 999px; background: var(--danger-soft, var(--chat-danger-soft)); color: var(--danger, var(--chat-danger)); font-size: 11px; white-space: nowrap; line-height: var(--ai-leading-ui); }
 .agent-work-content { min-width: 0; }

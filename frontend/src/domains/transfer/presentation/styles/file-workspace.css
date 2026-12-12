@@ -678,7 +678,7 @@
   transform: none;
 }
 :is(.file-location-menu, .file-task-center, .file-context-menu) button:focus-visible {
-  outline: 2px solid var(--sftp-accent);
+  outline: 2px solid var(--focus-border, var(--border-strong));
   outline-offset: -2px;
 }
 .file-location-menu .file-bookmark-current {

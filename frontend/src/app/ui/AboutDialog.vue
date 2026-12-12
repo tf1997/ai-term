@@ -199,9 +199,9 @@ async function copyAboutInfo() {
 }
 
 .about-pill.accent {
-  border-color: transparent;
-  background: var(--accent-soft, var(--workbench-accent-soft));
-  color: var(--accent-text, var(--workbench-accent-strong));
+  border-color: var(--border-subtle, var(--workbench-line-soft));
+  background: var(--bg-track, var(--workbench-hover));
+  color: var(--text-primary, var(--workbench-text));
   font-weight: 500;
 }
 
@@ -281,8 +281,8 @@ async function copyAboutInfo() {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm, 6px);
-  background: var(--accent-soft, var(--workbench-accent-soft));
-  color: var(--accent-text, var(--workbench-accent-strong));
+  background: var(--bg-track, var(--workbench-hover));
+  color: var(--text-secondary, var(--workbench-muted));
 }
 
 .about-capability-copy {

@@ -95,8 +95,8 @@
 }
 
 .app-shell .files-panel :is(input, select, textarea):focus {
-  border-color: var(--sftp-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sftp-accent) 16%, transparent);
+  border-color: var(--focus-border, var(--border-strong));
+  box-shadow: 0 0 0 2px var(--focus-ring, var(--bg-active));
 }
 
 .app-shell .files-panel button {
@@ -116,7 +116,7 @@
 }
 
 .app-shell .files-panel button:focus-visible {
-  outline: 2px solid var(--sftp-accent);
+  outline: 2px solid var(--focus-border, var(--border-strong));
   outline-offset: 2px;
 }
 
@@ -174,12 +174,12 @@
 
 .app-shell .files-panel .file-row.active,
 .app-shell .files-panel .file-row.directory.active {
-  background: var(--sftp-selected);
-  outline-color: color-mix(in srgb, var(--sftp-accent) 50%, transparent);
+  background: var(--bg-active, var(--sftp-hover));
+  outline: none;
 }
 
 .app-shell .files-panel .file-row:focus-visible {
-  outline: 2px solid var(--sftp-accent);
+  outline: 2px solid var(--focus-border, var(--border-strong));
   outline-offset: -2px;
 }
 
@@ -368,7 +368,7 @@
 
 :root .file-context-menu button:focus-visible,
 :root .remote-file-editor-modal button:focus-visible {
-  outline: 2px solid var(--sftp-accent);
+  outline: 2px solid var(--focus-border, var(--border-strong));
   outline-offset: -2px;
 }
 
@@ -388,12 +388,12 @@
   background: var(--sftp-input);
   color: var(--sftp-ink);
   box-shadow: none;
-  caret-color: var(--sftp-accent);
+  caret-color: var(--text-primary, var(--sftp-ink));
 }
 
 :root .remote-file-editor-textarea:focus {
-  border-color: var(--sftp-accent);
-  outline: 1px solid var(--sftp-accent);
+  border-color: var(--focus-border, var(--border-strong));
+  outline: 1px solid var(--focus-border, var(--border-strong));
   outline-offset: -1px;
 }
 

@@ -120,7 +120,7 @@ onBeforeUnmount(() => {
 }
 
 .window-caption-btn:focus-visible {
-  outline: 2px solid var(--accent, var(--workbench-accent));
+  outline: 2px solid var(--focus-border, var(--border-strong));
   outline-offset: -2px;
 }
 </style>

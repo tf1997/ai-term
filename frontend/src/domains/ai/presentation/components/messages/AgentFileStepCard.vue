@@ -75,5 +75,5 @@ const detailInput = computed(() => [path.value, resolvedPath.value && resolvedPa
 .file-tool-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .file-tool-actions button { height: auto; min-height: 30px; padding: 5px 9px; border: 1px solid var(--chat-line); border-radius: 5px; color: var(--chat-text); background: var(--chat-elevated); }
 .file-tool-actions button:disabled { color: var(--chat-disabled); cursor: not-allowed; }
-.file-tool-heading:focus-visible, .file-tool-actions button:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; }
+.file-tool-heading:focus-visible, .file-tool-actions button:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; }
 </style>

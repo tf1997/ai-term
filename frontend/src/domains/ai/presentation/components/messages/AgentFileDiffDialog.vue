@@ -110,6 +110,6 @@ onBeforeUnmount(() => { if (props.trigger?.isConnected) props.trigger.focus({ pr
 .agent-diff-empty { margin: 0; padding: 24px 16px; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .agent-diff-more { margin: 8px 16px; padding: 5px 8px; border: 1px solid var(--chat-line); border-radius: 4px; background: transparent; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .agent-diff-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--chat-line); font-size: var(--ai-font-ui); color: var(--chat-muted); line-height: var(--ai-leading-ui); }
-.agent-diff-dialog button:focus-visible, .agent-diff-body:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; }
+.agent-diff-dialog button:focus-visible, .agent-diff-body:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; }
 @media (max-width: 480px) { .agent-diff-backdrop { padding: 12px; }.agent-diff-dialog { max-height: calc(100dvh - 24px); } }
 </style>

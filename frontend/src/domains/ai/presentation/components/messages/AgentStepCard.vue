@@ -255,8 +255,8 @@ function toggleDetails() {
 .tool-step-toggle.is-compact .tool-step-state-icon, .tool-step-toggle.is-compact .tool-step-chevron { margin-top: 0; }
 .tool-step-compact-duration { color: var(--chat-muted); font-size: var(--ai-font-ui); font-variant-numeric: tabular-nums; line-height: var(--ai-leading-ui); }
 .tool-step.is-success .tool-step-state-icon { color: var(--chat-accent); }
-.tool-step-toggle:hover .tool-step-chevron { color: var(--chat-accent, var(--workbench-accent)); }
-.tool-step-toggle:focus-visible { outline: 2px solid var(--chat-accent, var(--workbench-accent)); outline-offset: 5px; border-radius: 2px; }
+.tool-step-toggle:hover .tool-step-chevron { color: var(--chat-text, var(--workbench-text)); }
+.tool-step-toggle:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 5px; border-radius: 2px; }
 .tool-step-title { min-width: 0; font-size: var(--ai-font-body); font-weight: var(--ai-weight-medium); line-height: var(--ai-leading-body); white-space: normal; overflow-wrap: anywhere; }
 .tool-step-state-icon, .tool-step-chevron { color: var(--chat-muted, var(--workbench-muted)); margin-top: 2px; }
 .tool-step-status { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); font-weight: var(--ai-weight-normal); white-space: nowrap; line-height: var(--ai-leading-ui); }
@@ -300,7 +300,7 @@ function toggleDetails() {
 .tool-step-action.is-primary.is-risk:hover:not(:disabled) { background: #96560c; color: #fff; border-color: transparent; }
 .tool-step-action.is-primary.is-risk:active:not(:disabled) { background: #7d4709; color: #fff; border-color: transparent; }
 .tool-step .tool-step-action:disabled { opacity: 1; cursor: not-allowed; color: var(--chat-disabled, var(--workbench-disabled)); background: var(--chat-elevated, var(--workbench-panel-strong)); border-color: var(--chat-line, var(--workbench-line)); }
-.tool-step-action:focus-visible, .tool-step-allow:focus-visible { outline: 2px solid var(--chat-accent, var(--workbench-accent)); outline-offset: 2px; }
+.tool-step-action:focus-visible, .tool-step-allow:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 2px; }
 .tool-step-action.is-icon { width: 32px; padding: 0; flex: 0 0 32px; }
 .tool-step-copy-feedback { color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .tool-step-action.is-allow:not(:disabled) { color: var(--chat-text, var(--workbench-text)); border-color: var(--border-default, var(--chat-line)); }

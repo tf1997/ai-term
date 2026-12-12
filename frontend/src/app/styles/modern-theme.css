@@ -951,12 +951,13 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-row.active {
-  background: var(--accent-soft);
+  background: var(--bg-active);
   color: var(--text-primary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-row.active strong {
-  color: var(--accent-text);
+  color: var(--text-primary);
+  font-weight: 600;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .chat-latest {
@@ -1391,7 +1392,13 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active,
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.directory.active {
   background: var(--bg-active);
+  outline: none;
   box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:focus-visible {
+  outline: 2px solid var(--focus-border);
+  outline-offset: -2px;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-row-checkbox {
@@ -1502,9 +1509,9 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-empty-badge.is-busy {
-  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-color: var(--border-default);
+  background: var(--bg-track);
+  color: var(--text-primary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-pane-footer {
@@ -1757,9 +1764,9 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 .app-shell:is(.theme-light, .theme-dark) .script-head .script-primary-actions > .text-button.primary-action,
 .app-shell:is(.theme-light, .theme-dark) .script-head .script-primary-actions > .text-button.primary-action:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border-color: var(--border-subtle);
+  background: var(--bg-track);
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -1962,6 +1969,12 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   padding-inline: 12px;
 }
 
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-card:hover,
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-option:hover {
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+}
+
 .app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-card.active {
   border-color: var(--border-subtle);
   background: var(--bg-chrome);
@@ -1970,6 +1983,97 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 .app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-card-current {
   border-color: var(--border-subtle);
+  background: var(--bg-track);
+  color: var(--text-secondary);
+}
+
+/* Neutralize legacy green across terminal tabs, sync popover, history, risk review, and connection editor */
+.app-shell:is(.theme-light, .theme-dark) .terminal-body:focus,
+.app-shell:is(.theme-light, .theme-dark) .xterm-host:focus {
+  outline: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.drop-after::before,
+.app-shell:is(.theme-light, .theme-dark) .session-tab-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.target,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab-sync-icon,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .terminal-target-summary.active,
+.app-shell:is(.theme-light, .theme-dark) .session-sync-control .terminal-sync-stop,
+.app-shell:is(.theme-light, .theme-dark) .terminal-entry-badge,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .terminal-popover-footer button {
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.target.active,
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.agent-controlled.active,
+.app-shell:is(.theme-light, .theme-dark) .session-sync-control.active,
+.app-shell:is(.theme-light, .theme-dark) .terminal-switcher-row.selected {
+  border-color: var(--border-default);
+  background: var(--bg-active);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .session-tabs .tab.agent-controlled.active::after {
+  display: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .terminal-sync-option input[type='checkbox'] {
+  accent-color: var(--control-check);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .terminal-switcher-row:focus-visible,
+:root .context-menu button:focus-visible {
+  outline: 2px solid var(--focus-border);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-row:focus-within {
+  border-bottom-color: transparent;
+  background: var(--bg-hover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-preview-trigger,
+.app-shell:is(.theme-light, .theme-dark) .history-search-clear:hover {
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .history-actions .icon-button:hover:not(:disabled) {
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .script-risk-ai {
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+:root:is(.theme-light, .theme-dark) .script-risk-ai-output {
+  color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .script-risk-thinking span {
+  background: var(--text-muted);
+}
+
+:root:is(.theme-light, .theme-dark) .editor-mode-tabs button.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+
+:root:is(.theme-light, .theme-dark) .ssh-auth-target {
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .quick-command-bar span {
+  color: var(--text-muted);
+}
+
+:root:is(.theme-light, .theme-dark) .quick-command-row .command-risk-status.risk-safe,
+:root:is(.theme-light, .theme-dark) .quick-command-row .command-risk-status.risk-low,
+:root:is(.theme-light, .theme-dark) .quick-command-row .command-risk-status.risk-muted {
   background: var(--bg-track);
   color: var(--text-secondary);
 }

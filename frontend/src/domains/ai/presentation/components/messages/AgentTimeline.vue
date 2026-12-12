@@ -39,7 +39,7 @@ function duration(steps: AgentStep[]) {
 .agent-completed-group > summary { display: flex; align-items: center; min-height: 40px; gap: 8px; color: var(--chat-muted); font-size: var(--ai-font-ui); cursor: pointer; list-style: none; line-height: var(--ai-leading-ui); }
 .agent-completed-group > summary::-webkit-details-marker { display: none; }
 .agent-completed-group > summary > .ui-icon:first-child { color: var(--chat-accent); }
-.agent-completed-group > summary:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; border-radius: 4px; }
+.agent-completed-group > summary:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; border-radius: 4px; }
 .agent-completed-duration { margin-left: auto; font-size: var(--ai-font-ui); font-variant-numeric: tabular-nums; line-height: var(--ai-leading-ui); }
 .agent-completed-chevron { flex-shrink: 0; }
 .agent-completed-group[open] > summary .agent-completed-chevron { transform: rotate(180deg); }

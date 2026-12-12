@@ -91,5 +91,5 @@ const status = computed(() => {
 .file-edit-action.is-primary:hover:not(:disabled) { color: var(--workbench-action-text); background: var(--workbench-action-hover); border-color: transparent; }
 .file-edit-action.is-primary:active:not(:disabled) { color: var(--workbench-action-text); background: var(--workbench-action-active); border-color: transparent; }
 .file-edit-action:disabled { color: var(--chat-disabled); cursor: not-allowed; }
-.file-edit-action:focus-visible, .file-edit-heading:focus-visible, .file-edit-patch:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; }
+.file-edit-action:focus-visible, .file-edit-heading:focus-visible, .file-edit-patch:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; }
 </style>

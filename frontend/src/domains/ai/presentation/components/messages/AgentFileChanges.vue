@@ -64,7 +64,7 @@ function directory(path: string) { return path.slice(0, -basename(path).length) 
 .agent-file-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; height: auto; padding: 7px 11px; border: 0; border-radius: 0; background: transparent; color: var(--chat-text); text-align: left; font-size: var(--ai-font-ui); font-weight: var(--ai-weight-normal); line-height: var(--ai-leading-ui); cursor: pointer; }
 .agent-file-row + .agent-file-row { border-top: 1px solid var(--border-subtle, var(--chat-line)); }
 .agent-file-row:hover:not(:disabled) { background: var(--bg-hover, var(--chat-hover)); color: var(--chat-text); }
-.agent-file-row:focus-visible, .agent-files-more:focus-visible { outline: 2px solid var(--chat-accent); outline-offset: -2px; }
+.agent-file-row:focus-visible, .agent-files-more:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: -2px; }
 .agent-file-path { display: grid; gap: 1px; flex: 1; min-width: 0; }
 .agent-file-path > span { font-family: var(--font-mono); font-weight: var(--ai-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-file-path > small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono); font-size: 11px; color: var(--chat-muted); line-height: var(--ai-leading-ui); }
