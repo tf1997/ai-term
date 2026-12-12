@@ -213,6 +213,20 @@ test('键盘产生的独立 click 事件可以切换主题', async (context) => 
   assert.equal(state.appTheme.value, 'light')
 })
 
+test('按下鼠标超过 160ms 或主线程重绘延迟后产生的 mousedown/click 不会触发第二次连续切换', async (context) => {
+  let now = 0
+  context.mock.method(performance, 'now', () => now)
+  const { state, button, changes } = mountTheme(context)
+  button.dispatchEvent(new Event('pointerdown', { cancelable: true }))
+  now = 190
+  button.dispatchEvent(new Event('mousedown', { cancelable: true }))
+  now = 360
+  button.dispatchEvent(new Event('click', { cancelable: true }))
+  await nextTick()
+  assert.equal(state.appTheme.value, 'light')
+  assert.deepEqual(changes, ['light'])
+})
+
 test('卸载时清理原按钮的全部捕获监听器，并停止主题 watcher', async (context) => {
   const { state, button, unmount, root, storage, changes } = mountTheme(context)
   assert.deepEqual(button.added.map(([type, , capture]) => [type, capture]), [
