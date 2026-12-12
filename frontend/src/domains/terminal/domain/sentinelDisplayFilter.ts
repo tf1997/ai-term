@@ -81,8 +81,25 @@ export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => nu
           }
         } else {
           if (redrawnEcho) {
-            if (prelude.length + pending.length > 262_144) {
-              visible += prelude + pending; prelude = ''; pending = ''; ordinary = true
+            const buffered = prelude + pending
+            const hasLifecycleOsc = (char === '\x07' || char === '\\' || char === '\x9c')
+              && /\x1b\](?:133|633);/.test(buffered.slice(-256))
+            const partialControl = pending.endsWith('\x1b') || /\x1b\[[0-?]*[ -/]*$/.test(pending.slice(-32))
+            if (hasLifecycleOsc || buffered.length > 262_144) {
+              visible += buffered; prelude = ''; pending = ''; redrawnEcho = false
+              if (!hasLifecycleOsc) ordinary = true
+              continue
+            }
+            if (!partialControl) {
+              const cleaned = stripAnsi(buffered).replace(/[^\x08]\x08/g, '').replace(/[\x00-\x1f\x7f]/g, '').trimStart()
+              const target = plain(operation.input).trim()
+              const couldBeEcho = !cleaned
+                || target.startsWith(cleaned.slice(0, 16))
+                || cleaned.startsWith(target.slice(0, 16))
+                || cleaned.includes('__AI_TERM_')
+              if (!couldBeEcho) {
+                visible += buffered; prelude = ''; pending = ''; redrawnEcho = false; ordinary = true
+              }
             }
             continue
           }

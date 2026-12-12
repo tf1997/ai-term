@@ -84,3 +84,12 @@ test('调试透传；停止、重连和超时释放尚未分类的文本', () =>
   filter.begin(nonce, input, source, false); filter.push('printf beg'); filter.reset()
   assert.equal(filter.push('new session'), 'new session')
 })
+
+test('stray pager CSI K or OSC 133 before begin is flushed immediately instead of buffering', () => {
+  const filter = createSentinelDisplayFilter()
+  filter.begin(nonce, input, source, false)
+  const stray = '\r\x1b[K\x1b[?1l\x1b>Result=exit-code\r\n'
+  assert.equal([...stray].map(ch => filter.push(ch)).join(''), stray)
+  const osc = '\r\x1b[K\x1b]133;D;0\x07'
+  assert.equal([...osc].map(ch => filter.push(ch)).join(''), osc)
+})

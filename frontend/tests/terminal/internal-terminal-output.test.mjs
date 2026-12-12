@@ -560,3 +560,42 @@ test('caller can restore a wrapped prompt or leave terminal positioning to its o
     assert.equal(filter.push(probe.frame + prompt), restorePrefix + prompt)
   }
 })
+
+test('completed and cancelled probes never swallow pager CSI K or OSC 133 completion markers', () => {
+  const nonce = 'pager_stall_probe'
+  const probeCommand = wrapInternalTerminalCommand(
+    frameInternalProbe(wrapCommandWithSentinel("(printf 'AI_TERM_CAPTURE_OK\\n'; exit 7)", nonce), nonce),
+    nonce,
+  )
+  const probeOutput = `${probeCommand.replaceAll('\n', '\r\n')}\r\nAI_TERM_PROBE_BEGIN_${nonce}\r\nAI_TERM_CAPTURE_OK\r\nAI_TERM_PROBE_END_${nonce}\r\n`
+  // Exact bytes emitted by `systemctl show` (`less -FRSXMK`) followed by subsequent command output and Bash OSC 133/633 markers.
+  const pagerAndCompletion =
+    '\x1b[?1h\x1b=\rResult=exit-code\x1b[m\r\nActiveState=failed\x1b[m\r\n'
+    + '\r\x1b[K\x1b[?1l\x1b>'
+    + 'journalctl log line\r\n'
+    + '\x1b]633;E;ZWNobyBvaw==;base64\x07\x1b]133;D;0\x07\x1b]133;A\x07'
+    + `${prompt}\x1b]133;B\x07`
+
+  // 1. After a completed probe, retired must not stay armed for 60s.
+  let now = 0
+  const afterComplete = createInternalTerminalOutputFilter({ now: () => now })
+  afterComplete.begin(probeCommand, { debug: false, timeoutMs: 8_000 })
+  assert.equal(afterComplete.push(probeOutput + prompt), CLEAR_PROMPT + prompt)
+  assert.equal(afterComplete.nextDeadline(), undefined)
+  assert.equal(feedCharacters(afterComplete, pagerAndCompletion), pagerAndCompletion)
+
+  // 2. Even after a cancelled/timed-out probe (with internalNonce still retired),
+  // ordinary pager `\r\x1b[K` and OSC 133/633 markers must flush immediately.
+  const afterCancel = createInternalTerminalOutputFilter({ now: () => now })
+  afterCancel.begin(probeCommand, { debug: false, timeoutMs: 8_000 })
+  now = 8_001
+  afterCancel.finish(probeCommand)
+  const visible = feedCharacters(afterCancel, pagerAndCompletion)
+  assert.equal(visible, pagerAndCompletion)
+  assert.ok(visible.includes('\x1b]133;D;0\x07'))
+  assert.ok(visible.includes(prompt))
+
+  // 3. Even with zero printable text between `\r\x1b[K` and OSC 133;D, markers flush immediately.
+  const oscOnly = '\r\x1b[K\x1b[?1l\x1b>\x1b]133;D;0\x07\x1b]133;A\x07' + prompt
+  assert.equal(feedCharacters(afterCancel, oscOnly), oscOnly)
+})

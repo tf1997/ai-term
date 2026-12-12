@@ -207,7 +207,11 @@ const { agentCaptureMode, agentCapturePreparing, agentCaptureSupported, ensureAg
   cancelIntent: intent => commandPolicy.cancelCommandIntent(intent.reference),
   // Queue behind the command dispatch, bound to this session and never synced
   // to other terminals. The capture keeps observing actual completion.
-  interruptCommand: () => terminalBackendInputReady() && enqueueTerminalInput('\x03', 'direct'),
+  interruptCommand: () => {
+    if (!terminalBackendInputReady()) return false
+    resumeUserOutput()
+    return enqueueTerminalInput('\x03', 'direct')
+  },
   enableShellIntegration: () => shellIntegrationInjectionEnabled() && activeSessionProfile.value?.shellIntegration !== false,
   onCaptureCancelled: () => {
     if (shellIntegrationInputActive()) applicationPromptPending = undefined
@@ -850,6 +854,12 @@ function appendTerminalOutput(data: string) {
 // 里跑的是提示符识别与命令捕获;先 append 再 write 才能保证这些消费方看到的快照
 // 不会比屏幕旧。历史上提示符识别读的是字节流尾巴,这个顺序反了会让命令(或 Ctrl+C)
 // 之后的新提示符认不出来,快捷命令/历史填入随即误报"Shell 尚未返回可输入提示符"。
+function syncInternalOutputFlushTimer() {
+  const deadline = internalOutputFilter.nextDeadline()
+  if (deadline === undefined) return
+  scheduleInternalOutputFlush(Math.max(10, deadline - Date.now() + 10))
+}
+
 function ingestTerminalOutput(data: string, forceScroll = false) {
   emit('terminalProtocolOutput', {
     terminalId: props.terminalId,
@@ -858,6 +868,7 @@ function ingestTerminalOutput(data: string, forceScroll = false) {
     sequence: ++terminalProtocolSequence
   })
   data = internalOutputFilter.push(sentinelDisplayFilter.push(data))
+  syncInternalOutputFlushTimer()
   if (!data) return
   appendTerminalOutput(data)
   writeTerminalView(data, forceScroll)
@@ -867,6 +878,7 @@ function flushInternalOutput() {
   if (internalOutputTimer !== undefined) window.clearTimeout(internalOutputTimer)
   internalOutputTimer = undefined
   const data = internalOutputFilter.push(sentinelDisplayFilter.push(''))
+  syncInternalOutputFlushTimer()
   if (data) { appendTerminalOutput(data); writeTerminalView(data) }
 }
 

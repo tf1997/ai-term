@@ -15,6 +15,7 @@ export interface InternalTerminalOutputFilter {
   resume(): void
   reset(): void
   active(): boolean
+  nextDeadline(): number | undefined
 }
 
 type Markers = { token: string; end: string; kind: 'IDENT' | 'FILE' | 'PROBE' }
@@ -40,6 +41,24 @@ const MAX_MARKER_LINE_CHARS = 512
 const MAX_LOOKAHEAD_CHARS = 2_048
 const MAX_ECHO_CHARS = 16_384
 const MAX_REDRAWN_ECHO_CHARS = 2_000_000
+const INTERNAL_GUARD_PREFIX = 'if [ -n "${BASH_VERSION-}" ]; then case "'
+
+function hasRedrawnInternalNonce(value: string, items: RetiredOperation[]): boolean {
+  if (!value.includes('AI_TERM_INTERNAL_')) return false
+  const visible = value.replace(/[\x08\x7f]/g, '')
+  return items.some(item => Boolean(item.internalNonce) && visible.includes(`AI_TERM_INTERNAL_`) && visible.includes(item.internalNonce!))
+}
+
+function couldPrefixRedrawnInternalEcho(lineText: string, items: RetiredOperation[]): boolean {
+  const head = lineText.replace(/[\x08\x7f]/g, '').trimStart()
+  if (!head) return true
+  if (head.length <= INTERNAL_GUARD_PREFIX.length) {
+    if (INTERNAL_GUARD_PREFIX.startsWith(head)) return true
+  } else if (head.startsWith(INTERNAL_GUARD_PREFIX)) {
+    return true
+  }
+  return items.some(item => item.echo && (item.echo.startsWith(head) || head.startsWith(item.echo.slice(0, 40))))
+}
 
 /**
  * Zsh redraws a long pasted command with `\r<` (often `\r\r<`) and backspaces. That is
@@ -129,6 +148,7 @@ export function createInternalTerminalOutputFilter(
   let line = ''
   let echoCarriageReturn = false
   let redrawnEcho = false
+  let redrawnMatchedNonce = false
   let longLine = false
   let lookahead = ''
   let ordinaryLine = false
@@ -143,6 +163,7 @@ export function createInternalTerminalOutputFilter(
     line = ''
     echoCarriageReturn = false
     redrawnEcho = false
+    redrawnMatchedNonce = false
     longLine = false
     lookahead = ''
     ordinaryLine = false
@@ -155,13 +176,24 @@ export function createInternalTerminalOutputFilter(
       restore = current.restorePrefix
       restoreAfterEnd = complete
     }
-    // A replay of a late frame never extends the original grace period.
-    const lateOutputGrace = current.kind === 'PROBE' ? PROBE_LATE_OUTPUT_GRACE_MS : LATE_OUTPUT_GRACE_MS
-    const deadline = current.late ? current.deadline : Math.min(at, current.deadline) + lateOutputGrace
     retired = retired.filter(item => item.token !== current.token && item.deadline > at)
-    if (deadline > at) {
-      retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: current.internalNonce, echo: current.echo, deadline, hideBody: true,
-        restorePrefix: !current.hidden && !current.late && !debugEnabled() ? current.restorePrefix : '' })
+    // Only incomplete (timed-out or cancelled) operations can still produce a delayed
+    // echo or frame. Completed operations already consumed BEGIN..END and must not keep
+    // retired lookahead armed against subsequent ordinary command output (e.g. `less`
+    // emitting `\r\x1b[K` on exit).
+    if (!complete) {
+      // A replay of a late frame never extends the original grace period.
+      const lateOutputGrace = current.kind === 'PROBE' ? PROBE_LATE_OUTPUT_GRACE_MS : LATE_OUTPUT_GRACE_MS
+      const deadline = current.late ? current.deadline : Math.min(at, current.deadline) + lateOutputGrace
+      if (deadline > at) {
+        retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: current.internalNonce, echo: current.echo, deadline, hideBody: true,
+          restorePrefix: !current.hidden && !current.late && !debugEnabled() ? current.restorePrefix : '' })
+        retired = retired.slice(-MAX_RETIRED_OPERATIONS)
+      }
+    } else if (current.late && current.deadline > at) {
+      // A late-matched frame still omits stray duplicate standalone END lines
+      // until its original grace deadline, without re-arming echo/body hiding.
+      retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: undefined, echo: '', deadline: current.deadline, hideBody: false, restorePrefix: '' })
       retired = retired.slice(-MAX_RETIRED_OPERATIONS)
     }
     operation = undefined
@@ -313,6 +345,15 @@ export function createInternalTerminalOutputFilter(
         // internal-echo check instead of exposing the wrapper at the first redraw.
         if ((character === '<' && lookahead.endsWith('\r<')) || character === '\b' || character === '\x7f') redrawnEcho = true
         else if (character === 'K' && /\x1b\[[0-?]*K$/.test(lookahead.slice(-64))) redrawnEcho = true
+        // Shell integration OSC 133/633 markers belong to shell lifecycle transitions,
+        // never to a retired internal command echo. Flush lookahead immediately so
+        // command completion and prompt markers are never trapped behind retired lookahead.
+        if (!redrawnMatchedNonce && (character === '\x07' || character === '\\' || character === '\x9c')
+          && /\x1b\](?:133|633);/.test(lookahead.slice(-256))) {
+          emit(lookahead)
+          resetLine()
+          continue
+        }
         // Readline pads the last cell before wrapping with " \r". Wait for the
         // following printable character so actual spaces before CRLF survive.
         if (echoCarriageReturn && text) {
@@ -325,6 +366,9 @@ export function createInternalTerminalOutputFilter(
           const match = retired.find(item => item.token === marker || item.end === marker)
           const echoMatch = retired.find(item => (item.echo && item.echo === line.trim())
             || (redrawnEcho && hasRedrawnInternalEndAnchor(line, item) && isRedrawnInternalEcho(lookahead, item)))
+          if (redrawnEcho && !redrawnMatchedNonce && hasRedrawnInternalNonce(lookahead, retired)) {
+            redrawnMatchedNonce = true
+          }
           if (match) {
             if (match.token === marker && match.hideBody) {
               operation = { ...match, restorePrefix: '', began: true, hidden: true, late: true }
@@ -332,10 +376,10 @@ export function createInternalTerminalOutputFilter(
           } else if (echoMatch) {
             // Suppress only a complete known echo, never a similar user command.
             if (echoMatch.restorePrefix) { restore = echoMatch.restorePrefix; echoMatch.restorePrefix = '' }
-          } else if (redrawnEcho && retired.some(item => item.internalNonce) && lookahead.length <= MAX_REDRAWN_ECHO_CHARS) {
+          } else if (redrawnEcho && redrawnMatchedNonce && retired.some(item => item.internalNonce) && lookahead.length <= MAX_REDRAWN_ECHO_CHARS) {
             // Multiline quoted inputs (notably inline file transfers) are echoed
             // across several Zsh continuation prompts. Keep the same bounded
-            // candidate until its end-marker anchors arrive or the cap is hit.
+            // candidate only after the unique internal wrapper nonce is confirmed.
             line = ''; echoCarriageReturn = false; longLine = false; ordinaryLine = false
             continue
           } else if (line.trim() && retired.some(item => item.echo.startsWith(line.trimStart() + '\n'))) {
@@ -347,7 +391,13 @@ export function createInternalTerminalOutputFilter(
         }
         if (text) line += text
         if (redrawnEcho && retired.some(item => item.internalNonce)) {
-          if (lookahead.length > MAX_REDRAWN_ECHO_CHARS) {
+          if (!redrawnMatchedNonce && lookahead.length >= 32 && character !== '\b' && character !== '\x7f'
+            && hasRedrawnInternalNonce(lookahead, retired)) {
+            redrawnMatchedNonce = true
+          }
+          const limit = redrawnMatchedNonce ? MAX_REDRAWN_ECHO_CHARS : MAX_LOOKAHEAD_CHARS
+          if (lookahead.length > limit
+            || (!redrawnMatchedNonce && !couldPrefixRedrawnInternalEcho(line, retired))) {
             emit(lookahead)
             resetLine()
             ordinaryLine = true
@@ -410,6 +460,18 @@ export function createInternalTerminalOutputFilter(
     active() {
       expire(now())
       return Boolean(operation) && !debugEnabled()
+    },
+    nextDeadline() {
+      const at = now()
+      expire(at)
+      if (debugEnabled()) return undefined
+      const candidates: number[] = []
+      if (operation) candidates.push(operation.deadline)
+      if (closingLineDeadline) candidates.push(closingLineDeadline)
+      if (lookahead && retired.length) {
+        candidates.push(Math.max(...retired.map(item => item.deadline)))
+      }
+      return candidates.length ? Math.min(...candidates) : undefined
     },
   }
 }
