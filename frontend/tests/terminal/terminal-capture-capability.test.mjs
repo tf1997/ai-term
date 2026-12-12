@@ -179,3 +179,48 @@ test('cancelling or failing an internal capture releases display suppression imm
     } finally { f.close() }
   }
 })
+
+test('multiline marker capture accepts Bash cmdhist semicolon folding and rejects genuinely different commands', async () => {
+  let armedCallback
+  let cancelNotified = 0
+  let capture
+  const app = renderer.createApp({ setup() {
+    capture = useTerminalCapture({
+      getSessionId: () => 'session',
+      bracketedPasteEnabled: () => true,
+      getShellIntegration: () => ({
+        tracker: {
+          sawMarkers: true,
+          armCommandCapture: (_max, cb) => {
+            armedCallback = cb
+            return { peekOutput: () => '', dispose() {} }
+          }
+        }
+      }),
+      commandExecutionReadiness: () => 'ready',
+      executeCommand: () => { throw Error('native bypass') },
+      dispatchIntent: () => true,
+      onCaptureCancelled: () => { cancelNotified++ }
+    })
+    return () => null
+  } })
+  app.mount({})
+  try {
+    const source = "set -e\nprintf 'hello'\necho done"
+    const h1 = capture.runCommandAndCapture(source, { intent: { source, capture: { kind: 'bracketed', nonce: 'n1', internal: false } } })
+    armedCallback({ command: "set -e; printf 'hello'; echo done", exitCode: 0, output: 'hello\ndone', truncated: false, markerLost: false, startedAt: 1, finishedAt: 2 })
+    const r1 = await h1.result
+    assert.equal(r1.commandMismatch, undefined)
+    assert.equal(r1.output, 'hello\ndone')
+
+    const h2 = capture.runCommandAndCapture(source, { intent: { source, capture: { kind: 'bracketed', nonce: 'n2', internal: false } } })
+    armedCallback({ command: "set -e; printf 'other'; echo done", exitCode: 0, output: 'other\ndone', truncated: false, markerLost: false, startedAt: 1, finishedAt: 2 })
+    const r2 = await h2.result
+    assert.equal(r2.commandMismatch, true)
+
+    const h3 = capture.runCommandAndCapture('sleep 30', { intent: { source: 'sleep 30', capture: { kind: 'markers', nonce: 'n3', internal: false } } })
+    h3.cancel()
+    assert.equal((await h3.result).status, 'cancelled')
+    assert.equal(cancelNotified, 1)
+  } finally { app.unmount() }
+})

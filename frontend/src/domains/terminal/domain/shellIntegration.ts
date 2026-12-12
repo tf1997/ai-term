@@ -195,7 +195,12 @@ export class ShellIntegrationTracker {
           const exitCode = exitCodeRaw !== undefined && exitCodeRaw !== '' && /^-?\d+$/.test(exitCodeRaw)
             ? Number.parseInt(exitCodeRaw, 10)
             : undefined
-          const command = this.executingCommand.trim()
+          // Bash emits OSC 633;E from PROMPT_COMMAND right before 133;D (after C),
+          // while Zsh emits 633;E from preexec before C. Prefer a fresh post-C
+          // shell-reported command over the screen-buffer fallback.
+          const reportedCommand = this.pendingCommandText
+          this.pendingCommandText = ''
+          const command = (reportedCommand || this.executingCommand).trim()
           const historyCommand = this.submittedCommand || command
           this.submittedCommand = ''
           const startedAt = this.commandStartedAt
@@ -467,7 +472,10 @@ function xtermHost(terminal: Terminal): ShellIntegrationHost & { noteLineErase()
           && line.getCell(terminal.cols - 1)?.getChars() === ' ') {
         endColumn = Math.min(endColumn ?? terminal.cols, terminal.cols - 1)
       }
-      return line.translateToString(true, startColumn, endColumn)
+      // Preserve real trailing spaces at soft-wrapped line boundaries; only trim
+      // trailing empty cells on non-wrapped rows (or explicit endColumn slices).
+      const trimRight = endColumn !== undefined || !next?.isWrapped
+      return line.translateToString(trimRight, startColumn, endColumn)
     },
     rowIsWrapped: (row) => terminal.buffer.active.getLine(row)?.isWrapped ?? false,
     rowCount: () => terminal.buffer.active.length,

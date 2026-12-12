@@ -421,6 +421,72 @@ fn bash_old_versions_emit_no_partial_integration_and_modern_versions_capture() {
 }
 
 #[test]
+fn bash_history_marker_preserves_repeated_spaces_in_user_commands() {
+    use base64::Engine;
+    let bash = std::env::var("AI_TERM_TEST_BASH").unwrap_or_else(|_| "/bin/bash".into());
+    if !std::path::Path::new(&bash).exists() {
+        return;
+    }
+    let version = std::process::Command::new(&bash)
+        .args([
+            "-c",
+            "printf '%s' \"${BASH_VERSINFO[0]}.${BASH_VERSINFO[1]}\"",
+        ])
+        .output()
+        .unwrap();
+    let version = String::from_utf8(version.stdout).unwrap();
+    let parts: Vec<u32> = version
+        .split('.')
+        .map(|part| part.parse().unwrap())
+        .collect();
+    if !(parts[0] > 4 || (parts[0] == 4 && parts[1] >= 4)) {
+        return;
+    }
+
+    let shell = Shell::start(&bash);
+    let (loaded, _) = shell.probe(InternalProbe::ShellIntegration {});
+    assert!(loaded.contains("\x1b]133;A\x07"), "{loaded:?}");
+    assert!(
+        !loaded.contains("\x1b]633;E;"),
+        "integration probe must not be re-recorded: {loaded:?}"
+    );
+
+    let source = "printf   '%s'  'one   two';  printf ' three'";
+    let output = shell.send_until_prompt(&format!("{source}\r"), true);
+    let encoded = base64::engine::general_purpose::STANDARD.encode(source.as_bytes());
+    let source_marker = format!("\x1b]633;E;{encoded};base64\x07");
+    assert!(
+        output.contains(&source_marker),
+        "exact command source missing: {output:?}"
+    );
+    assert!(
+        output.find(&source_marker).unwrap() < output.find("\x1b]133;D;").unwrap(),
+        "command source must arrive before completion: {output:?}"
+    );
+
+    shell.send_until_prompt("HISTCONTROL=ignoredups\r", true);
+    let repeated = shell.send_until_prompt(&format!("{source}\r"), true);
+    assert!(
+        repeated.contains(&source_marker),
+        "first matching entry should be reported: {repeated:?}"
+    );
+    let ignored_duplicate = shell.send_until_prompt(&format!("{source}\r"), true);
+    assert!(
+        !ignored_duplicate.contains("\x1b]633;E;"),
+        "ignored duplicate must not resend the previous command as if it were new: {ignored_duplicate:?}"
+    );
+
+    let leading_space_source = "  printf   '%s'  'leading  kept'";
+    let leading_space = shell.send_until_prompt(&format!("{leading_space_source}\r"), true);
+    let encoded_leading_space =
+        base64::engine::general_purpose::STANDARD.encode(leading_space_source.as_bytes());
+    assert!(
+        leading_space.contains(&format!("\x1b]633;E;{encoded_leading_space};base64\x07")),
+        "leading and repeated command spaces must be preserved: {leading_space:?}"
+    );
+}
+
+#[test]
 fn multiline_capture_uses_one_complete_program_and_reports_the_final_status() {
     use ai_term_lib::domain::command_policy::{CaptureKind, OperationKind};
     if !std::path::Path::new("/bin/zsh").exists() {

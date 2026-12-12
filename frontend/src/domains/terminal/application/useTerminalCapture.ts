@@ -22,9 +22,10 @@ interface TerminalCaptureOptions {
   interruptCommand?: () => boolean
   enableShellIntegration?: () => boolean
   bracketedPasteEnabled?: () => boolean
+  onCaptureCancelled?: () => void
 }
 
-export function useTerminalCapture({ getSessionId, getShellIntegration, commandExecutionReadiness, executeCommand, dispatchIntent, finishInternalOutput, prepareProbe, cancelIntent, interruptCommand, enableShellIntegration, bracketedPasteEnabled }: TerminalCaptureOptions) {
+export function useTerminalCapture({ getSessionId, getShellIntegration, commandExecutionReadiness, executeCommand, dispatchIntent, finishInternalOutput, prepareProbe, cancelIntent, interruptCommand, enableShellIntegration, bracketedPasteEnabled, onCaptureCancelled }: TerminalCaptureOptions) {
   let disposed = false
   let activeAgentCaptureAbort: ((reason: string) => void) | undefined
 
@@ -103,6 +104,31 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
     return command.replace(/\s+/g, ' ').trim()
   }
 
+  function escapeRegExp(value: string) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  }
+
+  /**
+   * Compare shell-reported command text against the dispatched command.
+   * For multiline inputs, Bash `cmdhist` may store statement-boundary newlines
+   * as `; ` in `history 1` while keeping quoted newlines intact.
+   */
+  function commandsMatch(capturedRaw: string, dispatchedRaw: string) {
+    const captured = normalizeForCommandMatch(capturedRaw)
+    const dispatched = normalizeForCommandMatch(dispatchedRaw)
+    if (captured === dispatched) return true
+    if (!dispatchedRaw.includes('\n')) return false
+    const lines = dispatchedRaw
+      .split(/\r?\n/)
+      .map((line) => normalizeForCommandMatch(line))
+      .filter(Boolean)
+    if (lines.length < 2) return false
+    const pattern = lines
+      .map((line) => escapeRegExp(line).replace(/ /g, '\\s+'))
+      .join('(?:\\s*;\\s*|\\s+)')
+    return new RegExp(`^${pattern}$`).test(captured)
+  }
+
   function agentDispatchFailure(reason: string): AgentCommandHandle {
     const result: AgentCommandResult = {
       status: 'dispatch-failed',
@@ -151,7 +177,7 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
       // dispatch. Screen reconstruction or shell reporting can also cause it;
       // this is not evidence of manual input. Empty text remains unknown.
       const captured = normalizeForCommandMatch(capture.command)
-      const mismatch = captured !== '' && captured !== normalizeForCommandMatch(command)
+      const mismatch = captured !== '' && !commandsMatch(capture.command, command)
       const completionUnconfirmed = capture.completionUnconfirmed || capture.exitCode === undefined
       if (mismatch || completionUnconfirmed) invalidateCaptureCapability()
       resolveResult({
@@ -203,6 +229,7 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
         invalidateCaptureCapability()
         armed.dispose()
         clearActiveCapture()
+        onCaptureCancelled?.()
         resolveResult({
           status: 'cancelled',
           output: partial,
@@ -323,6 +350,7 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
         detach()
         clearActiveCapture()
         releaseInternalOutput()
+        onCaptureCancelled?.()
         resolveResult({
           status: 'cancelled',
           output: partial,

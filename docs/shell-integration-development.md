@@ -163,7 +163,7 @@ AI_TERM_BASH_REPLAY_FILE=/tmp/ai-term-ubuntu-bash-replay.json npm --prefix front
 新增 `src-tauri/resources/shell-integration/`：
 
 - `integration.zsh`：`precmd` 发 `133;D;$?`（首个提示符前跳过 D）+ `133;A`，经 `PS1` 尾接 `133;B`（用 `%{...%}` 包裹零宽序列），`preexec` 发 `633;E;<base64($1)>` + `133;C`。
-- `integration.bash`：`PROMPT_COMMAND` + `PS0` 实现同等语义。
+- `integration.bash`：`PROMPT_COMMAND` + `PS0` 实现同等语义。Bash 没有 `preexec`，命令开始由 `PS0` 标记；结束前比较 `history 1` 的事件编号，只在出现新 history 项时把原始命令经 `OSC 633;E` 上报，再发送完成标记。这样历史来源不依赖 Readline 重绘后的屏幕文本，避免命令参数间的空格偶发丢失。若 `HISTCONTROL` / `HISTIGNORE` 等设置让当前命令未进入 history，则不复用旧条目，前端继续使用屏幕捕获兜底。
 - 幂等与避让：检测 `VSCODE_SHELL_INTEGRATION`、iTerm2 集成等已有标记源时静默退出，避免双重标记；仅在 `AI_TERM=1` 环境下激活。
 
 `src-tauri/src/domain/terminal/local.rs` 注入（`local_shell_command` 改造）：

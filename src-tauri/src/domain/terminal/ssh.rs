@@ -7,7 +7,7 @@ use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
 use std::{env, fs};
@@ -49,10 +49,17 @@ pub struct SshTerminalSession {
 }
 
 pub struct NativeSshTerminalSession {
-    channel: Channel,
+    channel: Arc<Mutex<Channel>>,
+    closed: Arc<AtomicBool>,
     _target_session: Session,
     _gateway_session: Option<Session>,
     _forward_guard: Option<LocalForwardGuard>,
+}
+
+impl Drop for NativeSshTerminalSession {
+    fn drop(&mut self) {
+        self.closed.store(true, Ordering::SeqCst);
+    }
 }
 
 pub(crate) struct RoutedSshSession {
@@ -115,16 +122,13 @@ impl TerminalSession for SshTerminalSession {
 
 impl TerminalSession for NativeSshTerminalSession {
     fn write(&mut self, bytes: &[u8]) -> Result<()> {
-        write_all_retry(&mut self.channel, bytes)
+        write_all_locked_retry(&self.channel, bytes)
             .context("failed to write to native SSH shell channel")
     }
 
     fn resize(&mut self, cols: u16, rows: u16) -> Result<()> {
-        retry_ssh2(|| {
-            self.channel
-                .request_pty_size(cols as u32, rows as u32, None, None)
-        })
-        .context("failed to resize native SSH pty")
+        resize_locked_retry(&self.channel, cols, rows)
+            .context("failed to resize native SSH pty")
     }
 }
 
@@ -304,11 +308,20 @@ fn start_native_shell(
         .context("failed to start native SSH shell")?;
     target.set_blocking(false);
 
-    let mut reader = channel.clone();
+    let shared_channel = Arc::new(Mutex::new(channel));
+    let closed = Arc::new(AtomicBool::new(false));
+    let reader_channel = Arc::clone(&shared_channel);
+    let reader_closed = Arc::clone(&closed);
     thread::spawn(move || {
         let mut buffer = [0; 8192];
-        loop {
-            match reader.read(&mut buffer) {
+        while !reader_closed.load(Ordering::SeqCst) {
+            let read_result = {
+                let Ok(mut guard) = reader_channel.lock() else {
+                    break;
+                };
+                guard.read(&mut buffer)
+            };
+            match read_result {
                 Ok(0) => break,
                 Ok(count) => on_output(buffer[..count].to_vec()),
                 Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
@@ -321,7 +334,8 @@ fn start_native_shell(
     });
 
     Ok(NativeSshTerminalSession {
-        channel,
+        channel: shared_channel,
+        closed,
         _target_session: target,
         _gateway_session: gateway,
         _forward_guard: forward_guard,
@@ -1167,6 +1181,58 @@ fn pump_forward(local: &mut TcpStream, remote: &mut Channel, stop: &AtomicBool) 
 
     let _ = local.shutdown(std::net::Shutdown::Both);
     Ok(())
+}
+
+fn write_all_locked_retry(channel: &Mutex<Channel>, mut bytes: &[u8]) -> Result<()> {
+    let started = Instant::now();
+    while !bytes.is_empty() {
+        let write_result = {
+            let mut guard = channel
+                .lock()
+                .map_err(|_| anyhow!("SSH shell channel lock poisoned"))?;
+            guard.write(bytes)
+        };
+        match write_result {
+            Ok(0) => bail!("SSH channel closed while writing"),
+            Ok(count) => {
+                bytes = &bytes[count..];
+            }
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                if started.elapsed() > SSH_IO_RETRY_TIMEOUT {
+                    return Err(error).context("timed out while writing SSH data");
+                }
+                thread::sleep(SSH_DATA_RETRY_DELAY);
+            }
+            Err(error) => return Err(error.into()),
+        }
+    }
+    Ok(())
+}
+
+fn resize_locked_retry(channel: &Mutex<Channel>, cols: u16, rows: u16) -> Result<()> {
+    let started = Instant::now();
+    loop {
+        let resize_result = {
+            let mut guard = channel
+                .lock()
+                .map_err(|_| anyhow!("SSH shell channel lock poisoned"))?;
+            guard.request_pty_size(cols as u32, rows as u32, None, None)
+        };
+        match resize_result {
+            Ok(()) => return Ok(()),
+            Err(error) => {
+                let io_error = io::Error::from(error);
+                if io_error.kind() == io::ErrorKind::WouldBlock {
+                    if started.elapsed() > SSH_IO_RETRY_TIMEOUT {
+                        return Err(io_error).context("timed out while resizing SSH pty");
+                    }
+                    thread::sleep(SSH_IO_RETRY_DELAY);
+                    continue;
+                }
+                return Err(io_error.into());
+            }
+        }
+    }
 }
 
 fn write_all_retry<W: Write>(writer: &mut W, mut bytes: &[u8]) -> Result<()> {

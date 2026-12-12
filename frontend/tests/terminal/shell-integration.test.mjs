@@ -58,6 +58,60 @@ test('reviewed multiline history preserves literal tabs while mismatch checks ke
   assert.equal(history[1].command, 'next command')
 })
 
+test('shell-reported command text preserves repeated spaces between arguments', () => {
+  const { host, state } = makeHost()
+  const finished = []
+  const tracker = new ShellIntegrationTracker(host, {
+    onCommandFinished: (result) => finished.push(result)
+  })
+  const command = "printf   '%s'  'one   two'"
+
+  tracker.handleOsc133('A')
+  tracker.handleOsc133('B')
+  tracker.handleOsc633(`E;${base64(command)};base64`)
+  tracker.handleOsc133('C')
+  tracker.handleOsc133('D;0')
+
+  assert.equal(finished.length, 1)
+  assert.equal(finished[0].command, command)
+})
+
+test('Bash post-execution 633;E before 133;D overrides truncated screen-buffer capture', () => {
+  const { host, state } = makeHost()
+  const finished = []
+  const captures = []
+  const tracker = new ShellIntegrationTracker(host, {
+    onCommandFinished: (result) => finished.push(result)
+  })
+  const fullMultiline = "python3 -c 'try:\n  print(\"COMMITTED\")\nfinally:\n  pass'"
+
+  state.rows = ['root@host:~# ']
+  state.cursorRow = 0
+  state.cursorCol = 13
+  tracker.handleOsc133('A')
+  tracker.handleOsc133('B')
+  tracker.armCommandCapture(4000, (result) => captures.push(result), fullMultiline)
+
+  // Simulate readline wrapping/clipping the long multiline echo at 133;C time.
+  state.rows = ["root@host:~# python3 -c 'try:", "print(\"COMMITTED\")'", 'COMMITTED', '']
+  state.cursorRow = 2
+  state.cursorCol = 0
+  tracker.handleOsc133('C')
+
+  // Bash PROMPT_COMMAND emits OSC 633;E right before 133;D with the exact history entry.
+  state.cursorRow = 3
+  state.cursorCol = 0
+  tracker.handleOsc633(`E;${base64(fullMultiline)};base64`)
+  tracker.handleOsc133('D;0')
+
+  assert.equal(captures.length, 1)
+  assert.equal(captures[0].command, fullMultiline)
+  assert.equal(captures[0].output, 'COMMITTED')
+  assert.equal(captures[0].exitCode, 0)
+  assert.equal(finished.length, 1)
+  assert.equal(finished[0].command, fullMultiline)
+})
+
 test('happy path: A/B/E/C/D produces command with exit code', () => {
   const { host, state } = makeHost()
   const finished = []
