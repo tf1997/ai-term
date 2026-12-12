@@ -88,13 +88,13 @@
 }
 .script-workspace .icon-button:not(.script-run-button):hover:not(:disabled),
 .script-library-popover .icon-button:hover:not(:disabled) { background: var(--workbench-hover); color: var(--workbench-text); }
-.script-workspace .script-run-button:not(:disabled) { border-color: transparent; background: var(--accent-solid, var(--workbench-action-bg)); color: var(--accent-on-solid, var(--workbench-action-text)); }
-.script-workspace .script-run-button:hover:not(:disabled) { border-color: transparent; background: var(--accent-solid-hover, var(--workbench-action-hover)); color: var(--accent-on-solid, var(--workbench-action-text)); }
-.script-workspace .script-run-button:active:not(:disabled) { border-color: transparent; background: var(--accent-solid-active, var(--workbench-action-active)); color: var(--accent-on-solid, var(--workbench-action-text)); }
-.script-workspace .script-run-button:disabled { border-color: transparent; background: var(--bg-track, var(--workbench-hover)); color: var(--text-muted, var(--workbench-disabled)); opacity: 1; }
+.script-workspace .script-run-button:not(:disabled) { border: 1px solid var(--accent-tint-border, transparent); border-radius: 7px; background: var(--accent-tint-bg, var(--workbench-accent-soft)); color: var(--accent-tint-text, var(--workbench-accent-strong)); }
+.script-workspace .script-run-button:hover:not(:disabled) { border-color: var(--accent-btn-border, transparent); background: var(--accent-btn-bg, var(--workbench-action-hover)); color: var(--accent-on-solid, var(--workbench-action-text)); box-shadow: var(--accent-btn-shadow, none); }
+.script-workspace .script-run-button:active:not(:disabled) { border-color: var(--accent-btn-border, transparent); background: var(--accent-btn-active, var(--workbench-action-active)); color: var(--accent-on-solid, var(--workbench-action-text)); }
+.script-workspace .script-run-button:disabled { border: 1px solid transparent; border-radius: 7px; background: var(--bg-track, var(--workbench-hover)); color: var(--text-muted, var(--workbench-disabled)); opacity: 1; }
 .script-workspace .icon-button:focus-visible,
 .script-library-popover .icon-button:focus-visible { outline: 2px solid var(--workbench-muted); outline-offset: 1px; box-shadow: none; }
-.script-workspace .icon-button[aria-expanded="true"] { color: var(--workbench-accent-strong); background: var(--workbench-accent-soft); }
+.script-workspace .icon-button[aria-expanded="true"] { color: var(--text-primary, var(--workbench-text)); background: var(--bg-active, var(--workbench-hover)); }
 .script-workspace > .script-editor-toolbar > .text-button {
   display: inline-flex;
   align-items: center;
@@ -212,15 +212,16 @@
 }
 .script-workspace .script-composer-shell textarea:focus { outline: 0; box-shadow: none; }
 .script-composer-footer { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 7px 7px; }
-.script-composer-label { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; color: var(--workbench-accent-strong); font-size: 12px; }
+.script-composer-label { display: inline-flex; flex-shrink: 0; align-items: center; gap: 4px; color: var(--text-secondary, var(--workbench-muted)); font-size: 12px; }
+.script-composer-label .ui-icon { color: var(--accent, var(--workbench-accent)); }
 .script-composer-model { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--workbench-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
-.script-workspace .script-composer-footer .icon-button { flex-basis: 30px; width: 30px; height: 30px; background: var(--action-fill, var(--workbench-action-bg)); color: var(--workbench-action-text); }
-.script-workspace .script-composer-footer .icon-button:hover:not(:disabled) { background: var(--action-fill, var(--workbench-action-bg)); color: var(--workbench-action-text); }
+.script-workspace .script-composer-footer .icon-button { flex-basis: 30px; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--accent-btn-border, transparent); background: var(--accent-btn-bg, var(--workbench-action-bg)); color: var(--accent-on-solid, var(--workbench-action-text)); box-shadow: var(--accent-btn-shadow, none); }
+.script-workspace .script-composer-footer .icon-button:hover:not(:disabled) { background: var(--accent-btn-hover, var(--workbench-action-hover)); color: var(--accent-on-solid, var(--workbench-action-text)); box-shadow: var(--accent-btn-shadow-hover, none); }
 
 .script-workspace .script-preview-modal { background: var(--workbench-panel); border-color: var(--workbench-line); }
 .script-workspace .script-preview-modal .modal-head { display: flex; gap: 12px; min-height: 48px; padding: 8px 12px; border-color: var(--workbench-line-soft); background: var(--workbench-panel); }
 .script-workspace .script-preview-title { display: flex; flex: 1 1 0; align-items: center; gap: 8px; min-width: 0; }
-.script-workspace .script-preview-title .script-file-icon { flex-shrink: 0; background: transparent; color: var(--workbench-accent-strong); }
+.script-workspace .script-preview-title .script-file-icon { flex-shrink: 0; background: transparent; color: var(--text-secondary, var(--workbench-muted)); }
 .script-workspace .script-expanded-editor { gap: 0; padding: 0; }
 
 .script-library-popover {
@@ -265,7 +266,7 @@
 .script-library-group-label { padding: 8px 8px 4px; color: var(--workbench-muted); font-size: 11px; }
 .script-library-popover .script-library-row { display: flex; align-items: center; gap: 2px; min-width: 0; min-height: 46px; padding: 4px 5px; border: 0; border-radius: 6px; background: transparent; color: var(--workbench-text); box-shadow: none; }
 .script-library-popover .script-library-row:hover { background: color-mix(in srgb, var(--workbench-text) 5%, var(--workbench-panel)); }
-.script-library-popover .script-library-row.active { background: var(--workbench-accent-soft); }
+.script-library-popover .script-library-row.active { background: var(--bg-active, var(--workbench-hover)); box-shadow: none; }
 .script-library-popover .script-library-open { display: grid; flex: 1 1 0; gap: 4px; min-width: 0; height: auto; padding: 3px 2px; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; text-align: left; box-shadow: none; }
 .script-library-popover .script-library-open:hover:not(:disabled),
 .script-library-popover .script-library-open:active { border-color: transparent; background: transparent; color: inherit; box-shadow: none; }

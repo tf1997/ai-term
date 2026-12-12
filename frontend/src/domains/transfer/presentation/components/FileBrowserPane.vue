@@ -29,6 +29,7 @@ const emit = defineEmits<{
   menu: [event: MouseEvent | KeyboardEvent, entry: BrowserEntry]
   bookmark: [path: string]
   transfer: []
+  quickTransfer: [entry: BrowserEntry]
   drop: [paths: string[]]
 }>()
 const b = reactive(props.browser),
@@ -43,7 +44,55 @@ const updated = computed(() =>
     ? new Date(b.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
     : '',
 )
+const visibleSelectedCount = computed(() => {
+  if (!b.selected.length || !b.visibleEntries.length) return 0
+  const selectedSet = new Set(b.selected)
+  return b.visibleEntries.filter((entry) => selectedSet.has(entry.path)).length
+})
+const allVisibleSelected = computed(
+  () => b.visibleEntries.length > 0 && visibleSelectedCount.value === b.visibleEntries.length,
+)
+const someVisibleSelected = computed(
+  () => visibleSelectedCount.value > 0 && visibleSelectedCount.value < b.visibleEntries.length,
+)
+const transferReady = computed(
+  () => props.enabled && props.transferEnabled !== false && b.selected.length > 0,
+)
 const dropActive = ref(false)
+
+const CODE_EXTENSIONS = new Set([
+  'ts', 'tsx', 'js', 'jsx', 'mjs', 'cjs', 'vue', 'py', 'rs', 'go', 'java', 'kt',
+  'c', 'cc', 'cpp', 'h', 'hpp', 'cs', 'rb', 'php', 'sh', 'bash', 'zsh', 'fish',
+  'ps1', 'sql', 'css', 'scss', 'less', 'html', 'htm', 'svelte', 'lua', 'swift',
+])
+const CONFIG_EXTENSIONS = new Set([
+  'json', 'yaml', 'yml', 'toml', 'ini', 'conf', 'cfg', 'env', 'xml', 'properties', 'lock',
+])
+const ARCHIVE_EXTENSIONS = new Set([
+  'zip', 'tar', 'gz', 'tgz', 'bz2', 'xz', '7z', 'rar', 'dmg', 'pkg', 'deb', 'rpm', 'iso',
+])
+const MEDIA_EXTENSIONS = new Set([
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'bmp', 'avif', 'mp4', 'mov', 'mkv', 'mp3', 'wav', 'flac', 'pdf',
+])
+const DOC_EXTENSIONS = new Set(['md', 'markdown', 'txt', 'log', 'csv', 'tsv', 'rst'])
+
+function fileIconKind(entry: BrowserEntry) {
+  if (entry.isDir) return 'folder'
+  const cleanName = entry.name.toLowerCase()
+  const dot = cleanName.lastIndexOf('.')
+  const ext = dot > 0 ? cleanName.slice(dot + 1) : ''
+  if (CODE_EXTENSIONS.has(ext) || cleanName === 'makefile' || cleanName === 'dockerfile') return 'file kind-code'
+  if (CONFIG_EXTENSIONS.has(ext) || cleanName.startsWith('.env')) return 'file kind-config'
+  if (ARCHIVE_EXTENSIONS.has(ext)) return 'file kind-archive'
+  if (MEDIA_EXTENSIONS.has(ext)) return 'file kind-media'
+  if (DOC_EXTENSIONS.has(ext)) return 'file kind-doc'
+  return 'file kind-default'
+}
+
+function toggleSelectAll() {
+  if (!props.enabled || !b.visibleEntries.length) return
+  b.selected = allVisibleSelected.value ? [] : b.visibleEntries.map((entry) => entry.path)
+}
 
 function rowElement(path: string) {
   return [...(list.value?.querySelectorAll<HTMLElement>('[data-file-path]') ?? [])].find(
@@ -167,7 +216,7 @@ defineExpose({
 <template>
   <section
     class="transfer-pane file-browser-pane"
-    :class="[`${side}-pane`, { 'drop-active': dropActive || dropHover }]"
+    :class="[`${side}-pane`, { 'drop-active': dropActive || dropHover, 'has-selection': b.selected.length > 0 }]"
     :aria-label="`${label}文件`"
     @keydown="keydown"
     @dragover.prevent="onDragOver"
@@ -175,46 +224,54 @@ defineExpose({
     @drop.prevent.stop="onDrop"
   >
     <header class="file-pane-heading">
-      <div>
-        <strong>{{ label }}</strong
-        ><span v-if="identity" class="file-pane-identity" :title="identity">{{ identity }}</span>
+      <div class="file-pane-heading-title">
+        <UiIcon class="file-pane-role-icon" :name="side === 'local' ? 'folder' : 'server'" size="14" />
+        <strong>{{ label }}</strong>
+        <span v-if="identity" class="file-pane-identity" :title="identity">{{ identity }}</span>
       </div>
-      <span
-        >{{ enabled ? `${b.visibleEntries.length} 项` : '未连接'
-        }}<span v-if="enabled && b.selected.length"> · 已选 {{ b.selected.length }}</span></span
-      >
+      <div class="file-pane-heading-meta">
+        <slot name="heading-actions" />
+        <span class="file-pane-count"
+          >{{ enabled ? `${b.visibleEntries.length} 项` : '未连接'
+          }}<span v-if="enabled && b.selected.length" class="file-pane-selected-count">
+            · 已选 {{ b.selected.length }}</span
+          ></span
+        >
+      </div>
     </header>
     <div class="file-pane-location">
-      <button
-        class="icon-button"
-        type="button"
-        :aria-label="`${label}后退`"
-        title="后退"
-        :disabled="!enabled || !b.canBack"
-        @click="b.goHistory(-1)"
-      >
-        <UiIcon name="arrow-left" size="14" />
-      </button>
-      <button
-        class="icon-button"
-        type="button"
-        :aria-label="`${label}前进`"
-        title="前进"
-        :disabled="!enabled || !b.canForward"
-        @click="b.goHistory(1)"
-      >
-        <UiIcon name="arrow-right" size="14" />
-      </button>
-      <button
-        class="icon-button"
-        type="button"
-        :aria-label="`${label}上级目录`"
-        title="上级目录 · Alt+↑"
-        :disabled="!enabled"
-        @click="goUp"
-      >
-        <UiIcon name="arrow-up" size="14" />
-      </button>
+      <div class="file-nav-group">
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="`${label}后退`"
+          title="后退"
+          :disabled="!enabled || !b.canBack"
+          @click="b.goHistory(-1)"
+        >
+          <UiIcon name="arrow-left" size="14" />
+        </button>
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="`${label}前进`"
+          title="前进"
+          :disabled="!enabled || !b.canForward"
+          @click="b.goHistory(1)"
+        >
+          <UiIcon name="arrow-right" size="14" />
+        </button>
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="`${label}上级目录`"
+          title="上级目录 · Alt+↑"
+          :disabled="!enabled"
+          @click="goUp"
+        >
+          <UiIcon name="arrow-up" size="14" />
+        </button>
+      </div>
       <FileLocationControl
         ref="location"
         :active="active"
@@ -230,16 +287,9 @@ defineExpose({
         @navigate="navigate"
         @bookmark="emit('bookmark', $event)"
       />
-    </div>
-    <div class="file-pane-actions">
-      <label class="file-search"
-        ><UiIcon name="search" size="14" /><input
-          v-model="b.search"
-          :aria-label="`筛选${label}文件`"
-          placeholder="筛选文件"
-      /></label>
       <button
-        class="icon-button"
+        class="icon-button file-refresh-button"
+        :class="{ 'is-spinning': b.loading || b.refreshing }"
         type="button"
         :aria-label="`刷新${label}目录`"
         title="刷新目录"
@@ -248,14 +298,33 @@ defineExpose({
       >
         <UiIcon name="refresh" size="14" />
       </button>
+    </div>
+    <div class="file-pane-actions">
+      <label class="file-search"
+        ><UiIcon name="search" size="13" /><input
+          v-model="b.search"
+          :aria-label="`筛选${label}文件`"
+          placeholder="筛选当前目录文件…"
+        /><button
+          v-if="b.search"
+          class="file-search-clear"
+          type="button"
+          aria-label="清空筛选"
+          title="清空筛选"
+          @click="b.search = ''"
+        >
+          <UiIcon name="close" size="12" /></button
+      ></label>
       <button
+        class="file-transfer-cta"
+        :class="{ 'is-ready': transferReady }"
         type="button"
-        :disabled="!enabled || transferEnabled === false || !b.selected.length"
+        :disabled="!transferReady"
         @click="emit('transfer')"
       >
         <UiIcon :name="side === 'local' ? 'upload' : 'download'" size="14" />{{
           side === 'local' ? '上传' : '下载'
-        }}<span v-if="b.selected.length"> {{ b.selected.length }}</span>
+        }}<span v-if="b.selected.length" class="file-transfer-count">{{ b.selected.length }}</span>
       </button>
     </div>
     <div v-if="b.error" class="file-directory-error" role="alert">
@@ -279,11 +348,24 @@ defineExpose({
           v-for="column in ['name', 'size', 'modified'] as const"
           :key="column"
           role="columnheader"
+          :class="{ 'file-head-name': column === 'name' }"
           :aria-sort="b.sort === column ? (b.descending ? 'descending' : 'ascending') : 'none'"
         >
+          <input
+            v-if="column === 'name'"
+            type="checkbox"
+            class="file-select-all"
+            :aria-label="`全选${label}可见文件`"
+            :checked="allVisibleSelected"
+            :indeterminate.prop="someVisibleSelected"
+            :disabled="!b.visibleEntries.length"
+            @change="toggleSelectAll"
+          />
           <button type="button" @click="sortBy(column)">
             {{ column === 'name' ? '名称' : column === 'size' ? '大小' : '修改时间'
-            }}<span v-if="b.sort === column">{{ b.descending ? ' ↓' : ' ↑' }}</span>
+            }}<span v-if="b.sort === column" class="file-sort-indicator">{{
+              b.descending ? ' ↓' : ' ↑'
+            }}</span>
           </button>
         </div>
         <div role="columnheader" aria-label="操作" />
@@ -318,11 +400,12 @@ defineExpose({
         <div class="file-cell-name" role="gridcell">
           <input
             type="checkbox"
+            class="file-row-checkbox"
             tabindex="-1"
             :aria-label="`选择 ${entry.name}`"
             :checked="b.selected.includes(entry.path)"
             @click.stop="toggleSelection(entry)"
-          /><span class="file-type-icon" :class="entry.isDir ? 'folder' : 'file'"
+          /><span class="file-type-icon" :class="fileIconKind(entry)"
             ><UiIcon :name="entry.isDir ? 'folder' : 'file'" size="15" /></span
           ><strong :title="entry.name">{{ entry.name }}</strong>
         </div>
@@ -337,9 +420,21 @@ defineExpose({
         >
         <div class="file-actions" role="gridcell">
           <button
+            class="icon-button file-quick-transfer"
+            type="button"
+            :aria-label="`${side === 'local' ? '上传' : '下载'} ${entry.name}`"
+            :title="side === 'local' ? '上传到远端' : '下载到本地'"
+            tabindex="-1"
+            :disabled="!enabled || transferEnabled === false"
+            @click.stop="emit('quickTransfer', entry)"
+          >
+            <UiIcon :name="side === 'local' ? 'upload' : 'download'" size="13" />
+          </button>
+          <button
             class="icon-button"
             type="button"
             :aria-label="`${entry.name} 的操作`"
+            title="更多操作"
             tabindex="-1"
             @click.stop="emit('menu', $event, entry)"
           >

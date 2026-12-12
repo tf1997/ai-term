@@ -1491,7 +1491,8 @@ function focusScriptComposer() {
           <span class="script-composer-label" :title="isGenerating ? `正在修改「${currentTargetTitle}」` : `AI 修改：${activeScriptTitle}`"><UiIcon name="ai" size="13" />{{ isGenerating ? '生成中' : 'AI' }}</span>
           <span class="script-composer-model" :title="hasUsableConfig ? config.model : '请在设置中心配置 AI'">{{ hasUsableConfig ? config.model : '请先配置 AI' }}</span>
           <button
-          class="icon-button"
+          class="icon-button script-send-button"
+          :class="{ 'is-stop': isGenerating, 'is-idle': !isGenerating && !askText.trim() }"
           type="button"
           :title="isGenerating ? '停止回答' : 'Ctrl+Enter / ⌘+Enter 发送'"
           :aria-label="isGenerating ? '停止回答' : '发送'"

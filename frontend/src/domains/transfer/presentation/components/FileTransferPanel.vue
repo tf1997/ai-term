@@ -881,12 +881,42 @@ onBeforeUnmount(() => {
         </button>
       </div>
       <div class="panel-actions">
-        <button v-if="props.profile" type="button" :disabled="c.busy || actionBusy" @click="establish()">
+        <template v-if="mode === 'sftp'">
+          <button
+            type="button"
+            class="file-head-action"
+            :class="{ active: pairsOpen }"
+            :disabled="!ready"
+            :aria-expanded="pairsOpen"
+            title="保存或快速打开本地/远端路径组合"
+            @click="pairsOpen = !pairsOpen"
+          >
+            <UiIcon name="pin" size="14" /><span>路径组合</span>
+          </button>
+          <button
+            type="button"
+            class="file-head-action"
+            :disabled="!ready || !canUseTerminal || actionBusy"
+            title="定位到终端当前目录"
+            @click="locateTerminalDirectory"
+          >
+            <UiIcon name="terminal" size="14" /><span>终端目录</span>
+          </button>
+          <span class="file-head-divider" aria-hidden="true" />
+        </template>
+        <button
+          v-if="props.profile"
+          type="button"
+          class="file-head-action"
+          :disabled="c.busy || actionBusy"
+          @click="establish()"
+        >
           <UiIcon name="network" size="14" />{{ ready ? '重新检测' : '连接' }}</button
         ><button v-if="c.busy" type="button" @click="connection.cancel">取消连接</button
         ><button v-if="actionBusy" type="button" @click="cancelAction">取消操作</button
         ><button
           class="icon-button"
+          :class="{ active: preferences.density === 'comfortable' }"
           type="button"
           aria-label="文件显示设置"
           :title="preferences.density === 'compact' ? '切换舒适行高' : '切换紧凑行高'"
@@ -895,8 +925,10 @@ onBeforeUnmount(() => {
           <UiIcon name="list" size="15" /></button
         ><button
           class="icon-button"
+          :class="{ active: preferences.showHidden }"
           type="button"
           :aria-label="preferences.showHidden ? '隐藏隐藏文件' : '显示隐藏文件'"
+          :title="preferences.showHidden ? '隐藏点文件' : '显示点文件'"
           :aria-pressed="preferences.showHidden"
           @click="toggleHidden"
         >
@@ -905,15 +937,16 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <div v-if="c.busy || c.error" class="file-connection-status" :class="{ error: !c.busy }" role="status">
-      <div>
+    <div v-if="c.busy || c.error" class="file-connection-status" :class="{ error: !c.busy, busy: c.busy }" role="status">
+      <div class="file-connection-status-copy">
+        <span v-if="c.busy" class="file-status-dot" aria-hidden="true" />
         <strong>{{ stageLabel }}</strong
-        ><span v-if="c.busy">可以切换终端，当前连接流程会保留。</span>
+        ><span v-if="c.busy">切换回终端不会中断当前连接流程</span>
       </div>
       <button v-if="routeChanged" type="button" @click="emit('connectProfile', connectionId)">
         按新配置打开
       </button>
-      <button v-if="!c.busy && profile" type="button" @click="establish()">重试</button
+      <button v-if="!c.busy && profile" type="button" class="file-primary-btn" @click="establish()">重试</button
       ><button v-if="profile" type="button" :disabled="c.busy" @click="manualOpen = !manualOpen">
         手动指定
       </button>
@@ -949,30 +982,6 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <div v-if="mode === 'sftp'" class="file-workspace-tools">
-      <div>
-        <button type="button" :disabled="!ready" :aria-expanded="pairsOpen" @click="pairsOpen = !pairsOpen">
-          <UiIcon name="pin" size="14" />路径组合</button
-        ><button
-          type="button"
-          :disabled="!ready || !canUseTerminal || actionBusy"
-          title="定位到终端当前目录"
-          @click="locateTerminalDirectory"
-        >
-          <UiIcon name="terminal" size="14" />终端目录
-        </button>
-      </div>
-      <div>
-        <button type="button" :disabled="!ready || actionBusy" @click="createDirectory">新建目录</button
-        ><button
-          type="button"
-          :disabled="!ready || actionBusy || !remoteBrowser.selectedEntries.value.length"
-          @click="deleteEntries(remoteBrowser.selectedEntries.value)"
-        >
-          删除选中
-        </button>
-      </div>
-    </div>
     <section v-if="pairsOpen && mode === 'sftp'" class="file-path-pairs">
       <form @submit.prevent="savePair">
         <label
@@ -1032,6 +1041,7 @@ onBeforeUnmount(() => {
         @menu="(event, entry) => showMenu(event, entry, 'local')"
         @bookmark="locations.toggleBookmark(serverKey, 'local', $event)"
         @transfer="uploadPaths(localBrowser.selectedEntries.value.map((entry) => entry.path))"
+        @quick-transfer="uploadPaths([$event.path])"
       />
       <div
         class="file-pane-resizer"
@@ -1061,18 +1071,44 @@ onBeforeUnmount(() => {
         @menu="(event, entry) => showMenu(event, entry, 'remote')"
         @bookmark="locations.toggleBookmark(serverKey, 'remote', $event)"
         @transfer="downloadEntries(remoteBrowser.selectedEntries.value)"
+        @quick-transfer="downloadEntries([$event])"
         @drop="uploadDroppedPaths"
+        ><template #heading-actions>
+          <div v-if="ready" class="file-pane-heading-actions">
+            <button
+              type="button"
+              class="file-pane-mini-btn"
+              :disabled="actionBusy"
+              title="在当前远端目录新建文件夹"
+              @click="createDirectory"
+            >
+              <UiIcon name="plus" size="13" /><span>新建目录</span>
+            </button>
+            <button
+              type="button"
+              class="file-pane-mini-btn danger"
+              :disabled="actionBusy || !remoteBrowser.selectedEntries.value.length"
+              title="删除选中的远端文件或目录"
+              @click="deleteEntries(remoteBrowser.selectedEntries.value)"
+            >
+              <UiIcon name="trash" size="13" /><span>删除选中</span>
+            </button>
+          </div>
+        </template
         ><template #empty
-          ><UiIcon :name="c.busy ? 'network' : 'folder'" size="28" /><strong>{{
-            c.busy ? '正在准备远端文件' : profile ? '连接远端服务器' : '选择一个远程会话'
+          ><span class="file-empty-badge" :class="{ 'is-busy': c.busy }">
+            <UiIcon :name="c.busy ? 'network' : 'server'" size="22" />
+          </span>
+          <strong>{{
+            c.busy ? '正在建立远端文件通道' : profile ? '连接远端服务器' : '选择一个远程会话'
           }}</strong>
           <p>
             {{
               c.busy
-                ? '连接成功后将恢复这台服务器的工作目录。'
+                ? '连接就绪后将自动恢复上次浏览的工作目录。'
                 : profile
-                  ? '检测当前服务器，或手动指定 IP 和账号。'
-                  : '连接后即可在此浏览、上传和下载文件。'
+                  ? '自动检测当前服务器的 SFTP 通道，或手动指定目标地址与账号。'
+                  : '连接到远程服务器后，即可在此双栏浏览、拖拽上传和在线编辑文件。'
             }}
           </p>
           <template v-if="!c.busy"
@@ -1083,7 +1119,12 @@ onBeforeUnmount(() => {
                 placeholder="已打开的远程会话"
                 aria-label="选择已打开的远程会话"
                 :options="sessions.map((session) => ({ value: session.id, label: session.title }))"
-              /><button type="button" :disabled="!chosenSession" @click="emit('selectSession', chosenSession)">
+              /><button
+                type="button"
+                :class="{ 'file-primary-btn': Boolean(chosenSession) }"
+                :disabled="!chosenSession"
+                @click="emit('selectSession', chosenSession)"
+              >
                 切换到此会话
               </button>
             </div>
@@ -1096,6 +1137,7 @@ onBeforeUnmount(() => {
                 :options="profiles.map((item) => ({ value: item.id, label: item.name }))"
               /><button
                 type="button"
+                :class="{ 'file-primary-btn': Boolean(chosenProfile) }"
                 :disabled="!chosenProfile"
                 @click="emit('connectProfile', chosenProfile)"
               >
@@ -1103,10 +1145,10 @@ onBeforeUnmount(() => {
               </button>
             </div>
             <div class="file-empty-actions">
-              <button v-if="profile" type="button" @click="establish()">
+              <button v-if="profile" type="button" class="file-primary-btn" @click="establish()">
                 {{ c.phase === 'error' || c.phase === 'cancelled' ? '重新连接' : '检测并连接' }}</button
               ><button v-if="profile" type="button" @click="manualOpen = true">手动指定目标</button
-              ><button v-else type="button" @click="emit('createConnection')">新建连接</button
+              ><button v-else type="button" class="file-primary-btn" @click="emit('createConnection')">新建连接</button
               ><button type="button" @click="emit('focusTerminal')">前往终端</button>
             </div></template
           ></template
@@ -1115,37 +1157,58 @@ onBeforeUnmount(() => {
     </div>
 
     <section v-if="mode === 'terminal'" class="terminal-transfer-panel file-terminal-transfer">
-      <div>
-        <strong>通过当前终端传输</strong>
-        <p>
-          适合不支持 SFTP 的服务器。每个文件不超过
-          {{ formatSize(INLINE_TRANSFER_LIMIT) }}，执行前会核对服务器和账号。
+      <div class="file-terminal-card">
+        <div class="file-terminal-card-head">
+          <span class="file-empty-badge"><UiIcon name="terminal" size="20" /></span>
+          <div>
+            <strong>通过当前终端传输</strong>
+            <p>
+              适合不支持 SFTP 的服务器。每个文件不超过
+              {{ formatSize(INLINE_TRANSFER_LIMIT) }}，执行前会核对服务器和账号。
+            </p>
+          </div>
+        </div>
+        <label class="file-terminal-field">
+          <span>远端路径</span>
+          <input
+            v-model="terminalPath"
+            aria-label="终端传输远端路径"
+            placeholder="上传填写目录，下载填写完整文件路径"
+          />
+        </label>
+        <div class="file-terminal-field">
+          <label for="terminal-local-dir">本地下载目录</label>
+          <div class="file-terminal-inline-input">
+            <input
+              id="terminal-local-dir"
+              v-model="localBrowser.draft.value"
+              aria-label="终端传输本地目录"
+              @keydown.enter="localBrowser.load(localBrowser.draft.value)"
+            />
+            <button type="button" @click="localBrowser.load(localBrowser.draft.value)">使用本地目录</button>
+          </div>
+        </div>
+        <div class="file-terminal-actions">
+          <button
+            type="button"
+            class="file-primary-btn"
+            :disabled="!canUseTerminal || actionBusy"
+            @click="fileInput?.click()"
+          >
+            <UiIcon name="upload" size="14" />选择文件上传</button
+          ><button
+            type="button"
+            :disabled="!canUseTerminal || !terminalPath || actionBusy"
+            @click="downloadSmallFile"
+          >
+            <UiIcon name="download" size="14" />下载远端文件</button
+          ><button type="button" @click="emit('focusTerminal')">前往终端</button>
+        </div>
+        <p v-if="!canUseTerminal" class="file-terminal-hint">
+          <UiIcon name="info" size="14" />请先连接一个可执行命令的 SSH 终端。
         </p>
+        <input ref="fileInput" type="file" class="visually-hidden" multiple @change="uploadSmallFiles" />
       </div>
-      <label
-        >远端路径<input
-          v-model="terminalPath"
-          aria-label="终端传输远端路径"
-          placeholder="上传填写目录，下载填写完整文件路径" /></label
-      ><label
-        >本地下载目录<input
-          v-model="localBrowser.draft.value"
-          aria-label="终端传输本地目录"
-          @keydown.enter="localBrowser.load(localBrowser.draft.value)" /></label
-      ><button type="button" @click="localBrowser.load(localBrowser.draft.value)">使用本地目录</button>
-      <div>
-        <button type="button" :disabled="!canUseTerminal || actionBusy" @click="fileInput?.click()">
-          选择文件上传</button
-        ><button
-          type="button"
-          :disabled="!canUseTerminal || !terminalPath || actionBusy"
-          @click="downloadSmallFile"
-        >
-          下载远端文件</button
-        ><button type="button" @click="emit('focusTerminal')">前往终端</button>
-      </div>
-      <p v-if="!canUseTerminal">请先连接一个可执行命令的 SSH 终端。</p>
-      <input ref="fileInput" type="file" class="visually-hidden" multiple @change="uploadSmallFiles" />
     </section>
 
     <ContextMenu v-if="currentContextMenu" :x="currentContextMenu.x" :y="currentContextMenu.y"
@@ -1214,6 +1277,7 @@ onBeforeUnmount(() => {
               关闭</button
             ><button
               type="button"
+              class="file-primary-btn"
               :disabled="
                 editor.remoteEditorTargetChanged ||
                 !editor.remoteEditorDirty ||

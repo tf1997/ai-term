@@ -820,6 +820,18 @@ watch(
   },
   { flush: 'post' }
 )
+const QUICK_STARTER_PROMPTS = [
+  '排查当前终端报错并给出原因',
+  '检查服务器 CPU、内存与磁盘占用',
+  '解释最近一条命令的输出结果'
+] as const
+
+function applyQuickPrompt(prompt: string) {
+  if (!canSendMessage.value) return
+  askText.value = prompt
+  focusComposer()
+}
+
 defineExpose({ stopActiveAiWork })
 </script>
 
@@ -930,11 +942,29 @@ defineExpose({ stopActiveAiWork })
       <HostKnowledgePanel :model="hostKnowledge" :messages="messages" :task-busy="composerBusy" />
       <AgentInterruptedRuns :runs="interruptedAgentRuns.filter(run => run.messageId !== agentRunMessageId)" :error="checkpointLoadError" :busy="composerBusy" @recover="startAgentRecovery" @reply="replyToAgentTask" />
       <div v-if="!hasUsableConfig" class="chat-empty">
-        <UiIcon name="settings" size="24" />
-        <span>尚未配置模型</span>
-        <button class="chat-button" type="button" @click="emit('configureAi')">管理 AI 配置</button>
+        <span class="chat-empty-badge"><UiIcon name="settings" size="20" /></span>
+        <strong class="chat-empty-title">尚未配置 AI 模型</strong>
+        <p class="chat-empty-subtitle">添加 OpenAI 兼容或自定义接口后即可开始对话与 Agent 任务。</p>
+        <button class="chat-button primary" type="button" @click="emit('configureAi')">管理 AI 配置</button>
       </div>
-      <div v-else-if="messages.length === 0" class="chat-empty"><UiIcon name="ai" size="24" /><span>新对话</span></div>
+      <div v-else-if="messages.length === 0" class="chat-empty">
+        <span class="chat-empty-badge is-brand"><UiIcon name="ai" size="20" /></span>
+        <strong class="chat-empty-title">有什么可以帮你？</strong>
+        <p class="chat-empty-subtitle">结合当前终端上下文分析排查，或切换 Agent 逐步执行。</p>
+        <div class="chat-quick-prompts">
+          <button
+            v-for="prompt in QUICK_STARTER_PROMPTS"
+            :key="prompt"
+            class="chat-quick-prompt"
+            type="button"
+            :disabled="!canSendMessage"
+            @click="applyQuickPrompt(prompt)"
+          >
+            <span>{{ prompt }}</span>
+            <UiIcon name="chevron-right" size="12" />
+          </button>
+        </div>
+      </div>
       <AiMessageItem
         v-for="message in messages"
         :key="message.id"
@@ -994,11 +1024,6 @@ defineExpose({ stopActiveAiWork })
             <summary>恢复时的核对结论 · {{ message.agentRecovery.resolutions.length }} 项</summary>
             <p v-for="item in message.agentRecovery.resolutions" :key="item.stepId">{{ item.observation }}（依据：{{ item.evidenceStepIds.join('、') }}）</p>
           </details>
-          <div v-if="message.mode === 'agent' && message.agentStatus === 'done' && !message.streaming" class="agent-script-export">
-            <button type="button" class="chat-text-button" :disabled="composerBusy || taskScriptLoading" @click="prepareTaskScript(message)">{{ taskScriptLoading && taskScriptMessageId === message.id ? '读取任务记录…' : '整理为脚本' }}</button>
-            <p v-if="taskScriptMessageId === message.id && taskScriptError" role="status">{{ taskScriptError }}</p>
-            <AgentTaskScript v-if="taskScriptMessageId === message.id && taskScriptSource" :source="taskScriptSource" @create="openTaskScript" @close="taskScriptSource = null" />
-          </div>
           <template v-if="message.mode === 'agent' && message.text && !message.error && !message.streaming">
             <p v-if="isMessageCollapsed(message)" class="chat-response-preview">{{ message.text.slice(0, 400) }}...</p>
             <AiMarkdownMessage v-else :content="message.text" :interactive-commands="false" />
@@ -1007,6 +1032,14 @@ defineExpose({ stopActiveAiWork })
             <AgentTaskReply v-for="run in interruptedAgentRuns.filter(run => run.messageId === message.id && run.state.status === 'waiting-input')" :key="run.runId" :run="run" :busy="composerBusy" @reply="replyToAgentTask" />
           </template>
           <AgentFileChanges v-if="message.mode === 'agent'" :steps="message.agentSteps" :changes="message.agentFileChanges" @inspect="revealAgentFileStep(message, $event)" />
+          <div v-if="message.mode === 'agent' && message.agentStatus === 'done' && !message.streaming" class="agent-script-export">
+            <button type="button" class="agent-script-export-chip" :disabled="composerBusy || taskScriptLoading" @click="prepareTaskScript(message)">
+              <UiIcon name="script" size="13" />
+              <span>{{ taskScriptLoading && taskScriptMessageId === message.id ? '读取任务记录…' : '整理为脚本' }}</span>
+            </button>
+            <p v-if="taskScriptMessageId === message.id && taskScriptError" role="status">{{ taskScriptError }}</p>
+            <AgentTaskScript v-if="taskScriptMessageId === message.id && taskScriptSource" :source="taskScriptSource" @create="openTaskScript" @close="taskScriptSource = null" />
+          </div>
           <AiReasoning v-if="message.mode !== 'agent' && message.reasoning" :content="message.reasoning" />
           <p v-if="taskSummary(message)" class="chat-task-summary">{{ taskSummary(message) }}</p>
           <p v-if="message.stopReason && message.stopReason !== message.text" class="chat-stop-reason">{{ message.stopReason }}</p>
@@ -1105,6 +1138,7 @@ defineExpose({ stopActiveAiWork })
       <button class="chat-icon" type="button" title="管理 AI 配置" aria-label="管理 AI 配置" @click="emit('configureAi')"><UiIcon name="settings" size="14" /></button>
       <button
         class="chat-icon chat-send"
+        :class="{ 'is-stop': composerBusy }"
         type="button"
         :title="composerBusy ? (agentPreparing || agentRunActive ? '停止任务' : '停止回答') : 'Ctrl+Enter / ⌘+Enter 发送'"
         :aria-label="composerBusy ? '停止' : '发送'"

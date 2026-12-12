@@ -165,8 +165,8 @@ onBeforeUnmount(() => {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm, 6px);
-  background: var(--accent-soft, var(--workbench-accent-soft));
-  color: var(--accent-text, var(--workbench-accent-strong));
+  background: var(--bg-track, var(--workbench-hover));
+  color: var(--text-secondary, var(--workbench-muted));
 }
 
 .app-dialog-icon.danger {

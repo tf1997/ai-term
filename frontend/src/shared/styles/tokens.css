@@ -19,14 +19,29 @@
   --text-secondary: #9aa3b2;
   --text-muted: #687283;
 
-  /* Unified emerald brand accent (WCAG AA >= 4.5:1 on white text) */
-  --accent: #2ec282;
-  --accent-text: #5be0a4;
-  --accent-soft: rgba(46, 194, 130, 0.14);
-  --accent-solid: #1c8559;
-  --accent-solid-hover: #17734c;
-  --accent-solid-active: #136140;
-  --accent-on-solid: #ffffff;
+  /* Calm cool-slate primary actions + restrained emerald micro-accents */
+  --accent: #10b981;
+  --accent-text: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.11);
+  --control-check: #64748b;
+  --focus-border: rgba(255, 255, 255, 0.26);
+  --focus-ring: rgba(148, 163, 184, 0.18);
+  --link-color: #7aa2f7;
+  --accent-tint-bg: rgba(255, 255, 255, 0.07);
+  --accent-tint-hover: rgba(255, 255, 255, 0.13);
+  --accent-tint-active: rgba(255, 255, 255, 0.17);
+  --accent-tint-border: rgba(255, 255, 255, 0.11);
+  --accent-tint-text: #d8e0ec;
+  --accent-solid: #333c4d;
+  --accent-solid-hover: #3f4a5f;
+  --accent-solid-active: #2a3241;
+  --accent-btn-bg: #333c4d;
+  --accent-btn-hover: #3f4a5f;
+  --accent-btn-active: #2a3241;
+  --accent-btn-border: rgba(255, 255, 255, 0.14);
+  --accent-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --accent-btn-shadow-hover: 0 2px 6px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --accent-on-solid: #eef2f7;
 
   /* Semantic statuses */
   --warning: #e5a94c;
@@ -69,12 +84,27 @@
   --text-secondary: #5c6675;
   --text-muted: #8c96a6;
 
-  --accent: #0f9668;
-  --accent-text: #0b7a54;
-  --accent-soft: rgba(15, 150, 104, 0.095);
-  --accent-solid: #0c7d55;
-  --accent-solid-hover: #0a6b48;
-  --accent-solid-active: #08593c;
+  --accent: #10b981;
+  --accent-text: #0f8a5f;
+  --accent-soft: rgba(16, 185, 129, 0.085);
+  --control-check: #64748b;
+  --focus-border: #94a3b8;
+  --focus-ring: rgba(100, 116, 139, 0.15);
+  --link-color: #3b6ea5;
+  --accent-tint-bg: #f1f3f6;
+  --accent-tint-hover: #e5e9f0;
+  --accent-tint-active: #dbe0e9;
+  --accent-tint-border: #dfe4ec;
+  --accent-tint-text: #374151;
+  --accent-solid: #475060;
+  --accent-solid-hover: #363e4d;
+  --accent-solid-active: #2a313e;
+  --accent-btn-bg: #475060;
+  --accent-btn-hover: #363e4d;
+  --accent-btn-active: #2a313e;
+  --accent-btn-border: rgba(30, 41, 59, 0.14);
+  --accent-btn-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  --accent-btn-shadow-hover: 0 2px 5px rgba(15, 23, 42, 0.13);
   --accent-on-solid: #ffffff;
 
   --warning: #9a6312;

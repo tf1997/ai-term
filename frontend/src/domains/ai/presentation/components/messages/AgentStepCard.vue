@@ -189,7 +189,7 @@ function toggleDetails() {
         <p v-if="failureReason" class="tool-step-failure-reason">{{ failureReason }}</p>
         <pre v-if="outputExcerpt" class="tool-step-output-excerpt" aria-label="输出摘录">{{ outputExcerpt }}</pre>
         <div class="tool-step-actions">
-          <button v-if="!isSsh" type="button" class="tool-step-action is-primary" @click="emit('focusTerminal')"><UiIcon name="terminal" size="13" />查看终端</button>
+          <button v-if="!isSsh" type="button" class="tool-step-action" @click="emit('focusTerminal')"><UiIcon name="terminal" size="13" />查看终端</button>
           <button v-if="isFailed" type="button" class="tool-step-action" :disabled="!canRetry" :title="canRetry ? '重新执行此命令' : retryDisabledReason || '当前无法重试'" @click="emit('retry')"><UiIcon name="refresh" size="13" />重试命令</button>
           <button v-if="failureDetailText" type="button" class="tool-step-action is-icon" :title="copyFeedback || '复制错误详情'" :aria-label="copyFeedback || '复制错误详情'" @click="copyText(failureDetailText)"><UiIcon name="copy" size="14" /></button>
           <span class="tool-step-copy-feedback" role="status">{{ copyFeedback }}</span>
@@ -261,9 +261,12 @@ function toggleDetails() {
 .tool-step-state-icon, .tool-step-chevron { color: var(--chat-muted, var(--workbench-muted)); margin-top: 2px; }
 .tool-step-status { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); font-weight: var(--ai-weight-normal); white-space: nowrap; line-height: var(--ai-leading-ui); }
 .tool-step-status::before { content: ''; width: 5px; height: 5px; flex: none; border-radius: 50%; background: currentColor; }
-.tool-step.is-success .tool-step-status { color: var(--chat-accent, var(--workbench-accent)); }
+.tool-step.is-success .tool-step-status { color: var(--chat-muted, var(--workbench-muted)); }
+.tool-step.is-success .tool-step-status::before { background: var(--accent, var(--chat-accent)); }
 .tool-step.is-error .tool-step-state-icon, .tool-step.is-error .tool-step-status, .tool-step-exit-error { color: var(--chat-danger, #c24150); }
-.tool-step.is-running .tool-step-status, .tool-step.is-running .tool-step-state-icon { color: var(--chat-accent, var(--workbench-accent)); }
+.tool-step.is-running .tool-step-status { color: var(--chat-text, var(--workbench-text)); }
+.tool-step.is-running .tool-step-status::before { background: var(--accent, var(--chat-accent)); }
+.tool-step.is-running .tool-step-state-icon { color: var(--accent, var(--chat-accent)); }
 .tool-step.is-running .tool-step-state-icon { animation: tool-step-spin 1.6s linear infinite; }
 .tool-step.is-awaiting-decision { border-color: var(--chat-warning-line, var(--workbench-warning-line)); }
 .tool-step.is-awaiting-decision .tool-step-header { background: var(--chat-warning-soft, var(--workbench-warning-soft)); }
@@ -300,7 +303,7 @@ function toggleDetails() {
 .tool-step-action:focus-visible, .tool-step-allow:focus-visible { outline: 2px solid var(--chat-accent, var(--workbench-accent)); outline-offset: 2px; }
 .tool-step-action.is-icon { width: 32px; padding: 0; flex: 0 0 32px; }
 .tool-step-copy-feedback { color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.tool-step-action.is-allow:not(:disabled) { color: var(--chat-accent, var(--workbench-accent)); border-color: var(--chat-accent, var(--workbench-accent)); }
+.tool-step-action.is-allow:not(:disabled) { color: var(--chat-text, var(--workbench-text)); border-color: var(--border-default, var(--chat-line)); }
 .tool-step-allow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; max-width: 100%; margin-top: 10px; color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .tool-step-allow code { min-width: 0; overflow-wrap: anywhere; padding: 0 5px; border: 1px solid var(--chat-line, var(--workbench-line)); border-radius: 4px; color: var(--chat-text, var(--workbench-text)); font: inherit; font-family: var(--font-mono, 'JetBrains Mono', Consolas, monospace); }
 .tool-step-allow p { flex-basis: 100%; margin: 2px 0 0; }

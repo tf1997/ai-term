@@ -121,7 +121,7 @@ input[type="checkbox"] {
   height: 15px;
   min-height: 0;
   padding: 0;
-  accent-color: var(--accent);
+  accent-color: var(--control-check);
 }
 
 input::placeholder,
@@ -132,8 +132,8 @@ textarea::placeholder {
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 button {
@@ -144,7 +144,7 @@ button {
   transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease, opacity 130ms ease, box-shadow 130ms ease;
 }
 
-button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-save-button):not(.primary-button):not(.app-dialog-danger):not(.danger):not(.chat-send):not(.script-run-button):not(.window-caption-btn)):hover:not(:disabled) {
+button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-save-button):not(.primary-button):not(.app-dialog-danger):not(.danger):not(.chat-send):not(.script-run-button):not(.script-send-button):not(.window-caption-btn)):hover:not(:disabled) {
   border-color: var(--border-strong);
   background: var(--bg-hover);
   color: var(--text-primary);
@@ -160,12 +160,12 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
   button.chat-error-action.is-primary,
-  button.chat-code-run,
-  .script-editor-tools button.script-run-button:not(.medium-risk-run):not(.high-risk-run)
-) {
-  border-color: transparent;
-  background: var(--accent-solid);
+  button.chat-code-run
+):not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-bg);
   color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow);
   font-weight: 500;
 }
 
@@ -176,12 +176,12 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
   button.chat-error-action.is-primary,
-  button.chat-code-run,
-  .script-editor-tools button.script-run-button:not(.medium-risk-run):not(.high-risk-run)
+  button.chat-code-run
 ):hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-hover);
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-hover);
   color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow-hover);
 }
 
 :root:is(.theme-light, .theme-dark) :is(
@@ -191,12 +191,28 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
   button.chat-error-action.is-primary,
-  button.chat-code-run,
-  .script-editor-tools button.script-run-button:not(.medium-risk-run):not(.high-risk-run)
+  button.chat-code-run
 ):active:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-active);
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-active);
   color: var(--accent-on-solid);
+  box-shadow: none;
+}
+
+:root:is(.theme-light, .theme-dark) :is(
+  button.primary,
+  button.primary-action:not(.script-mode-btn),
+  button.profile-save-button,
+  button.tool-step-action.is-primary:not(.is-risk),
+  button.file-edit-action.is-primary,
+  button.chat-error-action.is-primary,
+  button.chat-code-run
+):disabled {
+  border-color: var(--border-subtle);
+  background: var(--bg-track);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 1;
 }
 
 /* Risky warning confirm button hover/active */
@@ -292,7 +308,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .rail-button.active,
 .app-shell:is(.theme-light, .theme-dark) .rail-button.active:hover:not(:disabled) {
   background: var(--bg-elevated);
-  color: var(--accent-text);
+  color: var(--text-primary);
   box-shadow: var(--shadow-pill);
   transform: none;
 }
@@ -438,7 +454,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-new-config .ui-icon {
   width: 13px;
   height: 13px;
-  color: var(--accent);
+  color: var(--text-secondary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .connection-sidebar .connection-create-button:hover:not(:disabled),
@@ -485,9 +501,9 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .settings-search:focus-within,
 .app-shell:is(.theme-light, .theme-dark) .session-search:focus-within,
 .app-shell:is(.theme-light, .theme-dark) .file-location-value:focus-within {
-  border-color: var(--accent);
+  border-color: var(--focus-border);
   background: var(--bg-elevated);
-  box-shadow: 0 0 0 2px var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .server-list {
@@ -535,8 +551,8 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .server-card .card-actions .icon-button.connect:hover:not(:disabled) {
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--bg-active);
+  color: var(--text-primary);
 }
 
 /* ============================================================================
@@ -548,7 +564,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   left: 4px;
   width: 2px;
   border-radius: 0;
-  background: var(--accent);
+  background: var(--border-strong);
   opacity: 0;
   transition: opacity 160ms ease;
 }
@@ -557,7 +573,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .workspace-resizer:focus-visible::after,
 .app-shell:is(.theme-light, .theme-dark).workspace-is-resizing .workspace-resizer::after {
   opacity: 1;
-  background: var(--accent);
+  background: var(--border-strong);
 }
 
 /* ============================================================================
@@ -614,7 +630,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .workspace-tabs button.active .ui-icon {
-  color: var(--accent);
+  color: var(--text-primary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .workspace-tabs button.active::after {
@@ -651,8 +667,152 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 .app-shell:is(.theme-light, .theme-dark) .chat-head {
   min-height: 36px;
-  padding: 4px var(--chat-gutter) 0;
+  padding: 5px var(--chat-gutter) 2px;
   background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-context {
+  padding: 2px var(--chat-gutter) 7px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-context-main {
+  min-height: 24px;
+  gap: 6px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-target {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-track);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-context-toggle {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-context-toggle:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-context-detail {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-empty {
+  gap: 8px;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-empty-badge.is-brand {
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+  color: var(--accent);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-empty-subtitle {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-quick-prompts {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 280px;
+  margin-top: 8px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-quick-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-quick-prompt:hover:not(:disabled) {
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-quick-prompt .ui-icon {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .agent-script-export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .agent-script-export .agent-script-export-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .agent-script-export .agent-script-export-chip:hover:not(:disabled) {
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .chat-composer {
@@ -663,27 +823,98 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 .app-shell:is(.theme-light, .theme-dark) .chat-input-shell {
   border: 1px solid var(--border-default);
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--bg-elevated);
   box-shadow: var(--shadow-card);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid);
-  color: var(--accent-on-solid);
+.app-shell:is(.theme-light, .theme-dark) .chat-input-shell:not(.is-running):focus-within {
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-hover);
-  color: var(--accent-on-solid);
+.app-shell:is(.theme-light, .theme-dark) .chat-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--bg-track);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:active:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-active);
+.app-shell:is(.theme-light, .theme-dark) .chat-mode-switch button {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-mode-switch button:not(.active):hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-mode-switch button.active,
+.app-shell:is(.theme-light, .theme-dark) .chat-mode-switch button.active:hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-pill);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:not(:disabled):not(.is-stop) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-bg);
   color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:not(.is-stop):hover:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-hover);
+  color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow-hover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:not(.is-stop):active:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-active);
+  color: var(--accent-on-solid);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send.is-stop {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send.is-stop:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .chat-composer-toolbar > .chat-send:disabled {
+  border-color: transparent;
+  background: var(--bg-track);
+  color: var(--text-muted);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .chat-head .session-history-popover {
@@ -738,7 +969,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .chat-latest:hover:not(:disabled) {
   border-color: var(--border-strong);
   background: var(--bg-chrome);
-  color: var(--accent-text);
+  color: var(--text-primary);
 }
 
 /* ============================================================================
@@ -750,11 +981,49 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   color: var(--text-primary);
 }
 
+:root {
+  --file-icon-folder: #94a3b8;
+  --file-icon-code: #60a5fa;
+  --file-icon-config: #38bdf8;
+  --file-icon-archive: #fbbf24;
+  --file-icon-media: #c084fc;
+}
+
+:root[data-theme="light"] {
+  --file-icon-folder: #64748b;
+  --file-icon-code: #3b82f6;
+  --file-icon-config: #0284c7;
+  --file-icon-archive: #b45309;
+  --file-icon-media: #7c3aed;
+}
+
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-workspace-head {
-  min-height: 42px;
-  padding: 6px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 12px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-workspace-head .panel-actions {
+  justify-self: end;
+}
+
+@media (max-width: 1050px) {
+  .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-workspace-head {
+    grid-template-columns: minmax(90px, 1fr) auto auto;
+    gap: 7px;
+  }
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-head-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .transfer-mode-tabs {
@@ -794,10 +1063,9 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button,
-.app-shell:is(.theme-light, .theme-dark) .file-workspace-tools button,
+.app-shell:is(.theme-light, .theme-dark) .file-pane-heading-actions .file-pane-mini-btn,
 .app-shell:is(.theme-light, .theme-dark) .file-pane-location .icon-button,
-.app-shell:is(.theme-light, .theme-dark) .file-pane-actions .icon-button,
-.app-shell:is(.theme-light, .theme-dark) .file-pane-actions > button {
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions > button:not(.is-ready) {
   border-color: transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -805,26 +1073,155 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   border-radius: 6px;
 }
 
-.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button:hover:not(:disabled),
-.app-shell:is(.theme-light, .theme-dark) .file-workspace-tools button:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button:not(.active):hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-pane-heading-actions .file-pane-mini-btn:not(.danger):hover:not(:disabled),
 .app-shell:is(.theme-light, .theme-dark) .file-pane-location .icon-button:hover:not(:disabled),
-.app-shell:is(.theme-light, .theme-dark) .file-pane-actions .icon-button:hover:not(:disabled),
-.app-shell:is(.theme-light, .theme-dark) .file-pane-actions > button:hover:not(:disabled) {
+.app-shell:is(.theme-light, .theme-dark) .file-pane-actions > button:not(.is-ready):hover:not(:disabled) {
   border-color: transparent;
   background: var(--bg-hover);
   color: var(--text-primary);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .file-workspace-tools {
-  padding: 4px 10px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-panel);
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button.file-head-action.active,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button.file-head-action.active:hover:not(:disabled) {
+  border-color: var(--border-subtle);
+  background: var(--bg-active);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button.icon-button.active,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .panel-actions button.icon-button.active:hover:not(:disabled) {
+  border-color: var(--border-subtle);
+  background: var(--bg-active);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-heading-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-heading-actions .file-pane-mini-btn {
+  min-height: 22px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11px;
+  gap: 4px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-heading-actions .file-pane-mini-btn.danger:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--workbench-danger-soft);
+  color: var(--workbench-danger-strong);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-transfer-cta {
+  flex-shrink: 0;
+  min-width: 68px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-transfer-cta:not(.is-ready) {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+  color: var(--text-muted);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-transfer-cta.is-ready,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-primary-btn:not(:disabled),
+:root .remote-file-editor-modal button.file-primary-btn:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-bg);
+  color: var(--accent-on-solid);
+  font-weight: 600;
+  box-shadow: var(--accent-btn-shadow);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-transfer-cta.is-ready:hover:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-primary-btn:hover:not(:disabled),
+:root .remote-file-editor-modal button.file-primary-btn:hover:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-hover);
+  color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow-hover);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-transfer-cta.is-ready:active:not(:disabled),
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-primary-btn:active:not(:disabled),
+:root .remote-file-editor-modal button.file-primary-btn:active:not(:disabled) {
+  background: var(--accent-btn-active);
+  color: var(--accent-on-solid);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace button.file-primary-btn:disabled,
+:root .remote-file-editor-modal button.file-primary-btn:disabled {
+  border-color: var(--border-subtle);
+  background: var(--bg-track);
+  color: var(--text-muted);
+  opacity: 1;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-transfer-cta .file-transfer-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-transfer-cta.is-ready .file-transfer-count {
+  background: color-mix(in srgb, var(--accent-on-solid) 16%, transparent);
+  color: var(--accent-on-solid);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-connection-status,
 .app-shell:is(.theme-light, .theme-dark) .file-operation-notice {
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-connection-status-copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  flex-shrink: 0;
+  animation: file-status-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes file-status-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.82); }
+}
+
+@keyframes file-spin {
+  to { transform: rotate(360deg); }
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-refresh-button.is-spinning .ui-icon {
+  animation: file-spin 0.9s linear infinite;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .files-panel .file-browsers {
@@ -840,9 +1237,19 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-pane-heading {
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-role-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-pane-selected-count {
+  color: var(--text-primary);
+  font-weight: 500;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-pane-location {
@@ -854,6 +1261,12 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
   background: var(--bg-chrome);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-location-value:focus-within {
+  border-color: var(--focus-border);
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-pane-actions {
@@ -862,10 +1275,66 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   background: var(--bg-canvas);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .file-search input {
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  gap: 6px;
+  padding: 0 6px 0 9px;
   border: 1px solid var(--border-subtle);
   border-radius: 7px;
   background: var(--bg-chrome);
+  color: var(--text-muted);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search:focus-within {
+  border-color: var(--focus-border);
+  background: var(--bg-canvas);
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search > .ui-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search input,
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search input:focus {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .files-panel .file-search-clear:hover:not(:disabled) {
+  border: 0;
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-pane-resizer {
@@ -880,13 +1349,24 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 .app-shell:is(.theme-light, .theme-dark) .file-pane-resizer:hover,
 .app-shell:is(.theme-light, .theme-dark) .file-pane-resizer:focus-visible {
   width: 3px;
-  background: var(--accent);
+  background: var(--border-strong);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-grid-head {
   padding: 0 14px;
   border-bottom: 1px solid var(--border-subtle);
   background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-grid-head .file-select-all {
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-grid-head:hover .file-select-all,
+.app-shell:is(.theme-light, .theme-dark) .file-browser-pane.has-selection .file-grid-head .file-select-all,
+.app-shell:is(.theme-light, .theme-dark) .file-grid-head .file-select-all:focus-visible {
+  opacity: 1;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid {
@@ -901,6 +1381,7 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   border-bottom: 0;
   border-radius: 6px;
   background: transparent;
+  transition: background-color 110ms ease;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover {
@@ -909,12 +1390,242 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active,
 .app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.directory.active {
+  background: var(--bg-active);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-row-checkbox {
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-browser-pane.has-selection .file-grid-row .file-row-checkbox,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-row-checkbox,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:focus-within .file-row-checkbox,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-row-checkbox {
+  opacity: 1;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-actions {
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-actions,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:focus-within .file-actions,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-actions {
+  opacity: 1;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-actions .icon-button {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  border-radius: 5px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-actions .file-quick-transfer:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--bg-active);
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.folder,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-type-icon.folder,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-type-icon.folder {
+  background: color-mix(in srgb, var(--file-icon-folder) 12%, transparent);
+  color: var(--file-icon-folder);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.kind-code,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-type-icon.kind-code,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-type-icon.kind-code {
+  background: color-mix(in srgb, var(--file-icon-code) 12%, transparent);
+  color: var(--file-icon-code);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.kind-config,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-type-icon.kind-config,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-type-icon.kind-config {
+  background: color-mix(in srgb, var(--file-icon-config) 12%, transparent);
+  color: var(--file-icon-config);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.kind-archive,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-type-icon.kind-archive,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-type-icon.kind-archive {
+  background: color-mix(in srgb, var(--file-icon-archive) 14%, transparent);
+  color: var(--file-icon-archive);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.kind-media,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row:hover .file-type-icon.kind-media,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.active .file-type-icon.kind-media {
+  background: color-mix(in srgb, var(--file-icon-media) 12%, transparent);
+  color: var(--file-icon-media);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.kind-doc,
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row .file-type-icon.kind-default {
+  background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.hidden-entry .file-cell-name strong {
+  color: var(--text-muted);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.hidden-entry .file-type-icon {
+  opacity: 0.72;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.hidden-entry.active .file-cell-name strong {
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-grid-row.hidden-entry.active .file-type-icon {
+  opacity: 1;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-empty-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-empty-badge.is-busy {
+  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
   background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .file-pane-footer {
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-workspace .file-terminal-transfer {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 28px 24px;
+  background: var(--bg-canvas);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(100%, 560px);
+  padding: 22px 24px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-card-head .file-empty-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-card-head strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-card-head p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-field {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-field input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  background: var(--bg-canvas);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-inline-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-inline-input input {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-inline-input button {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-actions button {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 7px;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-terminal-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell:is(.theme-light, .theme-dark) .file-status-dot,
+  .app-shell:is(.theme-light, .theme-dark) .file-refresh-button.is-spinning .ui-icon {
+    animation: none;
+  }
 }
 
 /* ============================================================================
@@ -978,15 +1689,15 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 .app-shell:is(.theme-light, .theme-dark) .history-actions .history-action-fill {
-  border-color: transparent;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .history-actions .history-action-fill:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  color: var(--accent-text);
+  border-color: var(--border-default);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 /* Script workbench */
@@ -1072,56 +1783,123 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   color: var(--text-primary);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid);
-  color: var(--accent-on-solid);
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:not(.medium-risk-run):not(.high-risk-run):not(:disabled) {
+  border: 1px solid var(--accent-tint-border);
+  border-radius: 7px;
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-text);
+  box-shadow: none;
 }
 
-.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-hover);
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:not(.medium-risk-run):not(.high-risk-run):hover:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-bg);
   color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow-hover);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:active:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-active);
+.app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:not(.medium-risk-run):not(.high-risk-run):active:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-active);
   color: var(--accent-on-solid);
+  box-shadow: none;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .script-editor-tools .script-run-button:disabled {
-  border-color: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
   background: var(--bg-track);
   color: var(--text-muted);
+  box-shadow: none;
   opacity: 1;
 }
 
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button,
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button,
+.app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button {
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button:not(:disabled):not(.is-idle):not(.is-stop),
 .app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button:not(:disabled),
 .app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid);
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-bg);
   color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow);
 }
 
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button:not(.is-idle):not(.is-stop):hover:not(:disabled),
 .app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button:hover:not(:disabled),
 .app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button:hover:not(:disabled) {
-  border-color: transparent;
-  background: var(--accent-solid-hover);
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-hover);
   color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow-hover);
 }
 
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button.is-idle:not(:disabled) {
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-text);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button.is-idle:hover:not(:disabled) {
+  border-color: var(--accent-btn-border);
+  background: var(--accent-btn-bg);
+  color: var(--accent-on-solid);
+  box-shadow: var(--accent-btn-shadow);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button.is-stop {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+  color: var(--danger);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button.is-stop:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-composer-footer .script-send-button:disabled,
 .app-shell:is(.theme-light, .theme-dark) .assistant-compose.unified-ai-compose .icon-button:disabled,
 .app-shell:is(.theme-light, .theme-dark) .assistant-compose.script-compose .icon-button:disabled {
   border-color: transparent;
   background: var(--bg-track);
   color: var(--text-muted);
+  box-shadow: none;
   opacity: 1;
 }
 
 .app-shell:is(.theme-light, .theme-dark) .script-recorder {
-  border-left-color: var(--accent);
-  background: var(--bg-elevated);
+  border-left: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-chrome);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-library-row.active,
+.app-shell:is(.theme-light, .theme-dark) .settings-option.active {
+  background: var(--bg-active);
+  box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.flagged,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-edit,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-upgrade,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-service,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-permission,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-delete,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-reboot,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-network,
+.app-shell:is(.theme-light, .theme-dark) .script-risk-line.risk-disk {
+  border-left: 0;
+  padding-left: 10px;
 }
 
 /* Settings sidebar elevated tab pills & clean cards */
@@ -1152,8 +1930,14 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   box-shadow: var(--shadow-pill);
 }
 
-.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab.active .settings-option-icon {
-  color: var(--accent);
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-tab.active .settings-option-icon,
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-option.active .settings-option-icon {
+  color: var(--text-primary);
+}
+
+.app-shell:is(.theme-light, .theme-dark) .file-task-count {
+  background: var(--bg-active);
+  color: var(--text-primary);
 }
 
 .app-shell:is(.theme-light, .theme-dark) .settings-center > .settings-section {
@@ -1182,6 +1966,12 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
   border-color: var(--border-subtle);
   background: var(--bg-chrome);
   box-shadow: none;
+}
+
+.app-shell:is(.theme-light, .theme-dark) .settings-sidebar .settings-card-current {
+  border-color: var(--border-subtle);
+  background: var(--bg-track);
+  color: var(--text-secondary);
 }
 
 /* Teleported & modal-scoped polish: password toggle, AI config modal, quick commands modal */
@@ -1234,9 +2024,9 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 :root:is(.theme-light, .theme-dark) .quick-command-summary,
 :root:is(.theme-light, .theme-dark) .quick-command-recommendations {
-  border-color: color-mix(in srgb, var(--accent) 28%, var(--border-subtle));
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border-color: var(--border-subtle);
+  background: var(--bg-chrome);
+  color: var(--text-secondary);
 }
 
 :root:is(.theme-light, .theme-dark) .quick-command-recommendation-head span {
@@ -1244,15 +2034,15 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 }
 
 :root:is(.theme-light, .theme-dark) .quick-command-recommendation {
-  border-color: color-mix(in srgb, var(--accent) 30%, var(--border-default));
+  border-color: var(--border-default);
   background: var(--bg-elevated);
   color: var(--text-primary);
 }
 
 :root:is(.theme-light, .theme-dark) .quick-command-recommendation:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 /* Modals, Popovers, Context Menus & Toasts */
@@ -1313,17 +2103,16 @@ button:where(:not(.primary):not(.primary-action):not(.is-primary):not(.profile-s
 
 .app-toast,
 .theme-light .app-toast {
-  border-color: var(--border-default);
-  border-left-width: 3px;
+  border: 1px solid var(--border-default);
   border-radius: 10px;
   background: var(--bg-elevated);
   color: var(--text-primary);
   box-shadow: var(--shadow-popover);
 }
 
-.app-toast.success { border-left-color: var(--accent); }
-.app-toast.warning { border-left-color: var(--warning); }
-.app-toast.error { border-left-color: var(--danger); }
+.app-toast.success { border-color: var(--border-default); }
+.app-toast.warning { border-color: var(--warning-border); }
+.app-toast.error { border-color: var(--danger-border); }
 .app-toast small,
 .theme-light .app-toast small { color: var(--text-secondary); }
 
