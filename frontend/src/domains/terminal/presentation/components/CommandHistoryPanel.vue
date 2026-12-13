@@ -354,12 +354,12 @@ onBeforeUnmount(() => {
       aria-describedby="history-preview-meta"
       @keydown="handlePreviewKeydown"
     >
-      <div class="modal-head">
-        <div>
+      <div class="modal-head history-preview-head">
+        <div class="history-preview-title">
           <strong id="history-preview-title">命令预览</strong>
-          <span id="history-preview-meta">{{ formatHistoryTime(previewEntry.createdAt) }} · {{ previewEntry.command.length }} 字符</span>
+          <span id="history-preview-meta" class="history-preview-pill">{{ formatHistoryTime(previewEntry.createdAt) }} · {{ previewEntry.command.length }} 字符</span>
         </div>
-        <button ref="previewCloseButton" class="icon-button" type="button" title="关闭" aria-label="关闭" @click="closePreview()"><UiIcon name="close" /></button>
+        <button ref="previewCloseButton" class="icon-button" type="button" title="关闭" aria-label="关闭" @click="closePreview()"><UiIcon name="close" size="15" /></button>
       </div>
       <div class="history-preview-body">
         <pre><code>{{ previewEntry.command }}</code></pre>

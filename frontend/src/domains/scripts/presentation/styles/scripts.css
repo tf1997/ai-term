@@ -926,16 +926,25 @@
   width: min(960px, calc(100vw - 36px));
   height: min(760px, calc(100vh - 44px));
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   overflow: hidden;
   padding: 0;
 }
 
 .script-preview-modal .modal-head {
   display: flex;
+  align-items: center;
   gap: 12px;
   min-height: 48px;
-  padding: 8px 12px;
+  padding: 8px 14px 8px 16px;
+}
+
+.script-preview-divider {
+  width: 1px;
+  height: 14px;
+  margin: 0 3px;
+  background: var(--border-default);
+  flex: none;
 }
 
 .script-preview-title {

@@ -145,9 +145,9 @@ async function copyAboutInfo() {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 16px 16px 20px;
+  padding: 16px 14px 14px 18px;
   border-bottom: 1px solid var(--border-subtle, var(--workbench-line-soft));
-  background: var(--bg-elevated, var(--workbench-panel-strong));
+  background: var(--bg-chrome, var(--workbench-panel-strong));
 }
 
 .about-identity {

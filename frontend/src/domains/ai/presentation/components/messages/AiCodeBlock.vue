@@ -141,23 +141,23 @@ onBeforeUnmount(() => {
     <div v-if="previewOpen" class="tool-preview-backdrop" :style="previewTheme" @click.self="closePreview">
       <section ref="previewDialog" class="tool-preview-dialog" role="dialog" aria-modal="true" :aria-label="`${label}详情`" @keydown="handleDialogKey">
         <header class="tool-preview-header">
-          <strong>{{ label }}详情</strong>
+          <div class="tool-preview-title">
+            <strong>{{ label }}详情</strong>
+            <span class="tool-preview-count">{{ lineCount }} 行</span>
+          </div>
           <div class="tool-preview-actions">
+            <span v-if="copyFeedback" class="tool-preview-feedback" role="status" aria-live="polite">{{ copyFeedback }}</span>
+            <label class="tool-preview-wrap"><input v-model="previewWrap" type="checkbox"><span>自动换行</span></label>
+            <slot name="preview-actions" :close="closePreview" />
             <button class="tool-code-icon" type="button" :title="copyLabel" :aria-label="copyLabel" @click="copyText(content)">
-              <UiIcon name="copy" size="15" />
+              <UiIcon name="copy" size="14" />
             </button>
+            <span class="tool-preview-divider" aria-hidden="true" />
             <button ref="closeButton" class="tool-code-icon" type="button" title="关闭" aria-label="关闭" @click="closePreview">
-              <UiIcon name="close" size="17" />
+              <UiIcon name="close" size="15" />
             </button>
           </div>
         </header>
-        <div class="tool-preview-options">
-          <label><input v-model="previewWrap" type="checkbox">自动换行</label>
-          <div class="tool-preview-actions">
-            <span role="status" aria-live="polite">{{ copyFeedback }}</span>
-            <slot name="preview-actions" :close="closePreview" />
-          </div>
-        </div>
         <div class="tool-preview-body">
           <pre class="tool-preview-content" :class="{ 'is-wrapped': previewWrap }" tabindex="0" @copy="copySelection"><AiCodeText :content="content" :line-numbers="kind !== 'output'" :wrap="previewWrap" /></pre>
         </div>
@@ -211,14 +211,18 @@ onBeforeUnmount(() => {
 .tool-code-more { display: flex; align-items: center; gap: 5px; width: 100%; height: 30px; padding: 0 var(--code-block-inset, 12px); border: 0; border-radius: 0; background: transparent; color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); text-align: left; line-height: var(--ai-leading-ui); }
 .tool-code-more:hover { background: var(--chat-hover, var(--workbench-panel)); color: var(--chat-text, var(--workbench-text)); }
 .tool-code-empty { margin: 0; padding: 0; color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.tool-preview-backdrop { position: fixed; inset: 0; z-index: 2200; display: grid; place-items: center; padding: 24px; background: #0007; }
-.tool-preview-dialog { --code-line-background: var(--chat-surface, var(--workbench-panel-strong)); display: flex; flex-direction: column; width: min(960px, 100%); max-height: min(760px, calc(100dvh - 48px)); min-width: 0; overflow: hidden; border: 1px solid var(--chat-line, var(--workbench-line)); border-radius: var(--ai-card-radius); background: var(--chat-surface, var(--workbench-panel-strong)); color: var(--chat-text, var(--workbench-text)); box-shadow: 0 20px 70px #0004; }
-.tool-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--code-block-inset, 12px); border-bottom: 1px solid var(--chat-line, var(--workbench-line)); }
-.tool-preview-header strong { min-width: 0; font-weight: var(--ai-weight-strong); font-size: var(--ai-font-heading); overflow-wrap: anywhere; line-height: var(--ai-leading-heading); }
-.tool-preview-actions { display: flex; align-items: center; gap: 6px; }
-.tool-preview-options { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px var(--code-block-inset, 12px); border-bottom: 1px solid var(--border-subtle, var(--chat-line, var(--workbench-line))); background: var(--bg-chrome, var(--chat-surface, var(--workbench-panel-strong))); color: var(--chat-muted, var(--workbench-muted)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.tool-preview-options label { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; line-height: var(--ai-leading-ui); cursor: pointer; }
-.tool-preview-options input[type='checkbox'] { appearance: auto; display: inline-block; width: 14px; height: 14px; flex: 0 0 14px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; accent-color: var(--control-check, #64748b); }
+.tool-preview-backdrop { position: fixed; inset: 0; z-index: 2200; display: grid; place-items: center; padding: 24px; background: var(--backdrop-scrim, rgba(15, 23, 42, 0.34)); backdrop-filter: blur(6px); }
+.tool-preview-dialog { --code-line-background: var(--bg-panel, var(--chat-surface, var(--workbench-panel-strong))); display: flex; flex-direction: column; width: min(920px, 100%); max-height: min(760px, calc(100dvh - 48px)); min-width: 0; overflow: hidden; border: 1px solid var(--border-default, var(--chat-line, var(--workbench-line))); border-radius: var(--radius-lg, 12px); background: var(--bg-panel, var(--chat-surface, var(--workbench-panel-strong))); color: var(--text-primary, var(--chat-text, var(--workbench-text))); box-shadow: var(--shadow-modal, 0 24px 56px rgba(0, 0, 0, 0.35)); }
+.tool-preview-header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding: 10px 14px 10px 16px; border-bottom: 1px solid var(--border-subtle, var(--chat-line, var(--workbench-line))); background: var(--bg-chrome, var(--chat-surface, var(--workbench-panel-strong))); }
+.tool-preview-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.tool-preview-header strong { min-width: 0; font-weight: 600; font-size: var(--font-lg, 14px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; }
+.tool-preview-count { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid var(--border-subtle, var(--chat-line)); border-radius: 999px; background: var(--bg-track, var(--chat-elevated)); color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-xs, 11px); font-variant-numeric: tabular-nums; line-height: 1; }
+.tool-preview-actions { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; }
+.tool-preview-feedback { color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-xs, 11px); white-space: nowrap; }
+.tool-preview-wrap { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-sm, 12px); line-height: 1.4; cursor: pointer; user-select: none; white-space: nowrap; transition: background-color 130ms ease, color 130ms ease; }
+.tool-preview-wrap:hover { background: var(--bg-hover, var(--chat-hover)); color: var(--text-primary, var(--chat-text)); }
+.tool-preview-wrap input[type='checkbox'] { appearance: auto; display: inline-block; width: 14px; height: 14px; flex: 0 0 14px; margin: 0; padding: 0; border: 0; border-radius: 2px; background: transparent; box-shadow: none; accent-color: var(--control-check, #64748b); }
+.tool-preview-divider { width: 1px; height: 14px; background: var(--border-default, var(--chat-line)); flex: none; }
 .tool-preview-body { display: flex; flex: 0 1 auto; min-height: 0; overflow: hidden; }
 .tool-preview-content { flex: 1; min-width: 0; min-height: 80px; overscroll-behavior: contain; }
 .tool-preview-content.is-wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }

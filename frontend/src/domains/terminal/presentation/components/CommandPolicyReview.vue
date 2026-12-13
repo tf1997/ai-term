@@ -91,7 +91,7 @@ onBeforeUnmount(() => { explainEpoch += 1; if (returnFocus?.isConnected) returnF
           <h2>{{ blocked ? '命令已被阻止' : '执行前确认' }}</h2>
           <p id="policy-review-description">{{ blocked ? '此命令不符合执行策略，无法继续。' : agent ? 'Agent 提议执行以下命令，请核对目标与风险，本次授权仅生效一次。' : '请核对执行目标与命令，本次授权仅生效一次。' }}</p>
         </div>
-        <button type="button" class="policy-close" aria-label="关闭" title="关闭（Esc）" @click="emit('resolve', false)"><UiIcon name="close" size="18" /></button>
+        <button type="button" class="policy-close" aria-label="关闭" title="关闭（Esc）" @click="emit('resolve', false)"><UiIcon name="close" size="15" /></button>
       </header>
 
       <div class="policy-review-body">
@@ -192,7 +192,8 @@ onBeforeUnmount(() => { explainEpoch += 1; if (returnFocus?.isConnected) returnF
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgb(8 12 20 / 48%);
+  background: var(--backdrop-scrim, rgb(8 12 20 / 48%));
+  backdrop-filter: blur(6px);
 }
 :global(:root[data-theme="light"] .policy-review-backdrop),
 :global(.theme-light .policy-review-backdrop) {
@@ -206,19 +207,19 @@ onBeforeUnmount(() => { explainEpoch += 1; if (returnFocus?.isConnected) returnF
   --policy-danger: #bf4141;
   --policy-danger-bg: #fff6f5;
   --policy-action-text: #fff;
-  background: rgb(24 34 48 / 28%);
+  background: var(--backdrop-scrim, rgb(24 34 48 / 28%));
 }
-.policy-review-dialog { width: min(620px, 100%); max-height: min(800px, calc(100dvh - 48px)); min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid var(--policy-line); border-radius: 14px; background: var(--policy-surface); color: var(--policy-text); box-shadow: 0 24px 64px rgb(0 0 0 / 20%), 0 4px 16px rgb(0 0 0 / 8%); font-size: 13px; line-height: 1.6; }
+.policy-review-dialog { width: min(620px, 100%); max-height: min(800px, calc(100dvh - 48px)); min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; border: 1px solid var(--border-default, var(--policy-line)); border-radius: var(--radius-lg, 12px); background: var(--bg-panel, var(--policy-surface)); color: var(--text-primary, var(--policy-text)); box-shadow: var(--shadow-modal, 0 24px 64px rgb(0 0 0 / 20%)); font-size: 13px; line-height: 1.6; }
 .policy-review-dialog:focus { outline: none; }
-.modal-header { display: flex; align-items: center; gap: 12px; padding: 22px 24px 20px; }
-.policy-heading-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1px solid var(--policy-line); border-radius: 11px; background: var(--policy-subtle); color: var(--policy-text); }
-.policy-heading-icon.is-blocked { background: var(--policy-danger-bg); color: var(--policy-danger); }
+.modal-header { display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px 12px 16px; border-bottom: 1px solid var(--border-subtle, var(--policy-line)); background: var(--bg-chrome, var(--policy-surface)); }
+.policy-heading-icon { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 1px solid var(--border-subtle, var(--policy-line)); border-radius: 8px; background: var(--bg-track, var(--policy-subtle)); color: var(--text-primary, var(--policy-text)); }
+.policy-heading-icon.is-blocked { border-color: var(--danger-border, transparent); background: var(--policy-danger-bg); color: var(--policy-danger); }
 .policy-heading { min-width: 0; flex: 1; }
-.policy-heading h2 { margin: 0; font-size: 17px; line-height: 1.5; font-weight: 650; }
-.policy-heading p { margin: 3px 0 0; font-size: 12px; color: var(--policy-muted); }
-.policy-close { display: grid; place-items: center; align-self: flex-start; flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--policy-muted); }
-.policy-close:hover { background: var(--policy-subtle); color: var(--policy-text); }
-.policy-review-body { min-width: 0; min-height: 0; padding: 0 24px 22px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.policy-heading h2 { margin: 0; font-size: var(--font-lg, 14px); line-height: 1.35; font-weight: 600; }
+.policy-heading p { margin: 3px 0 0; font-size: var(--font-sm, 12px); line-height: 1.45; color: var(--text-secondary, var(--policy-muted)); }
+.policy-close { display: grid; place-items: center; align-self: flex-start; flex: none; width: 28px; height: 28px; margin-top: -2px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary, var(--policy-muted)); cursor: pointer; }
+.policy-close:hover { background: var(--bg-hover, var(--policy-subtle)); color: var(--text-primary, var(--policy-text)); }
+.policy-review-body { min-width: 0; min-height: 0; padding: 14px 16px 16px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .policy-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 16px; color: var(--policy-muted); overflow-wrap: anywhere; }
 .policy-note .ui-icon { flex: none; margin-top: 3px; }
 .policy-item { min-width: 0; display: grid; gap: 16px; overflow-wrap: anywhere; }
@@ -247,7 +248,7 @@ summary::-webkit-details-marker { display: none; }
 .policy-source-line { display: block; position: relative; min-height: 1.8em; padding: 0 14px 0 46px; }
 .policy-source-line::before { content: attr(data-line); position: absolute; left: 10px; width: 24px; text-align: right; color: var(--policy-muted); opacity: .7; user-select: none; }
 .policy-source-line.is-risk { background: color-mix(in srgb, var(--policy-warning) 6%, transparent); }
-.policy-source-line:target { background: color-mix(in srgb, var(--policy-warning) 18%, transparent); box-shadow: inset 2px 0 var(--policy-warning); }
+.policy-source-line:target { background: color-mix(in srgb, var(--policy-warning) 18%, transparent); }
 .policy-risk { padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--policy-warning) 20%, transparent); border-radius: 8px; background: var(--policy-warning-bg); color: var(--policy-warning); }
 .policy-risk.is-high { border-color: color-mix(in srgb, var(--policy-danger) 20%, transparent); background: var(--policy-danger-bg); color: var(--policy-danger); }
 .policy-risk-heading { display: flex; align-items: center; gap: 7px; }

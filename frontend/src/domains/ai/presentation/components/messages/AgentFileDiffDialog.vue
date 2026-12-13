@@ -57,15 +57,21 @@ onBeforeUnmount(() => { if (props.trigger?.isConnected) props.trigger.focus({ pr
     <div class="agent-diff-backdrop" :style="theme" @click.self="close">
       <section ref="dialog" class="agent-diff-dialog" role="dialog" aria-modal="true" aria-label="文件变更" @keydown="handleKey">
         <header class="agent-diff-head">
-          <div><strong>文件变更</strong><p>{{ diff.change.path }}</p></div>
-          <button ref="closeButton" class="agent-diff-icon" type="button" aria-label="关闭" @click="close"><UiIcon name="close" size="16" /></button>
+          <div class="agent-diff-title-group">
+            <div class="agent-diff-title-row">
+              <strong>文件变更</strong>
+              <span class="agent-diff-status-pill">{{ statusText }}</span>
+              <span v-if="diff.additions !== undefined" class="agent-diff-stats"><span class="is-add">+{{ diff.additions }}</span><span class="is-remove">−{{ diff.deletions }}</span></span>
+            </div>
+            <p class="agent-diff-path" :title="diff.change.path">{{ diff.change.path }}</p>
+          </div>
+          <div class="agent-diff-toolbar">
+            <span v-if="copyFeedback" class="agent-diff-copy-feedback" role="status">{{ copyFeedback }}</span>
+            <button v-if="diff.patch" class="agent-diff-action" type="button" @click="copyText(agentDiffText(diff))"><UiIcon name="copy" size="13" />复制差异</button>
+            <span class="agent-diff-divider" aria-hidden="true" />
+            <button ref="closeButton" class="agent-diff-icon" type="button" aria-label="关闭" title="关闭" @click="close"><UiIcon name="close" size="15" /></button>
+          </div>
         </header>
-        <div class="agent-diff-toolbar">
-          <span>{{ statusText }}</span>
-          <span v-if="diff.additions !== undefined" class="agent-diff-stats"><span class="is-add">+{{ diff.additions }}</span><span class="is-remove">−{{ diff.deletions }}</span></span>
-          <span class="agent-diff-copy-feedback" role="status">{{ copyFeedback }}</span>
-          <button v-if="diff.patch" class="agent-diff-action" type="button" @click="copyText(agentDiffText(diff))"><UiIcon name="copy" size="13" />复制差异</button>
-        </div>
         <div class="agent-diff-body" tabindex="0" aria-label="逐行差异">
           <table v-if="rows.length" class="agent-diff-lines" aria-label="修改前后逐行对比">
             <thead><tr><th scope="col">原行</th><th scope="col">新行</th><th scope="col" colspan="2">内容</th></tr></thead>
@@ -83,19 +89,22 @@ onBeforeUnmount(() => { if (props.trigger?.isConnected) props.trigger.focus({ pr
 </template>
 
 <style scoped>
-.agent-diff-backdrop { position: fixed; z-index: 2200; inset: 0; display: grid; place-items: center; padding: 24px; background: #0007; }
-.agent-diff-dialog { display: flex; flex-direction: column; width: min(900px, 100%); max-height: min(820px, calc(100dvh - 48px)); min-width: 0; overflow: hidden; border: 1px solid var(--chat-line); border-radius: var(--ai-card-radius); background: var(--chat-surface); color: var(--chat-text); box-shadow: 0 20px 70px #0004; }
-.agent-diff-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--chat-line); }
-.agent-diff-head > div { min-width: 0; }
-.agent-diff-head strong { font-size: var(--ai-font-heading); font-weight: var(--ai-weight-strong); line-height: var(--ai-leading-heading); }
-.agent-diff-head p { margin: 4px 0 0; color: var(--chat-muted); font: var(--ai-font-ui)/var(--ai-leading-ui) var(--font-mono); overflow-wrap: anywhere; }
-.agent-diff-icon { display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; color: var(--chat-muted); background: transparent; }
-.agent-diff-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 16px; color: var(--chat-muted); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.agent-diff-stats { display: inline-flex; gap: 6px; font-variant-numeric: tabular-nums; }
-.is-add { color: var(--chat-accent); }.is-remove { color: var(--chat-danger); }
-.agent-diff-copy-feedback { margin-left: auto; }
-.agent-diff-action { display: inline-flex; align-items: center; flex: none; gap: 5px; padding: 4px 6px; min-height: 26px; border: 0; border-radius: 4px; background: transparent; color: var(--chat-muted); font-size: var(--ai-font-ui); cursor: pointer; line-height: var(--ai-leading-ui); }
-.agent-diff-icon:hover, .agent-diff-action:hover, .agent-diff-more:hover { background: var(--chat-hover); color: var(--chat-text); }
+.agent-diff-backdrop { position: fixed; z-index: 2200; inset: 0; display: grid; place-items: center; padding: 24px; background: var(--backdrop-scrim, rgba(15, 23, 42, 0.34)); backdrop-filter: blur(6px); }
+.agent-diff-dialog { display: flex; flex-direction: column; width: min(900px, 100%); max-height: min(820px, calc(100dvh - 48px)); min-width: 0; overflow: hidden; border: 1px solid var(--border-default, var(--chat-line)); border-radius: var(--radius-lg, 12px); background: var(--bg-panel, var(--chat-surface)); color: var(--text-primary, var(--chat-text)); box-shadow: var(--shadow-modal, 0 24px 56px rgba(0, 0, 0, 0.35)); }
+.agent-diff-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 11px 14px 11px 16px; border-bottom: 1px solid var(--border-subtle, var(--chat-line)); background: var(--bg-chrome, var(--chat-surface)); }
+.agent-diff-title-group { min-width: 0; flex: 1 1 auto; display: grid; gap: 2px; }
+.agent-diff-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+.agent-diff-head strong { font-size: var(--font-lg, 14px); font-weight: 600; line-height: 1.35; color: var(--text-primary, var(--chat-text)); }
+.agent-diff-status-pill { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid var(--border-subtle, var(--chat-line)); border-radius: 999px; background: var(--bg-track, var(--chat-elevated)); color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-xs, 11px); line-height: 1; white-space: nowrap; }
+.agent-diff-path { margin: 0; color: var(--text-secondary, var(--chat-muted)); font: var(--font-sm, 12px)/1.4 var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-diff-toolbar { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-sm, 12px); line-height: 1.4; }
+.agent-diff-divider { width: 1px; height: 14px; background: var(--border-default, var(--chat-line)); flex: none; }
+.agent-diff-icon { display: inline-grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; color: var(--text-secondary, var(--chat-muted)); background: transparent; cursor: pointer; }
+.agent-diff-stats { display: inline-flex; align-items: center; gap: 5px; font-size: var(--font-xs, 11px); font-weight: 500; font-variant-numeric: tabular-nums; }
+.is-add { color: var(--accent-text, var(--chat-accent)); }.is-remove { color: var(--danger, var(--chat-danger)); }
+.agent-diff-copy-feedback { color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-xs, 11px); white-space: nowrap; }
+.agent-diff-action { display: inline-flex; align-items: center; flex: none; gap: 5px; padding: 4px 8px; min-height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--text-secondary, var(--chat-muted)); font-size: var(--font-sm, 12px); cursor: pointer; line-height: 1.4; }
+.agent-diff-icon:hover, .agent-diff-action:hover, .agent-diff-more:hover { background: var(--bg-hover, var(--chat-hover)); color: var(--text-primary, var(--chat-text)); }
 .agent-diff-body { overflow: auto; min-height: 0; overscroll-behavior: contain; scrollbar-width: thin; }
 .agent-diff-lines { border-collapse: collapse; width: 100%; font: var(--ai-font-ui)/var(--ai-leading-ui) var(--font-mono); white-space: pre; tab-size: 4; }
 .agent-diff-lines th { color: var(--chat-muted); font: var(--ai-font-ui)/var(--ai-leading-ui) var(--font-sans); font-weight: var(--ai-weight-medium); text-align: left; padding: 0 8px; border-bottom: 1px solid var(--chat-line); }

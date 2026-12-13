@@ -300,6 +300,36 @@
   padding: 0;
 }
 
+.history-preview-head {
+  align-items: center;
+  padding: 10px 14px 10px 16px;
+}
+
+.history-preview-head > .icon-button {
+  margin-top: 0;
+}
+
+.history-preview-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-track);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .history-preview-body {
   min-height: 0;
   overflow: auto;

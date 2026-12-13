@@ -66,6 +66,13 @@ Emerald (`--accent: #10b981`, `--accent-text`, `--accent-soft`) is AI Term's bra
 - **NO subpixel or micro font sizes**: Only use integer sizes (`11px`, `12px`, `13px`, `14px`, `16px`). Never use `9px`, `10px`, `10.5px`, `11.5px`, or `12.5px`. Never use `font-weight` above `600` (`650`, `700`, `800`).
 - **Platform Typography**: macOS keeps native `-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC"`; Windows prioritizes ClearType `"Segoe UI Variable Text", "Segoe UI"` with `"Noto Sans SC Variable"` CJK fallback.
 
+### 3.5 Unified Modal & Inspector Dialog Chrome
+- **Shared shell**: Every modal and inspector dialog uses `border-radius: var(--radius-lg)` (`12px`), `border: 1px solid var(--border-default)`, `background: var(--bg-panel)`, `box-shadow: var(--shadow-modal)`, and `background: var(--backdrop-scrim)` with `backdrop-filter: blur(6px)`.
+- **Compact, balanced headers (NO stacked empty toolbars)**:
+  - Header surface is `--bg-chrome` with a 1px `--border-subtle` bottom divider and consistent `28px × 28px` close button (`15px` `close` icon).
+  - For wide inspector/preview/diff dialogs (command output, code preview, file diff, history preview, script editor), collapse metadata into inline pills beside the title and place lightweight controls (wrap toggle, copy, actions) on the right side of the header separated from the close button by a `1px × 14px` vertical hairline divider — never stack a second full-width strip underneath for a single checkbox or button.
+  - For form/confirmation dialogs with a subtitle, top-align the close button flush with the title row (`align-items: flex-start` + `margin-top: -2px`) so it never floats vertically in mid-air across multi-line headers.
+
 ---
 
 ## 4. Global CSS Architecture (Single Source of Truth)

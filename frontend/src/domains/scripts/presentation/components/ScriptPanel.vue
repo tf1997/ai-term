@@ -1197,7 +1197,8 @@ function focusScriptComposer() {
             <button class="icon-button" type="button" title="保存脚本" aria-label="保存脚本" :disabled="!expandedScriptContent.trim() || saveState === 'saving'" @click="saveExpandedScript"><UiIcon name="save" /></button>
             <button class="icon-button" type="button" title="复制脚本" aria-label="复制脚本" @click="copyExpandedScript"><UiIcon name="copy" /></button>
             <button class="icon-button" type="button" title="执行脚本" aria-label="执行脚本" :disabled="!canExecuteExpandedScript" @click="executeExpandedScript"><UiIcon name="play" /></button>
-            <button class="icon-button" type="button" title="关闭放大编辑" aria-label="关闭放大编辑" @click="closeScriptPreview"><UiIcon name="close" /></button>
+            <span class="script-preview-divider" aria-hidden="true" />
+            <button class="icon-button" type="button" title="关闭放大编辑" aria-label="关闭放大编辑" @click="closeScriptPreview"><UiIcon name="close" size="15" /></button>
           </div>
         </div>
         <ScriptEditorContext :content="expandedScriptContent" :name="expandedScriptTitle" :target="executionTargetLabel" :target-title="executionTargetTitle" :risk="expandedScriptRiskStatus" @focus-readiness="focusNextExpandedReadinessIssue" />

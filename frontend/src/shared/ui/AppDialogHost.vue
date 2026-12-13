@@ -92,7 +92,7 @@ onBeforeUnmount(() => {
               aria-label="关闭对话框"
               @click="cancel"
             >
-              <UiIcon name="close" size="14" />
+              <UiIcon name="close" size="15" />
             </button>
           </header>
           <div class="app-dialog-body">
@@ -153,9 +153,9 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 14px 12px 16px;
+  padding: 12px 14px 12px 16px;
   border-bottom: 1px solid var(--border-subtle, var(--workbench-line-soft));
-  background: var(--bg-elevated, var(--workbench-panel-strong));
+  background: var(--bg-chrome, var(--workbench-panel-strong));
 }
 
 .app-dialog-icon {
@@ -183,9 +183,11 @@ onBeforeUnmount(() => {
 }
 
 .app-dialog-close {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
   border: 0;
+  border-radius: 6px;
   background: transparent;
   color: var(--text-secondary, var(--workbench-muted));
 }

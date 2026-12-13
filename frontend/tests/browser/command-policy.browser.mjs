@@ -124,7 +124,7 @@ try {
     await evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
     const bounds = await evaluate('(() => { const el = document.querySelector("[role=dialog]"), rect = el.getBoundingClientRect(); return { left: rect.left, right: rect.right, bottom: rect.bottom, width: innerWidth, height: innerHeight, scroll: el.scrollWidth, client: el.clientWidth, background: getComputedStyle(el).backgroundColor } })()')
     assert.ok(bounds.left >= 0 && bounds.right <= bounds.width && bounds.bottom <= bounds.height && bounds.scroll <= bounds.client + 1, `${theme} ${width}px short review must fit: ${JSON.stringify(bounds)}`)
-    assert.equal(bounds.background, theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(21, 25, 31)')
+    assert.equal(bounds.background, theme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(19, 23, 32)')
     const screenshot = join(artifactDirectory, `command-policy-short-${theme}-${width}.png`)
     await writeFile(screenshot, Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'))
     screenshots.push(screenshot)
