@@ -23,7 +23,7 @@ interface AboutSignal {
   value: string
 }
 
-const APP_VERSION = '0.4.4'
+const APP_VERSION = '0.5.0'
 const APP_CHANNEL = 'Stable'
 const APP_LICENSE = 'Apache-2.0'
 const APP_AUTHOR = 'tf1997 & gpt-6-astra & gpt-5.5 & gpt-5.6-sol'

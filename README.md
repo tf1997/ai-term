@@ -191,7 +191,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## Project Status
 
-The current release is `v0.4.4`, with packaged builds for Windows, Ubuntu, macOS, and musl-based Linux.
+The current release is `v0.5.0`, with packaged builds for Windows, Ubuntu, macOS, and musl-based Linux.
 
 Version tags trigger the release workflow and automatically group commits since the previous tag. Optional user-facing highlights live in `.github/release-notes/<tag>.md`. Keep versions aligned across `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `AboutDialog.vue` when cutting a release.
 
