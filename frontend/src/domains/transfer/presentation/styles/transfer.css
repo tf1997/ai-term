@@ -141,7 +141,7 @@
   padding: 0;
 }
 
-.file-workspace input:not([type='checkbox']),
+.file-workspace input:where(:not([type='checkbox'])),
 .file-workspace select {
   min-width: 0;
   height: 28px;

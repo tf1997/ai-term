@@ -41,7 +41,7 @@
   container: assistant-panel / inline-size;
 }
 
-:global(.theme-light) .ai-chat-panel {
+.theme-light .ai-chat-panel {
   --chat-code: #f6f8fa;
 }
 
@@ -730,7 +730,7 @@
   isolation: isolate;
 }
 
-:global(.theme-light) .chat-input-shell {
+.theme-light .chat-input-shell {
   --flow-secondary: #0284c7;
   --flow-tertiary: #9333ea;
   --flow-wash-opacity: 0.035;

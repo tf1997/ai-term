@@ -23,7 +23,7 @@
   color: var(--text-primary);
 }
 
-:global(.theme-light) .script-panel.script-workspace {
+.theme-light .script-panel.script-workspace {
   --script-syntax-comment: #6c7884;
   --script-syntax-string: #4b6e53;
   --script-syntax-variable: #846538;
@@ -301,7 +301,7 @@
   background: var(--script-editor-surface);
 }
 
-:global(:root[data-platform="windows"]) .script-editor-shell {
+:root[data-platform="windows"] .script-editor-shell {
   --script-editor-scrollbar-gutter: 10px;
 }
 
@@ -328,6 +328,7 @@
   z-index: 0;
   grid-column: 1;
   grid-row: 1;
+  margin: 0;
   overflow: hidden;
   padding-top: 10px;
   padding-right: 6px;

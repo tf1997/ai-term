@@ -56,7 +56,7 @@ body {
 }
 
 /* Base form controls */
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+input:where(:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
 select,
 textarea {
   min-width: 0;
@@ -69,7 +69,7 @@ textarea {
   transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+input:where(:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
 select {
   height: var(--control-h);
   padding: 0 10px;

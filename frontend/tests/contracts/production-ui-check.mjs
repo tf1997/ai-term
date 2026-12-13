@@ -151,6 +151,8 @@ const aiConfig = read('src/domains/ai/presentation/components/AiConfigPanel.vue'
 const fileTransfer = read('src/domains/transfer/presentation/components/FileTransferPanel.vue')
 const scriptPanel = read('src/domains/scripts/presentation/components/ScriptPanel.vue')
 const scriptPanelStyles = read('src/domains/scripts/presentation/styles/scripts.css')
+const settingsStyles = read('src/domains/settings/presentation/styles/settings.css')
+const foundationStyles = read('src/shared/styles/foundation.css')
 const scriptEditorContext = read('src/domains/scripts/presentation/components/ScriptEditorContext.vue')
 const scriptExecution = read('src/domains/scripts/domain/scriptExecution.ts')
 const commandPrivacy = read('src/shared/security/commandPrivacy.ts')
@@ -606,7 +608,7 @@ assert(
     aiMessageItem.includes('.chat-turn-user') &&
     aiMarkdownMessage.includes('.chat-code-risk') &&
     aiPanelStyles.includes('.chat-collapse-footer') &&
-    aiPanelStyles.includes(':global(.theme-light) .ai-chat-panel') &&
+    aiPanelStyles.includes('.theme-light .ai-chat-panel') &&
     terminalTabsStyles.includes('.session-tabs .tab-select') &&
     terminalTabsStyles.includes('.terminal-target-summary.active') &&
     styles.includes('.workspace-tabs button.active') &&
@@ -642,7 +644,7 @@ assert(
     aiMessageItem.includes('width: 100%;') &&
     !aiMessageItem.includes('class="message"') &&
     aiPanelStyles.includes('--chat-gutter: 16px;') &&
-    aiPanelStyles.includes(':global(.theme-light) .ai-chat-panel') &&
+    aiPanelStyles.includes('.theme-light .ai-chat-panel') &&
     aiMarkdownMessage.includes('.chat-code-run:hover'),
   'AI replies and failures must share one message shell and content gutter, with component-owned command actions and theme tokens.'
 )
@@ -1470,7 +1472,7 @@ assertLastCssDeclarations(
 )
 
 assertLastCssDeclarations(
-  ':global(:root[data-platform="windows"]) .script-editor-shell',
+  ':root[data-platform="windows"] .script-editor-shell',
   { '--script-editor-scrollbar-gutter': '10px' },
   'Windows script editors must compensate mirror layers for native scrollbar geometry.',
   { source: scriptPanelStyles }
@@ -1556,7 +1558,7 @@ assert(
     scriptPanelStyles.includes('.script-run-button') &&
     scriptPanelStyles.includes('.script-run-button.high-risk-run') &&
     scriptPanelStyles.includes('grid-template-columns: 34px minmax(0, 1fr)') &&
-    scriptPanelStyles.includes(':global(.theme-light) .script-panel.script-workspace') &&
+    scriptPanelStyles.includes('.theme-light .script-panel.script-workspace') &&
     scriptPanelStyles.includes('--script-syntax-comment: #6c7884;'),
   'Script editor must separate readiness from risk, block incomplete scripts across execution paths, show real cursor/save state, and preserve dark/light readability.'
 )
@@ -2728,6 +2730,16 @@ assert(
     styles.includes('.toast-stack') &&
     styles.includes('top: 52px;'),
   'Settings center must keep the visible settings surface focused, use selectable terminal fonts and curated dark terminal themes, hide network proxy controls, and retain shared toasts.'
+)
+
+assert(
+  foundationStyles.includes('input:where(:not([type="checkbox"]):not([type="radio"]):not([type="file"]))') &&
+    settingsStyles.includes('@container settings-sidebar (max-width: 280px)') &&
+    settingsStyles.includes('.settings-tab .settings-option-icon {\n    display: inline-grid;\n    place-items: center;') &&
+    settingsStyles.includes('.settings-search input,\n.settings-search input:focus') &&
+    scriptPanelStyles.includes('.script-editor-shell .script-line-rail {\n  position: relative;') &&
+    scriptPanelStyles.includes('  margin: 0;\n  overflow: hidden;\n  padding-top: 10px;'),
+  'Compact settings navigation must retain its icons, embedded searches must override global form defaults, and script line numbers must align with source text.'
 )
 
 assert(
