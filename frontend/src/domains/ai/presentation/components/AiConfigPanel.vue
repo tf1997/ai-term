@@ -108,24 +108,106 @@ function save() {
 </template>
 
 <style scoped>
-.ai-config { font-size: var(--ai-font-body); line-height: var(--ai-leading-body); }
-.ai-config .config-top strong { font-size: var(--ai-font-body); font-weight: var(--ai-weight-medium); }
-.ai-config .config-grid label > span,
-.ai-config .config-footer,
-.ai-config .config-footer button,
-.ai-config .badge { font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
-.ai-config .config-grid input,
-.ai-config .config-grid textarea { font-family: var(--font-sans); font-size: var(--ai-font-body); line-height: var(--ai-leading-body); }
-.ai-config-hint {
-  font-size: var(--ai-font-ui);
+.ai-config {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  overflow: auto;
+  font-size: var(--ai-font-body);
+  line-height: var(--ai-leading-body);
+}
+
+.ai-config .config-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-config .config-top strong {
+  color: var(--text-primary);
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+
+.ai-config .badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: var(--bg-track);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+  line-height: 1;
+}
+
+.ai-config .badge.ok {
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.ai-config .config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.ai-config .config-grid label {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.ai-config .config-grid .wide {
+  grid-column: 1 / -1;
+}
+
+.ai-config .config-grid label > span {
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
   line-height: var(--ai-leading-ui);
-  opacity: .8;
+}
+
+.ai-config .config-grid input,
+.ai-config .config-grid textarea {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--font-md);
+  line-height: 1.5;
+}
+
+.ai-config .config-grid input {
+  height: var(--control-h);
+}
+
+.ai-config-hint {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  line-height: 1.5;
 }
 
 .ai-config-validation-error {
   margin: 0;
-  color: #e05260;
-  font-size: var(--ai-font-ui);
+  color: var(--danger);
+  font-size: var(--font-sm);
   line-height: var(--ai-leading-ui);
+}
+
+.ai-config .config-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: var(--font-xs);
+}
+
+.ai-config .config-footer button {
+  font-size: var(--font-sm);
 }
 </style>

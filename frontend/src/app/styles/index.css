@@ -1,39 +1,28 @@
+/* ============================================================================
+   AI Term Global Stylesheet Manifest — Deterministic 3-Layer Cascade
+   Layer 1: Shared Design System (tokens -> foundation -> typography -> markdown)
+   Layer 2: App Shell & Overlays (shell -> overlays -> motion -> responsive)
+   Layer 3: Domain Styles (one canonical file per domain)
+   Note: AiPanel (ai-panel.css) and ScriptPanel (scripts.css) load scoped CSS
+   directly from their Vue SFCs.
+   ============================================================================ */
+
+/* Layer 1: Shared Design System */
 @import '../../shared/styles/tokens.css';
 @import '../../shared/styles/foundation.css';
-@import '../../domains/ai/presentation/styles/ai-tokens.css';
-@import './shell.css';
-@import '../../domains/settings/presentation/styles/settings.css';
-@import './overlays.css';
-@import '../../domains/terminal/presentation/styles/terminal.css';
-@import './workspace.css';
-@import '../../domains/scripts/presentation/styles/scripts.css';
-@import '../../domains/transfer/presentation/styles/transfer.css';
-@import '../../domains/ai/presentation/styles/assistant.css';
-@import '../../domains/scripts/presentation/styles/workbench.css';
-@import '../../domains/terminal/presentation/styles/terminal-overrides.css';
-@import '../../domains/settings/presentation/styles/settings-overrides.css';
-@import '../../domains/settings/presentation/styles/settings-controls.css';
-@import './theme-light.css';
-@import '../../domains/terminal/presentation/styles/history.css';
-@import './theme-shell.css';
-@import '../../shared/styles/markdown.css';
-@import '../../domains/ai/presentation/styles/ai.css';
-@import '../../domains/scripts/presentation/styles/scripts-polish.css';
-@import '../../domains/settings/presentation/styles/settings-polish.css';
-@import '../../domains/transfer/presentation/styles/sftp-workbench.css';
-@import './workspace-polish.css';
-@import './responsive.css';
-@import '../../domains/terminal/presentation/styles/terminal-tabs.css';
-@import '../../domains/settings/presentation/styles/settings-final.css';
-@import '../../domains/scripts/presentation/styles/workbench-final.css';
-@import '../../domains/ai/presentation/styles/composer.css';
-@import '../../domains/scripts/presentation/styles/editor.css';
-@import '../../domains/ai/presentation/styles/agent.css';
-@import '../../domains/settings/presentation/styles/settings-layout.css';
-@import '../../domains/ai/presentation/styles/ai-cards.css';
 @import '../../shared/styles/typography.css';
-@import './session-view.css';
-@import '../../domains/transfer/presentation/styles/sftp.css';
-@import '../../domains/transfer/presentation/styles/file-workspace.css';
+@import '../../shared/styles/markdown.css';
+
+/* Layer 2: App Shell & Overlays */
+@import './shell.css';
+@import './overlays.css';
 @import './motion.css';
-@import './modern-theme.css';
+@import './responsive.css';
+
+/* Layer 3: Domain Styles */
+@import '../../domains/connections/presentation/styles/connections.css';
+@import '../../domains/settings/presentation/styles/settings.css';
+@import '../../domains/terminal/presentation/styles/terminal.css';
+@import '../../domains/terminal/presentation/styles/terminal-tabs.css';
+@import '../../domains/terminal/presentation/styles/history.css';
+@import '../../domains/transfer/presentation/styles/transfer.css';

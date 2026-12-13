@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 
 const root = resolve(import.meta.dirname, '..', '..')
 
@@ -138,7 +138,7 @@ const terminalPane = read('src/domains/terminal/presentation/components/Terminal
 const aiPanel = read('src/domains/ai/presentation/components/AiPanel.vue')
 const aiRiskExplain = read('src/domains/ai/application/explainCommandRisk.ts')
 const commandPolicyReview = read('src/domains/terminal/presentation/components/CommandPolicyReview.vue')
-const aiPanelStyles = read('src/domains/ai/presentation/styles/ai-final.css')
+const aiPanelStyles = read('src/domains/ai/presentation/styles/ai-panel.css')
 const aiMessageItem = read('src/domains/ai/presentation/components/messages/AiMessageItem.vue')
 const aiCodeBlock = read('src/domains/ai/presentation/components/messages/AiCodeBlock.vue')
 const agentStepCard = read('src/domains/ai/presentation/components/messages/AgentStepCard.vue')
@@ -150,6 +150,8 @@ const shellCommand = read('src/shared/shell/shellCommand.ts')
 const aiConfig = read('src/domains/ai/presentation/components/AiConfigPanel.vue')
 const fileTransfer = read('src/domains/transfer/presentation/components/FileTransferPanel.vue')
 const scriptPanel = read('src/domains/scripts/presentation/components/ScriptPanel.vue')
+const scriptPanelStyles = read('src/domains/scripts/presentation/styles/scripts.css')
+const scriptEditorContext = read('src/domains/scripts/presentation/components/ScriptEditorContext.vue')
 const scriptExecution = read('src/domains/scripts/domain/scriptExecution.ts')
 const commandPrivacy = read('src/shared/security/commandPrivacy.ts')
 const commandPrivacyTest = read('tests/shared/command-privacy.test.mjs')
@@ -164,6 +166,7 @@ const commandHistoryPanel = read('src/domains/terminal/presentation/components/C
 const uiIcon = read('src/shared/ui/UiIcon.vue')
 const contextMenu = read('src/shared/ui/ContextMenu.vue')
 const styles = readStylesheet('src/app/styles/index.css')
+const allStyles = [styles, aiPanelStyles, scriptPanelStyles, terminalTabsStyles].join('\n')
 const terminalBodyWrapRules = /\.terminal-body-wrap\s*\{([^}]*)\}/.exec(styles)?.[1] ?? ''
 const indexHtml = read('index.html')
 const tauriConfig = read('../src-tauri/tauri.conf.json')
@@ -234,8 +237,8 @@ assert(
     styles.includes('font-synthesis: none;') &&
     styles.includes('font-kerning: normal;') &&
     !styles.includes('letter-spacing: -.005em;') &&
-    !/font-weight:\s*(?:650|700|720|750|760|800);/.test(styles) &&
-    !/font-size:\s*(?:9(?:\.5)?|10\.5|11\.5|12\.5)px;/.test(styles) &&
+    !/font-weight:\s*(?:650|700|720|750|760|800);/.test(allStyles) &&
+    !/font-size:\s*(?:9(?:\.5)?|10(?:\.5)?|11\.5|12\.5)px;/.test(allStyles) &&
     main.includes("import('@fontsource-variable/noto-sans-sc')") &&
     main.includes("import('@fontsource/jetbrains-mono/600.css')") &&
     terminalPane.includes('lineHeight: 1.25') &&
@@ -298,11 +301,12 @@ function assertCssRuleIncludes(selector, snippets, message) {
 }
 
 function cssDeclarationBlocks(selector, options = {}) {
-  const start = options.afterMarker ? styles.indexOf(options.afterMarker) : 0
+  const stylesheet = options.source ?? styles
+  const start = options.afterMarker ? stylesheet.indexOf(options.afterMarker) : 0
   assert(start !== -1, `Missing CSS marker: ${options.afterMarker}`)
-  const end = options.beforeMarker ? styles.indexOf(options.beforeMarker, start + 1) : styles.length
+  const end = options.beforeMarker ? stylesheet.indexOf(options.beforeMarker, start + 1) : stylesheet.length
   assert(end !== -1, `Missing CSS marker: ${options.beforeMarker}`)
-  const source = styles.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, '')
+  const source = stylesheet.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, '')
   const blocks = []
   for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const rawSelector = match[1].replace(/\s+/g, ' ').trim()
@@ -390,12 +394,24 @@ function assertLightThemeLayoutParity(pairs, options = {}) {
   )
 }
 
-function lightThemeCustomProperties() {
+function themeCustomProperties(selector) {
   const variables = new Map()
-  for (const declarations of cssDeclarationBlocks('.app-shell.theme-light')) {
+  for (const declarations of cssDeclarationBlocks(selector)) {
     for (const [property, value] of declarations.entries()) {
       if (property.startsWith('--')) variables.set(property, value)
     }
+  }
+  return variables
+}
+
+function darkThemeCustomProperties() {
+  return themeCustomProperties(':root')
+}
+
+function lightThemeCustomProperties() {
+  const variables = darkThemeCustomProperties()
+  for (const [property, value] of themeCustomProperties(':root[data-theme="light"]').entries()) {
+    variables.set(property, value)
   }
   return variables
 }
@@ -469,48 +485,16 @@ function assertContrast(foreground, background, minimum, message, variables = ne
     `${message}: expected ${minimum}:1, got ${ratio.toFixed(2)}:1 for ${foreground} on ${background}`
   )
 }
-function earlyLightThemeStructuralDeclarations() {
-  const cutoff = styles.indexOf('/* Light theme layout parity. */')
-  assert(cutoff !== -1, 'Light theme layout parity marker must exist')
-  const structural = new Set([
-    'display', 'position', 'top', 'right', 'bottom', 'left', 'z-index', 'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height',
-    'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'margin-inline', 'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'padding-inline', 'padding-block',
-    'gap', 'row-gap', 'column-gap', 'grid-template-columns', 'grid-template-rows', 'grid-column', 'grid-row', 'align-items', 'align-self', 'justify-content', 'justify-items', 'place-items',
-    'flex', 'flex-direction', 'flex-wrap', 'order', 'overflow', 'overflow-x', 'overflow-y', 'transform', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-radius', 'box-shadow', 'backdrop-filter', 'transition', 'content',
-    'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-transform',
-  ])
-  const hits = []
-  for (const match of styles.slice(0, cutoff).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = match[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim()
-    if (!selector.includes('theme-light')) continue
-    for (const declaration of match[2].split(';')) {
-      const separator = declaration.indexOf(':')
-      if (separator === -1) continue
-      const property = declaration.slice(0, separator).trim()
-      if (structural.has(property)) hits.push(selector + ' -> ' + property)
+function walkCssFiles(directory, result = []) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = join(directory, entry.name)
+    if (entry.isDirectory()) {
+      walkCssFiles(entryPath, result)
+    } else if (entry.name.endsWith('.css')) {
+      result.push(entryPath)
     }
   }
-  return hits
-}
-
-function disallowedDeclarationsInRange(afterMarker, beforeMarker, allowedProperties) {
-  const start = styles.indexOf(afterMarker)
-  assert(start !== -1, `Missing CSS marker: ${afterMarker}`)
-  const end = beforeMarker ? styles.indexOf(beforeMarker, start + 1) : styles.length
-  assert(end !== -1, `Missing CSS marker: ${beforeMarker}`)
-  const source = styles.slice(start, end).replace(/\/\*[\s\S]*?\*\//g, '')
-  const hits = []
-  for (const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = match[1].replace(/\s+/g, ' ').trim()
-    if (selector.includes('@media')) continue
-    for (const declaration of match[2].split(';')) {
-      const separator = declaration.indexOf(':')
-      if (separator === -1) continue
-      const property = declaration.slice(0, separator).trim()
-      if (!allowedProperties.has(property)) hits.push(selector + " -> " + property)
-    }
-  }
-  return hits
+  return result
 }
 
 function darkLightThemeSurfaceDeclarations() {
@@ -533,9 +517,9 @@ function darkLightThemeSurfaceDeclarations() {
     return Number(rgb[1]) < 45 && Number(rgb[2]) < 45 && Number(rgb[3]) < 55 && alpha > 0.35
   }
 
-  for (const match of styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+  for (const match of allStyles.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const selector = match[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim()
-    if (!selector.includes('theme-light')) continue
+    if (!selector.includes('theme-light') && !selector.includes('data-theme="light"')) continue
     for (const declaration of match[2].split(';')) {
       const separator = declaration.indexOf(':')
       if (separator === -1) continue
@@ -549,115 +533,15 @@ function darkLightThemeSurfaceDeclarations() {
   return hits
 }
 
-function assertStylesMarkersInOrder(markers, message) {
-  let previousIndex = -1
-  for (const marker of markers) {
-    const index = styles.indexOf(marker)
-    assert(index !== -1, `${message}: missing ${marker}`)
-    assert(index > previousIndex, `${message}: ${marker} is out of order`)
-    previousIndex = index
-  }
-}
-
-function staticComponentClasses() {
-  const classes = new Set()
-  const sources = [
-    appShell,
-    terminalPane,
-    aiPanel,
-    aiConfig,
-    fileTransfer,
-    scriptPanel,
-    sidebar,
-    settingsSidebar,
-    workspacePanel,
-    commandHistoryPanel,
-    contextMenu,
-  ]
-  for (const source of sources) {
-    for (const match of source.matchAll(/class="([^"]+)"/g)) {
-      for (const token of match[1].split(/\s+/)) {
-        if (token && !/[{}()[\]:]/.test(token)) {
-          classes.add(token)
-        }
-      }
-    }
-  }
-  return classes
-}
-
-function darkSurfaceStaticClassesMissingLightCover() {
-  const usedClasses = staticComponentClasses()
-  const lightCoveredClasses = new Set()
-  for (const match of styles.matchAll(/([^{}]*theme-light[^{}]*)\{[^{}]*\}/g)) {
-    for (const classMatch of match[1].matchAll(/\.([a-zA-Z0-9_-]+)/g)) {
-      lightCoveredClasses.add(classMatch[1])
-    }
-  }
-
-  const darkSurfaceDeclaration = /(?:background|border(?:-[a-z]+)?|color)\s*:\s*[^;]*(?:#0[0-9a-fA-F]|#1[0-9a-fA-F]|#2[0-9a-fA-F]|#e[0-9a-fA-F]|#f[0-9a-fA-F]|rgba\((?:0|1\d|2\d|3\d),|rgba\((?:2[0-5]{2}|24\d|23\d),)/
-  const missing = new Set()
-  for (const match of styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = match[1].replace(/\s+/g, ' ').trim()
-    const body = match[2]
-    if (/theme-light|@media|:root|body|button|input|textarea|select/.test(selector)) {
-      continue
-    }
-    if (!darkSurfaceDeclaration.test(body)) {
-      continue
-    }
-    for (const classMatch of selector.matchAll(/\.([a-zA-Z0-9_-]+)/g)) {
-      const className = classMatch[1]
-      if (usedClasses.has(className) && !lightCoveredClasses.has(className)) {
-        missing.add(className)
-      }
-    }
-  }
-  return [...missing].sort()
-}
-
-const missingStaticLightCovers = darkSurfaceStaticClassesMissingLightCover()
+const cssFileNames = walkCssFiles(resolve(root, 'src')).map((filePath) => filePath.slice(root.length + 1))
 assert(
-  missingStaticLightCovers.length === 0,
-  `Static component classes with dark surface styles must have light theme coverage: ${missingStaticLightCovers.join(', ')}`
+  !cssFileNames.some((filePath) => /(?:polish|final|overrides|theme-light|modern-theme)\.css$/.test(filePath)),
+  `CSS architecture must stay consolidated into canonical 3-layer files without patch stylesheets: ${cssFileNames.join(', ')}`
 )
 
-assertStylesMarkersInOrder(
-  [
-    '/* Application light theme. */',
-    '/* Design-taste light theme refinement. */',
-    '/* Rail parity and SFTP directory polish. */',
-    '/* Workspace separation polish. */',
-    '/* Light theme surface hardening. */',
-    '/* Light theme layout parity. */',
-    '/* Light theme dark-surface cleanup. */',
-    '/* Light theme state surface cleanup. */',
-    '/* Light theme status indicator cleanup. */',
-    '/* Command history preview modal. */',
-    '/* Light theme shell structure parity contract. */',
-    '/* Light theme color-only surface contract. */',
-  ],
-  'Light theme final override layers must stay after earlier decorative theme layers'
-)
-
-const earlyLightThemeStructure = earlyLightThemeStructuralDeclarations()
 assert(
-  earlyLightThemeStructure.length === 0,
-  'Light theme rules before the layout parity layer must only recolor existing structure: ' + earlyLightThemeStructure.join(', ')
-)
-
-const surfaceContractAllowedProperties = new Set([
-  'border-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
-  'background', 'background-color', 'color', 'caret-color', 'outline-color',
-])
-const surfaceContractDisallowed = disallowedDeclarationsInRange(
-  '/* Light theme color-only surface contract. */',
-  '/* End light theme color-only surface contract. */',
-  surfaceContractAllowedProperties,
-)
-assert(
-  surfaceContractDisallowed.length === 0,
-  'Light theme color-only surface contract must not change layout or geometry: ' + surfaceContractDisallowed.join(', ')
+  !/(?:border-left:\s*[23]px\s+solid|box-shadow:[^;]*inset\s+[23]px\s+0\s+0)/.test(allStyles),
+  'UI design contract forbids thickened left-edge accent stripes across all panels, cards, rows, and tabs.'
 )
 
 const darkLightSurfaces = darkLightThemeSurfaceDeclarations()
@@ -671,24 +555,20 @@ assert(
     appThemeState.includes("root.classList.toggle('theme-light', theme === 'light')") &&
     appThemeState.includes("root.classList.toggle('theme-dark', theme === 'dark')") &&
     styles.includes(':root[data-theme="light"]') &&
-    styles.includes(':root[data-theme="light"] body') &&
     styles.includes('color-scheme: light;') &&
-    styles.includes('--light-border: #e3e9ed;') &&
-    styles.includes('--light-surface: #ffffff;') &&
-    styles.includes('--light-text: #111827;') &&
-    styles.includes('background: #f6f8fc;'),
-  'Light theme must sync document root theme state so window edges and teleported overlays follow the active theme.'
+    styles.includes('--bg-canvas: #ffffff;') &&
+    styles.includes('--bg-chrome: #f8f9fb;') &&
+    styles.includes('--text-primary: #111827;') &&
+    styles.includes('--accent-btn-bg: #475060;'),
+  'Light theme must sync document root theme state and define canonical pure-white and calm-slate tokens.'
 )
 
 assert(
   styles.includes('--shell-gap: 10px;') &&
     styles.includes('--shell-gap-tight: 8px;') &&
-    styles.includes('padding: var(--shell-gap) var(--shell-gap) var(--shell-gap-tight) var(--shell-gap);') &&
-    styles.includes('margin: 0 var(--shell-gap) var(--shell-gap) var(--shell-gap);') &&
-    styles.includes('.workspace-bar {\n  padding: var(--shell-gap);') &&
-    styles.includes('--shell-gap: 8px;') &&
-    styles.includes('--shell-gap-tight: 6px;'),
-  'Terminal, quick-command bar, and workspace tabs must share the same shell spacing tokens across themes and responsive widths.'
+    styles.includes('--rail-width: 48px;') &&
+    styles.includes('--titlebar-height: 42px;'),
+  'Shell chrome and spacing must be controlled by canonical root layout tokens.'
 )
 
 assert(
@@ -719,36 +599,31 @@ assert(
     aiConversationRules.includes('normalizeGeneratedSessionTitle') &&
     aiPanel.includes('formatSessionDisplayTitle') &&
     aiConversationRules.includes('return `${title} 命令`') &&
-    styles.includes('/* Quiet workspace redesign: terminal-first geometry with restrained operational chrome. */') &&
-    styles.includes('/* Compact settings navigation and second-pass workspace cleanup. */') &&
     aiPanelStyles.includes('.assistant-panel.ai-chat-panel') &&
-    styles.includes('.app-shell .settings-sidebar {\n  grid-template-rows: 46px minmax(0, 1fr);') &&
+    styles.includes('.settings-sidebar {\n  display: grid;\n  grid-template-rows: 46px minmax(0, 1fr);') &&
     styles.includes('.settings-center > .settings-section') &&
     styles.includes('flex: 1 1 auto;') &&
     aiMessageItem.includes('.chat-turn-user') &&
     aiMarkdownMessage.includes('.chat-code-risk') &&
     aiPanelStyles.includes('.chat-collapse-footer') &&
-    aiPanelStyles.includes('.theme-light .ai-chat-panel') &&
-    styles.includes('.session-tabs .tab-select') &&
-    styles.includes('.terminal-target-summary.active') &&
-    styles.includes('.workspace-tabs button.active::after') &&
+    aiPanelStyles.includes(':global(.theme-light) .ai-chat-panel') &&
+    terminalTabsStyles.includes('.session-tabs .tab-select') &&
+    terminalTabsStyles.includes('.terminal-target-summary.active') &&
+    styles.includes('.workspace-tabs button.active') &&
     styles.includes('body.workspace-resizing'),
   'The quiet workspace redesign must keep compact shell geometry, a resizable right workspace, flat navigation, and lightweight AI messages.'
 )
 
 assert(
-  styles.includes('/* Native terminal code surface and completion menu. */') &&
-    !styles.includes('.xterm-host .xterm-selection {') &&
+  !styles.includes('.xterm-host .xterm-selection {') &&
     !styles.includes('z-index: 4 !important;') &&
     !styles.includes('ai-term-selection-overlay') &&
     !styles.includes('ai-term-selection-line') &&
     terminalPane.includes("selectionBackground: '#829bb83d'") &&
     terminalPane.includes("selectionBackground: '#5b7b9b2e'") &&
     terminalPane.includes('selectionInactiveBackground') &&
-    styles.includes('background: rgba(104, 211, 145, .09);') &&
-    styles.includes('.terminal-completion button:hover::before') &&
-    styles.includes('background: #68d391;') &&
-    styles.includes('outline: 1px solid rgba(16, 185, 129, .34);') &&
+    styles.includes('.terminal-completion button:hover,\n.terminal-completion button.selected {\n  background: var(--bg-active);') &&
+    !styles.includes('.terminal-completion button.selected::before') &&
     styles.includes('.xterm-host .xterm-rows * {') &&
     styles.includes('.xterm-host .xterm-rows *::selection') &&
     styles.includes('color: inherit !important;') &&
@@ -758,7 +633,7 @@ assert(
     !styles.includes('0 24px 70px') &&
     !styles.includes('rgba(96, 165, 250, .42)') &&
     !styles.includes('rgba(30, 64, 175, .28)'),
-  'Terminal surface must stay grounded without heavy shadows, use neutral selection colors in both themes, and keep the green accent for focus and completion states.'
+  'Terminal surface must stay grounded without heavy shadows, use neutral selection colors in both themes, and use calm neutral completion highlights without left-edge bars.'
 )
 
 assert(
@@ -767,135 +642,45 @@ assert(
     aiMessageItem.includes('width: 100%;') &&
     !aiMessageItem.includes('class="message"') &&
     aiPanelStyles.includes('--chat-gutter: 16px;') &&
-    aiPanelStyles.includes('.theme-light .ai-chat-panel') &&
+    aiPanelStyles.includes(':global(.theme-light) .ai-chat-panel') &&
     aiMarkdownMessage.includes('.chat-code-run:hover'),
   'AI replies and failures must share one message shell and content gutter, with component-owned command actions and theme tokens.'
 )
 
-const lightThemeLayoutParityPairs = [
-  ['.app-shell', '.app-shell.theme-light'],
-  ['.app-shell.left-collapsed', '.app-shell.theme-light.left-collapsed'],
-  ['.app-shell.right-collapsed', '.app-shell.theme-light.right-collapsed'],
-  ['.app-shell.left-collapsed.right-collapsed', '.app-shell.theme-light.left-collapsed.right-collapsed'],
-  ['.titlebar', '.app-shell.theme-light .titlebar'],
-  ['.left-collapsed .titlebar', '.app-shell.theme-light.left-collapsed .titlebar'],
-  ['.sidebar', '.app-shell.theme-light .sidebar'],
-  ['.terminal-stack', '.app-shell.theme-light .terminal-stack'],
-  ['.terminal-wrap', '.app-shell.theme-light .terminal-wrap'],
-  ['.terminal-frame', '.app-shell.theme-light .terminal-frame'],
-  ['.quick-command-bar', '.app-shell.theme-light .quick-command-bar'],
-  ['.workspace-panel', '.app-shell.theme-light .workspace-panel'],
-  ['.right-panel', '.app-shell.theme-light .right-panel'],
-  ['.workspace-bar', '.app-shell.theme-light .workspace-bar'],
-  ['.workspace-tabs', '.app-shell.theme-light .workspace-tabs'],
-  ['.workspace-tabs button', '.app-shell.theme-light .workspace-tabs button'],
-  ['.app-rail', '.app-shell.theme-light .app-rail'],
-  ['.rail-button', '.app-shell.theme-light .rail-button'],
-  ['.rail-button.active', '.app-shell.theme-light .rail-button.active'],
-  ['.rail-button.active::before', '.app-shell.theme-light .rail-button.active::before'],
-  ['.rail-button .ui-icon', '.app-shell.theme-light .rail-button .ui-icon'],
-  ['.server-list', '.app-shell.theme-light .server-list'],
-  ['.search-input', '.app-shell.theme-light .search-input'],
-  ['.server-card', '.app-shell.theme-light .server-card'],
-  ['.file-row', '.app-shell.theme-light .file-row'],
-]
-
-assertLightThemeLayoutParity(lightThemeLayoutParityPairs, {
-  allowedDifferences: [
-    '.terminal-frame -> .app-shell.theme-light .terminal-frame -> box-shadow',
-  ],
-})
-
-const lightThemeContentSelectors = [
-  '.settings-card',
-  '.settings-option',
-  '.settings-search',
-  '.settings-config-list',
-  '.settings-status-card',
-  '.message-list',
-  '.message',
-  '.message-title',
-  '.message-body',
-  '.history-list',
-  '.history-row',
-  '.file-list',
-  '.file-row',
-  '.script-chat-list',
-  '.script-draft-card',
-  '.script-preview',
-  '.script-library-row',
-  '.script-reply-message',
-  '.terminal-target-card',
-  '.selected-target',
-  '.assistant-compose',
-  '.panel-head',
-  '.context-strip',
-  '.workspace-section-head',
-  '.local-pathbar',
-  '.sftp-pathbar',
-]
-const lightThemeContentParityPairs = lightThemeContentSelectors.flatMap((selector) => [
-  [selector, '.theme-light ' + selector],
-  [selector, '.app-shell.theme-light ' + selector],
-])
-assertLightThemeLayoutParity(lightThemeContentParityPairs)
-
 const lightThemeVars = lightThemeCustomProperties()
-assertContrast('var(--light-text)', 'var(--light-surface)', 4.5, 'Light theme primary text must remain readable on cards', lightThemeVars)
-assertContrast('var(--light-text)', 'var(--light-bg)', 4.5, 'Light theme primary text must remain readable on the app background', lightThemeVars)
-assertContrast('var(--light-muted)', 'var(--light-surface)', 4.5, 'Light theme secondary text must remain readable on cards', lightThemeVars)
-assertContrast('var(--light-muted)', '#fbfcfd', 4.5, 'Light theme secondary text must remain readable on soft headers', lightThemeVars)
-assertContrast('var(--light-danger)', '#fff6f7', 4.5, 'Light theme danger text must remain readable on warning surfaces', lightThemeVars)
-assertContrast('#be123c', '#fff1f2', 4.5, 'Light theme destructive action text must remain readable on danger chips', lightThemeVars)
+assertContrast('var(--text-primary)', 'var(--bg-canvas)', 4.5, 'Light theme primary text must remain readable on canvas surfaces', lightThemeVars)
+assertContrast('var(--text-primary)', 'var(--bg-chrome)', 4.5, 'Light theme primary text must remain readable on chrome surfaces', lightThemeVars)
+assertContrast('var(--text-secondary)', 'var(--bg-canvas)', 4.5, 'Light theme secondary text must remain readable on canvas surfaces', lightThemeVars)
+assertContrast('var(--text-secondary)', 'var(--bg-chrome)', 4.5, 'Light theme secondary text must remain readable on chrome surfaces', lightThemeVars)
+assertContrast('var(--danger)', 'var(--danger-soft)', 4.5, 'Light theme danger text must remain readable on warning surfaces', lightThemeVars)
+assertContrast('var(--accent-on-solid)', 'var(--accent-btn-bg)', 4.5, 'Light theme calm-slate primary button text must remain readable', lightThemeVars)
 
+const darkThemeVars = darkThemeCustomProperties()
+assertContrast('var(--text-primary)', 'var(--bg-canvas)', 4.5, 'Dark theme primary text must remain readable on canvas surfaces', darkThemeVars)
+assertContrast('var(--text-primary)', 'var(--bg-panel)', 4.5, 'Dark theme primary text must remain readable on panel surfaces', darkThemeVars)
+assertContrast('var(--text-secondary)', 'var(--bg-panel)', 4.5, 'Dark theme secondary text must remain readable on panel surfaces', darkThemeVars)
+assertContrast('var(--accent-on-solid)', 'var(--accent-btn-bg)', 4.5, 'Dark theme calm-slate primary button text must remain readable', darkThemeVars)
 
-const lightThemeShellGeometryPattern = /\.app-shell\.theme-light[^{}]*\{[^{}]*\b(?:grid-template-columns|grid-template-rows|grid-column|grid-row|position|top|right|bottom|left|z-index|width|height|min-width|min-height|max-width|max-height|margin|margin-inline|margin-top|margin-right|margin-bottom|margin-left|padding|padding-inline|padding-top|padding-right|padding-bottom|padding-left|gap|row-gap|column-gap|border-radius|font-size|font-weight|transform)\s*:/
+const lightThemeShellGeometryPattern = /(?:\.app-shell\.theme-light|\.theme-light)[^{}]*\{[^{}]*\b(?:grid-template-columns|grid-template-rows|grid-column|grid-row|position|top|right|bottom|left|z-index|width|height|min-width|min-height|max-width|max-height|margin|margin-inline|margin-top|margin-right|margin-bottom|margin-left|padding|padding-inline|padding-top|padding-right|padding-bottom|padding-left|gap|row-gap|column-gap|border-radius|font-size|font-weight|transform)\s*:/
 assert(
-  !lightThemeShellGeometryPattern.test(styles),
-  'Light theme must inherit base shell/workspace layout; remove geometry overrides from .app-shell.theme-light rules.'
+  !lightThemeShellGeometryPattern.test(allStyles),
+  'Light theme must inherit base layout purely through tokens; remove geometry overrides from .theme-light rules.'
 )
 
 assert(
-  !styles.includes('/* Light theme structural cleanup. */') &&
-    !styles.includes('/* Light theme responsive parity. */') &&
-    !styles.includes('/* Light theme typography and interaction parity. */') &&
-    !styles.includes('/* Light theme right workspace 1280 parity contract. */') &&
-    !styles.includes('/* Light theme right workspace 1080 parity contract. */') &&
-    !styles.includes('/* Light theme workspace structure parity contract. */') &&
-    !styles.includes('.app-shell.theme-light {\n  grid-template-columns: 56px 280px minmax(440px, 1fr) 320px;') &&
-    !styles.includes('.app-shell.theme-light:not(.right-collapsed) {\n  grid-template-columns: 56px 270px minmax(0, 1fr) 0;') &&
-    !styles.includes('.app-shell.theme-light .workspace-tabs {\n  grid-template-columns: repeat(4, minmax(54px, 1fr));') &&
-    !styles.includes('.app-shell.theme-light:not(.right-collapsed) .right-panel') &&
-    !styles.includes('.app-shell.theme-light .app-rail {\n  gap') &&
-    !styles.includes('.app-shell.theme-light .rail-button {\n  width') &&
-    !styles.includes('.app-shell.theme-light .server-card {\n  min-height') &&
-    !styles.includes('.app-shell.theme-light .quick-command-bar {\n  margin'),
-  'Light theme must not duplicate layout geometry; shared app layout should come from base rules.'
-)
-
-assert(
-  styles.includes('grid-template-columns: calc(var(--rail-width) + var(--sidebar-width)) minmax(0, 1fr);') &&
-    styles.includes('grid-template-columns: var(--rail-width) minmax(0, 1fr);') &&
-    styles.includes('padding: 8px 8px 6px 0;') &&
-    styles.includes('margin: 0 8px 6px 0;') &&
+  styles.includes('grid-template-columns: var(--rail-width) var(--sidebar-width) minmax(0, 1fr) var(--workspace-width);') &&
+    styles.includes('grid-template-columns: var(--rail-width) 0 minmax(0, 1fr) var(--workspace-width);') &&
     !styles.includes('grid-template-columns: 336px minmax(0, 1fr);') &&
     !styles.includes('grid-template-columns: 326px minmax(0, 1fr);') &&
     !styles.includes('grid-template-columns: 278px minmax(0, 1fr);') &&
     !styles.includes('grid-template-columns: 56px minmax(0, 1fr);'),
-  'Titlebar divider and terminal content edge must align to the same rail/sidebar grid boundary.'
+  'Shell grid columns must stay token-driven across collapsed and expanded states.'
 )
 
 assertLastCssDeclarations(
   '.rail-button',
   { 'box-shadow': 'none' },
-  'Left rail buttons must stay flat without decorative shadows',
-  { afterMarker: '/* Rail parity and SFTP directory polish. */', beforeMarker: '/* Workspace separation polish. */' }
-)
-assertLastCssDeclarations(
-  '.rail-button.active',
-  { 'box-shadow': 'none' },
-  'Active left rail buttons must stay flat without decorative shadows',
-  { afterMarker: '/* Rail parity and SFTP directory polish. */', beforeMarker: '/* Workspace separation polish. */' }
+  'Left rail buttons must stay flat without decorative shadows'
 )
 assert(
   !styles.includes('box-shadow .22s cubic-bezier(.16, 1, .3, 1)'),
@@ -910,8 +695,7 @@ assertLastCssDeclarations(
     overflow: 'hidden',
     padding: '0',
   },
-  'Long command history entries must use a dedicated preview modal instead of expanding inline',
-  { afterMarker: '/* Command history preview modal. */', beforeMarker: '/* Light theme shell structure parity contract. */' }
+  'Long command history entries must use a dedicated preview modal instead of expanding inline'
 )
 assertLastCssDeclarations(
   '.history-preview-body code',
@@ -920,168 +704,52 @@ assertLastCssDeclarations(
     'overflow-wrap': 'anywhere',
     'word-break': 'break-word',
   },
-  'History command preview must wrap long commands inside the modal without breaking the list layout',
-  { afterMarker: '/* Command history preview modal. */', beforeMarker: '/* Light theme shell structure parity contract. */' }
+  'History command preview must wrap long commands inside the modal without breaking the list layout'
 )
 assert(
-  /\.theme-light \.ai-chat-panel\s*\{[^}]*--chat-surface:\s*#ffffff;[^}]*--chat-text:\s*var\(--workbench-text\);/.test(aiPanelStyles) &&
+  aiPanelStyles.includes('--chat-surface: var(--bg-panel);') &&
+    aiPanelStyles.includes('--chat-text: var(--text-primary);') &&
     aiMessageItem.includes('var(--chat-text)') &&
     aiCodeBlock.includes('var(--chat-surface,'),
-  'Light theme AI panel and tool surfaces must use the shared light chat tokens.'
+  'AI panel and tool surfaces must inherit shared semantic theme tokens across Light and Dark modes.'
 )
 
 assertLastCssDeclarations(
-  '.app-shell.theme-light .files-panel',
+  '.files-panel',
   {
-    background: '#fff',
-    color: 'var(--light-text)',
+    background: 'var(--bg-canvas)',
+    color: 'var(--text-primary)',
   },
-  'Light theme SFTP panel must not retain dark workspace surfaces',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
+  'SFTP panel must inherit canonical theme surface and text tokens'
 )
 
 assertLastCssDeclarations(
-  '.app-shell.theme-light .terminal-completion',
+  '.terminal-completion',
   {
-    'border-color': 'var(--light-border)',
-    background: '#fff',
-    color: 'var(--light-text)',
+    border: '1px solid var(--border-default)',
+    background: 'var(--bg-elevated)',
   },
-  'Light theme terminal completion popover must use light surfaces',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
+  'Terminal completion popover must inherit canonical theme surfaces'
 )
 
 assertLastCssDeclarations(
-  '.app-shell.theme-light .transfer-browser',
+  '.script-risk-preview',
   {
-    background: 'var(--light-border)',
+    border: '1px solid var(--border-subtle)',
+    background: 'var(--bg-canvas)',
   },
-  'Light theme SFTP file browser divider must be light, not dark',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-modal',
-  {
-    'border-color': '#dbe3ee',
-    background: '#ffffff',
-    color: '#172033',
-  },
-  'Light theme risk modal must use a neutral product surface instead of an all-red panel',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
+  'Risk command preview must use a readable neutral code surface via tokens',
+  { source: scriptPanelStyles }
 )
 
 assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-ai',
+  '.script-risk-actions',
   {
-    'border-color': '#bfe9d3',
-    background: '#f0fbf5',
+    'border-top': '1px solid var(--border-subtle)',
+    background: 'var(--bg-chrome)',
   },
-  'Light theme risk AI helper must use the green product theme instead of an unrelated blue surface',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-preview',
-  {
-    'border-color': '#d7e0eb',
-    background: '#f8fafc',
-    color: '#172033',
-  },
-  'Light theme risk command preview must use a readable neutral code surface',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-chip.high',
-  {
-    'border-color': '#eea8b4',
-    background: '#fff1f3',
-  },
-  'Light theme high-risk chip must keep danger emphasis without washing out text',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-line.flagged',
-  {
-    'border-left-color': '#e11d48',
-    background: '#fff7f8',
-    color: '#172033',
-  },
-  'Light theme flagged command line must be softly highlighted while preserving code contrast',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-line-label',
-  {
-    background: '#fff1f3',
-    color: '#be123c',
-  },
-  'Light theme risk line pill must stay legible on the command preview surface',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-light .script-risk-actions',
-  {
-    'border-top-color': '#e5ebf2',
-    background: '#fbfcfd',
-  },
-  'Light theme risk modal actions must use a neutral footer instead of a pink footer',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-assertLastCssDeclarations(
-  '.app-shell.theme-dark .script-risk-modal',
-  {
-    'border-color': '#2a3446',
-    background: '#0b1018',
-    color: '#e5edf7',
-  },
-  'Dark theme risk modal must use a neutral product surface instead of an all-red panel',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-dark .script-risk-ai',
-  {
-    'border-color': '#1f6d4a',
-    background: '#0d1f19',
-  },
-  'Dark theme risk AI helper must use the green product theme instead of an unrelated blue surface',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-dark .script-risk-preview',
-  {
-    'border-color': '#253044',
-    background: '#070b12',
-    color: '#e2e8f0',
-  },
-  'Dark theme risk command preview must use a readable neutral code surface',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-dark .script-risk-line.flagged',
-  {
-    'border-left-color': '#fb7185',
-    background: '#201119',
-    color: '#f8fafc',
-  },
-  'Dark theme flagged command line must use restrained danger emphasis instead of a saturated red block',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
-)
-
-assertLastCssDeclarations(
-  '.app-shell.theme-dark .script-risk-actions',
-  {
-    'border-top-color': '#293246',
-    background: '#090e16',
-  },
-  'Dark theme risk modal actions must use a neutral footer',
-  { afterMarker: '/* Light theme color-only surface contract. */' }
+  'Risk modal actions must use a neutral chrome footer via tokens',
+  { source: scriptPanelStyles }
 )
 
 assert(
@@ -1400,18 +1068,14 @@ assert(
     styles.includes('backdrop-filter: none;') &&
     !styles.includes('.terminal-completion kbd') &&
     styles.includes('.terminal-completion button.selected') &&
-    styles.includes('.terminal-completion button.selected::before') &&
     styles.includes('.terminal-completion mark') &&
     styles.includes('.terminal-completion .completion-source.session') &&
     styles.includes('.terminal-completion .completion-source.pinned') &&
-    styles.includes('.theme-light .terminal-completion mark') &&
-    styles.includes('.theme-light .terminal-completion .completion-source.system') &&
+    styles.includes('.terminal-completion .completion-source.system') &&
     styles.includes('.terminal-native-code') &&
     styles.includes('.xterm-host .xterm-rows') &&
-    styles.includes('.xterm-host {\n  width: 100%;') &&
-    styles.includes('display: grid;\n  overflow: hidden;\n  box-sizing: border-box;\n  padding: 0;') &&
-    styles.includes('.xterm-host .xterm {\n  width: 100%;\n  min-width: 0;') &&
-    styles.includes('box-sizing: border-box;\n  background: #03070c;\n  padding: 12px 14px 10px;') &&
+    styles.includes('.xterm-host {\n  min-width: 0;') &&
+    styles.includes('padding: 12px 14px 10px;') &&
     terminalPane.includes("import { FitAddon } from '@xterm/addon-fit'") &&
     terminalPane.includes('terminal.loadAddon(fitAddon)') &&
     terminalPane.includes('fitAddon.fit()') &&
@@ -1698,7 +1362,7 @@ assert(
     styles.includes('.file-grid-row') &&
     styles.includes('.file-pane-resizer') &&
     styles.includes('--sftp-surface:') &&
-    styles.includes(':root .remote-file-editor-modal'),
+    styles.includes('.remote-file-editor-modal'),
   'File browsing must retain keyboard and selection semantics, adjustable panes, theme colors and draft protection.'
 )
 assert(
@@ -1756,8 +1420,8 @@ assert(
     scriptPanel.includes('openScriptEditorMenu') &&
     scriptPanel.includes('title="更多操作"') &&
     scriptPanel.includes('class="icon-button script-run-button"') &&
-    styles.includes('.script-conversation .script-reply-message') &&
-    styles.includes('.script-panel > .script-ai-compose') &&
+    scriptPanelStyles.includes('.script-reply-message') &&
+    scriptPanelStyles.includes('.script-ai-compose') &&
     scriptPanel.includes(':disabled="!canExecuteDraft"') &&
     scriptPanel.includes(':disabled="!canExecuteSelectedScript"') &&
     scriptPanel.includes(':disabled="!canExecuteExpandedScript"'),
@@ -1772,9 +1436,9 @@ assert(
     scriptEditorRules.includes('cmdTokenPattern') &&
     scriptEditorRules.includes('highlightShellLine(line, language)') &&
     !scriptPanel.includes('script-language-badge') &&
-    styles.includes('.script-editor-shell .script-code-overlay') &&
-    styles.includes('display: block') &&
-    styles.includes('-webkit-text-fill-color: transparent'),
+    scriptPanelStyles.includes('.script-editor-shell .script-code-overlay') &&
+    scriptPanelStyles.includes('display: block') &&
+    scriptPanelStyles.includes('-webkit-text-fill-color: transparent'),
   'Script editors must use auto-detected Bash, PowerShell, and CMD syntax highlighting without adding language badges to the toolbar.'
 )
 
@@ -1801,19 +1465,21 @@ assertLastCssDeclarations(
     '--script-editor-line-height': '18px',
     '--script-editor-scrollbar-gutter': '0px'
   },
-  'Script editor must define one explicit line-height metric for every visual layer.'
+  'Script editor must define one explicit line-height metric for every visual layer.',
+  { source: scriptPanelStyles }
 )
 
 assertLastCssDeclarations(
-  ':root[data-platform="windows"] .script-editor-shell',
+  ':global(:root[data-platform="windows"]) .script-editor-shell',
   { '--script-editor-scrollbar-gutter': '10px' },
-  'Windows script editors must compensate mirror layers for native scrollbar geometry.'
+  'Windows script editors must compensate mirror layers for native scrollbar geometry.',
+  { source: scriptPanelStyles }
 )
 
 for (const selector of [
   '.script-editor-shell .script-line-rail',
   '.script-editor-shell .script-code-overlay',
-  ':root .script-editor-shell textarea'
+  '.script-editor-shell textarea'
 ]) {
   assertLastCssDeclarations(
     selector,
@@ -1823,7 +1489,8 @@ for (const selector of [
       'line-height': 'var(--script-editor-line-height)',
       'padding-top': '10px'
     },
-    'Script line numbers, syntax highlighting, and input text must share identical vertical geometry.'
+    'Script line numbers, syntax highlighting, and input text must share identical vertical geometry.',
+    { source: scriptPanelStyles }
   )
 }
 
@@ -1834,18 +1501,20 @@ for (const selector of [
   assertLastCssDeclarations(
     selector,
     { 'padding-bottom': 'calc(24px + var(--script-editor-scrollbar-gutter))' },
-    'Script mirror layers must retain enough scroll range to follow a textarea with native scrollbars.'
+    'Script mirror layers must retain enough scroll range to follow a textarea with native scrollbars.',
+    { source: scriptPanelStyles }
   )
 }
 
 assertLastCssDeclarations(
-  ':root .script-editor-shell textarea',
+  '.script-editor-shell textarea',
   { 'padding-bottom': '24px' },
-  'The textarea keeps its content padding while only mirror layers receive scrollbar compensation.'
+  'The textarea keeps its content padding while only mirror layers receive scrollbar compensation.',
+  { source: scriptPanelStyles }
 )
 
 assertLastCssDeclarations(
-  '.script-editor-shell .script-code-overlay .shell-token',
+  '.script-editor-shell .script-code-overlay :deep(.shell-token)',
   {
     font: 'inherit',
     'font-feature-settings': 'inherit',
@@ -1853,13 +1522,14 @@ assertLastCssDeclarations(
     'font-variant-ligatures': 'inherit',
     'letter-spacing': 'inherit'
   },
-  'Syntax colors must not change glyph metrics used by the native textarea caret.'
+  'Syntax colors must not change glyph metrics used by the native textarea caret.',
+  { source: scriptPanelStyles }
 )
 
 assert(
   scriptEditorRules.includes('normalizeScriptEditorContent(content)') &&
     scriptEditorRules.includes("content.replace(/\\r\\n?/g, '\\n')") &&
-    lastCssDeclaration('.script-editor-shell .script-code-overlay', 'text-rendering') !== 'geometricPrecision',
+    lastCssDeclaration('.script-editor-shell .script-code-overlay', 'text-rendering', { source: scriptPanelStyles }) !== 'geometricPrecision',
   'Script editor mirrors must normalize line endings and preserve platform-native text rendering.'
 )
 
@@ -1882,15 +1552,12 @@ assert(
     scriptPanel.includes('selectedEditorCursor') &&
     scriptPanel.includes('Shell &middot; UTF-8 &middot; LF') &&
     scriptPanel.includes('script-dirty-dot') &&
-    styles.includes('/* Script workbench final density and readiness pass. */') &&
-    styles.includes('.script-readiness-status.readiness-pending') &&
-    styles.includes('.script-editor-tools .script-run-button') &&
-    styles.includes('.script-file-tab.has-risk .script-editor-risk') &&
-    styles.includes('.script-file-tab .script-editor-risk.risk-high') &&
-    styles.includes('.script-editor-tools .script-run-button.high-risk-run') &&
-    styles.includes('grid-template-columns: 34px minmax(0, 1fr)') &&
-    styles.includes('.app-shell.theme-light .script-readiness-status.readiness-pending') &&
-    styles.includes('.app-shell.theme-light .shell-token.comment'),
+    scriptEditorContext.includes('.script-readiness-status') &&
+    scriptPanelStyles.includes('.script-run-button') &&
+    scriptPanelStyles.includes('.script-run-button.high-risk-run') &&
+    scriptPanelStyles.includes('grid-template-columns: 34px minmax(0, 1fr)') &&
+    scriptPanelStyles.includes(':global(.theme-light) .script-panel.script-workspace') &&
+    scriptPanelStyles.includes('--script-syntax-comment: #6c7884;'),
   'Script editor must separate readiness from risk, block incomplete scripts across execution paths, show real cursor/save state, and preserve dark/light readability.'
 )
 assert(
@@ -2012,7 +1679,7 @@ assert(
     connectionProfileState.includes('nextConnectionProfileId') &&
     connectionProfileState.includes('nextConnectionProfileName') &&
     styles.includes('.server-card .card-actions') &&
-    styles.includes('grid-template-columns: repeat(2, 26px);'),
+    styles.includes('.server-card .card-actions .icon-button'),
   'ConnectionSidebar must keep profile duplication available through the compact more menu instead of crowding every connection card.'
 )
 
@@ -2049,8 +1716,8 @@ assert(
     !settingsSidebar.includes('settings-summary') &&
     !sidebar.includes('sidebar-footer') &&
     !settingsSidebar.includes('sidebar-footer') &&
-    styles.includes('grid-template-rows: 58px 62px minmax(0, 1fr);') &&
-    styles.includes('grid-template-rows: 58px minmax(0, 1fr);'),
+    styles.includes('grid-template-rows: 46px auto minmax(0, 1fr);') &&
+    styles.includes('grid-template-rows: 46px minmax(0, 1fr);'),
   'Left sidebars must avoid the old lower preview/footer blocks and let lists own the available space.'
 )
 
@@ -2234,7 +1901,7 @@ assert(
   !terminalPane.includes('class="status-bar"') &&
     !terminalPane.includes('local-shell') &&
     !terminalPane.includes('gateway:{{') &&
-    styles.includes('grid-template-rows: minmax(0, 1fr) min-content;'),
+    styles.includes('.terminal-pane {\n  position: relative;'),
   'Terminal pane must not render the old bottom local status footer.'
 )
 
@@ -2262,10 +1929,10 @@ assert(
     terminalTabsBar.includes('terminal-target-summary') &&
     terminalTabsBar.includes('当前终端始终接收输入') &&
     terminalTabsBar.includes(':title="terminalTargetTitle"') &&
-    styles.includes('.terminal-sync-option') &&
-    styles.includes('.terminal-target-summary') &&
-    styles.includes('.tab.target.active') &&
-    styles.includes('.tab.target.sync-paused') &&
+    terminalTabsStyles.includes('.terminal-sync-option') &&
+    terminalTabsStyles.includes('.terminal-target-summary') &&
+    terminalTabsStyles.includes('.tab.target.active') &&
+    terminalTabsStyles.includes('.tab.target.sync-paused') &&
     !terminalTabsStyles.includes('box-shadow: inset 0 -2px 0 var(--workbench-accent);') &&
     terminalTabsBar.includes('terminal-tab-search') &&
     aiPanel.includes('executionTargetLabel') &&
@@ -2368,8 +2035,7 @@ assert(
     styles.includes('.markdown-content') &&
     styles.includes('.markdown-table-wrap') &&
     styles.includes('.markdown-table th') &&
-    styles.includes('.app-shell.theme-light .markdown-table-wrap') &&
-    styles.includes('.message-duration') &&
+    scriptPanelStyles.includes('.message-duration') &&
     aiPanel.includes('contextSummaryLabel') &&
     aiPanel.includes('contextOpen') &&
     aiPanel.includes('chat-context') &&
@@ -2398,7 +2064,7 @@ assert(
     aiPanel.includes('<CommandPolicyReview') && !aiPanel.includes('script-risk-modal') &&
     !aiPanel.includes('isDangerousCommand') &&
     !aiPanel.includes('window.confirm') &&
-    styles.includes('.message.collapsed') &&
+    scriptPanelStyles.includes('.script-reply-message.collapsed') &&
     styles.includes('.code-block') &&
     aiApi.includes('chatWithAiProvider'),
   'AI assistant must call the Tauri backend with terminal context/history and support compressed context plus model error details.'
@@ -2504,51 +2170,42 @@ assert(
     scriptPanel.includes(':class="[line.riskClass, { flagged: line.risks.length }]"') &&
     !scriptPanel.includes('检测到高风险脚本，确认要在当前终端执行吗？') &&
     !scriptPanel.includes('window.confirm(`妫€娴嬪埌楂橀闄╄剼鏈') &&
-    styles.includes('.script-risk-modal') &&
-    styles.includes('.script-risk-preview-head') &&
-    styles.includes('.script-risk-preview-count') &&
-    styles.includes('.script-risk-lines') &&
-    styles.includes('.script-risk-action-hint') &&
-    styles.includes('.script-risk-line') &&
-    styles.includes('.script-risk-line.flagged') &&
-    styles.includes('max-height: min(640px, calc(100vh - 44px));') &&
-    styles.includes('display: flex;\n  flex-direction: column;') &&
-    styles.includes('overflow: auto;\n  overscroll-behavior: contain;') &&
-    styles.includes('.script-risk-body > .script-risk-summary') &&
-    styles.includes('flex: 1 1 auto;') &&
-    styles.includes('overflow-x: hidden;') &&
-    styles.includes('grid-template-rows: auto minmax(0, 1fr);') &&
-    styles.includes('.script-risk-line {\n  min-width: 0;') &&
-    styles.includes('grid-template-columns: 38px minmax(0, 1fr) auto;') &&
-    styles.includes('white-space: pre-wrap;') &&
-    styles.includes('overflow-wrap: anywhere;') &&
-    !styles.includes('.script-risk-line code {\n  white-space: pre;') &&
-    styles.includes('.risk-delete') &&
-    styles.includes('.risk-edit') &&
-    styles.includes('.risk-reboot') &&
-    styles.includes('.risk-upgrade') &&
-    styles.includes('.command-risk-status') &&
-    styles.includes('.script-editor-risk') &&
-    styles.includes('.script-editor-risk.risk-muted') &&
-    styles.includes('.theme-light .command-risk-status.risk-muted, .theme-light .script-editor-risk.risk-muted') &&
+    scriptPanelStyles.includes('.script-risk-modal') &&
+    scriptPanelStyles.includes('.script-risk-preview-head') &&
+    scriptPanelStyles.includes('.script-risk-preview-count') &&
+    scriptPanelStyles.includes('.script-risk-lines') &&
+    scriptPanelStyles.includes('.script-risk-action-hint') &&
+    scriptPanelStyles.includes('.script-risk-line') &&
+    scriptPanelStyles.includes('.script-risk-line.flagged') &&
+    scriptPanelStyles.includes('display: flex;\n  flex-direction: column;') &&
+    scriptPanelStyles.includes('overflow: auto;\n  overscroll-behavior: contain;') &&
+    scriptPanelStyles.includes('flex: 1 1 auto;') &&
+    scriptPanelStyles.includes('overflow-x: hidden;') &&
+    scriptPanelStyles.includes('grid-template-rows: auto minmax(0, 1fr);') &&
+    scriptPanelStyles.includes('white-space: pre-wrap;') &&
+    scriptPanelStyles.includes('overflow-wrap: anywhere;') &&
+    !scriptPanelStyles.includes('.script-risk-line code {\n  white-space: pre;') &&
+    scriptPanelStyles.includes('.risk-delete') &&
+    scriptPanelStyles.includes('.risk-edit') &&
+    scriptPanelStyles.includes('.risk-reboot') &&
+    scriptPanelStyles.includes('.risk-upgrade') &&
+    scriptPanelStyles.includes('.command-risk-status') &&
+    scriptPanelStyles.includes('.command-risk-status.risk-muted') &&
     schema.includes('CREATE TABLE IF NOT EXISTS update_scripts') &&
     sqlite.includes('pub fn save_update_script') &&
     sqlite.includes('pub fn list_update_scripts') &&
     scriptApi.includes("invoke<AiScriptTitleResponse>('generate_ai_script_title'") &&
     aiChat.includes('generate_script_title') &&
-    styles.includes('.script-panel') &&
-    styles.includes('.script-recorder') &&
-    styles.includes('.script-chat-list') &&
-    styles.includes('.script-draft-card') &&
-    styles.includes('.script-draft-card textarea') &&
-    styles.includes('.script-code-card pre') &&
-    styles.includes('.script-code-card code') &&
-    styles.includes('max-height: min(420px, 52vh);') &&
+    scriptPanelStyles.includes('.script-panel') &&
+    scriptPanelStyles.includes('.script-recorder') &&
+    scriptPanelStyles.includes('.script-draft-card') &&
+    scriptPanelStyles.includes('.script-code-card') &&
+    scriptPanelStyles.includes('max-height: min(420px, 52vh);') &&
     scriptPanel.includes('class="script-library-popover"') &&
     scriptPanel.includes('v-if="libraryOpen"') &&
     scriptPanel.includes('dismissLibraryOutside') &&
     !scriptPanel.includes('scriptLibraryView') &&
-    styles.includes('.script-code-card textarea') &&
+    scriptPanelStyles.includes('.script-code-card textarea') &&
     !scriptPanel.includes('script-result-editor'),
   'Workspace must include recording-backed script generation, a searchable library popover independent of the editor, deletion, and guarded execution.'
 )
@@ -2577,26 +2234,17 @@ assert(
 )
 
 assert(
-    styles.includes('.context-strip') &&
-    styles.includes('flex-wrap: wrap') &&
-    styles.includes('overflow: hidden auto') &&
-    styles.includes('.message-body p') &&
-    styles.includes('.session-history-popover') &&
-    styles.includes('.session-history-row:hover .session-history-actions') &&
+  aiPanelStyles.includes('.chat-context') &&
+    aiPanelStyles.includes('overflow: hidden auto') &&
+    aiPanelStyles.includes('.session-history-popover') &&
+    aiPanelStyles.includes('.session-history-row:hover .session-history-actions') &&
     styles.includes('.rename-modal') &&
     styles.includes('.rename-field') &&
     styles.includes('overflow-wrap: anywhere') &&
     styles.includes('white-space: pre-wrap') &&
-    styles.includes('grid-template-rows: 58px auto minmax(0, 1fr) auto;') &&
-    styles.includes('.assistant-compose textarea') &&
-    styles.includes('padding-right: calc(var(--icon-size) + 20px);') &&
-    styles.includes('.assistant-compose .icon-button') &&
-    styles.includes('right: calc(var(--composer-pad-x) + 8px);') &&
-    styles.includes('bottom: calc(var(--composer-pad-bottom) + 8px);') &&
-    !styles.includes('grid-template-columns: minmax(0, 1fr) var(--icon-size);') &&
+    aiPanelStyles.includes('.chat-composer') &&
     styles.includes('.workspace-tabs button') &&
-    styles.includes('.selected-terminal-note') &&
-    styles.includes('.thinking-row'),
+    scriptPanelStyles.includes('.thinking-row'),
   'Right AI workspace must constrain chips, inputs, and long model text so it does not overflow horizontally.'
 )
 
@@ -2704,15 +2352,12 @@ assert(
     !commandHistoryPanel.includes(':aria-expanded') &&
     styles.includes('.history-toolbar') &&
     styles.includes('.history-meta') &&
-    styles.includes('/* Command history preview modal. */') &&
-    styles.includes('/* Command history visual polish. */') &&
     styles.includes('.history-preview-trigger') &&
     styles.includes('.history-preview-modal') &&
     styles.includes('.history-preview-body') &&
     styles.includes('.history-preview-actions') &&
     styles.includes('.history-preview-copy-status') &&
     styles.includes('overflow-wrap: anywhere;') &&
-    !styles.includes('/* Command history expanded action polish. */') &&
     !styles.includes('order: -1;') &&
     styles.includes('.history-actions'),
   'CommandHistoryPanel must provide recent/frequent views, accessible search and preview, and explicit copy, pin, and fill actions without direct execution.'
@@ -2880,12 +2525,10 @@ assert(
     styles.includes('.quick-command-row') &&
     styles.includes('.quick-command-row .command-risk-status') &&
     styles.includes('.quick-command-bar .quick-command-bar-notice') &&
-    styles.includes('.theme-light .quick-command-bar .quick-command-bar-notice') &&
-    styles.includes('.theme-light .quick-command-row') &&
     styles.includes('.quick-command-recommendations') &&
     styles.includes('.quick-command-reset-confirm') &&
     styles.includes('.completion-source.pinned') &&
-    styles.includes('.command-risk-status.risk-muted') &&
+    scriptPanelStyles.includes('.command-risk-status.risk-muted') &&
     !terminalPane.includes('class="terminal-head"') &&
     !terminalPane.includes('class="terminal-tools"') &&
     terminalPane.includes('copyTerminalOutput') &&
@@ -2922,15 +2565,13 @@ assert(
   tauriConfig.includes('"width": 1280') &&
     tauriConfig.includes('"minWidth": 980') &&
     styles.includes('min-width: 980px') &&
-    styles.includes('--workspace-width: clamp(380px, 28vw, 520px);') &&
+    styles.includes('--workspace-width: clamp(360px, 28vw, 520px);') &&
     styles.includes('grid-template-columns: var(--rail-width) var(--sidebar-width) minmax(0, 1fr) var(--workspace-width);') &&
     styles.includes('@media (max-width: 1280px)') &&
-    styles.includes('Shell columns stay proportional') &&
     styles.includes('@media (max-width: 1080px)') &&
     styles.includes('--workspace-width: clamp(300px, 34vw, 360px);') &&
-    styles.includes('.xterm-host {\n  width: 100%;') &&
-    styles.includes('display: grid;\n  overflow: hidden;\n  box-sizing: border-box;\n  padding: 0;') &&
-    styles.includes('box-sizing: border-box;\n  background: #03070c;\n  padding: 12px 14px 10px;') &&
+    styles.includes('.xterm-host {\n  min-width: 0;') &&
+    styles.includes('padding: 12px 14px 10px;') &&
     !styles.includes('width: min(380px, calc(100vw - 56px));') &&
     !styles.includes('.app-shell:not(.right-collapsed) .right-panel {\n    display: none;'),
   'Frontend layout must keep the right workspace as a proportional grid column at the 1280 default and 980 minimum window widths without terminal overlap or workspace shrinkage.'
@@ -2955,10 +2596,7 @@ assert(
     styles.includes('.settings-card-head') &&
     styles.includes('.settings-card-main') &&
     styles.includes('.settings-card .card-actions') &&
-    styles.includes('.theme-light .settings-option-icon') &&
-    styles.includes('.theme-light .settings-option:hover .settings-option-icon, .theme-light .settings-option.active .settings-option-icon') &&
-    styles.includes('.theme-light .settings-card .icon-button.danger:hover:not(:disabled)') &&
-    styles.includes('grid-template-columns: repeat(2, 26px);') &&
+    styles.includes('.settings-card .card-actions .icon-button') &&
     schema.includes('api_key TEXT') &&
     sqlite.includes('api_key = excluded.api_key') &&
     workspacePanel.includes(':api-key="apiKey"') &&
@@ -3033,10 +2671,10 @@ assert(
     scriptPanel.includes('aria-live="polite"') &&
     scriptPanel.includes('v-html="renderMarkdown(scriptRiskExplanation)"') &&
     !scriptPanel.includes('@click.self="closeScriptRiskConfirm"') &&
-    styles.includes('.script-risk-ai') &&
-    styles.includes('.script-risk-ai-output') &&
-    styles.includes('.script-risk-thinking') &&
-    styles.includes('.script-risk-ai-placeholder') &&
+    scriptPanelStyles.includes('.script-risk-ai') &&
+    scriptPanelStyles.includes('.script-risk-ai-output') &&
+    scriptPanelStyles.includes('.script-risk-thinking') &&
+    scriptPanelStyles.includes('.script-risk-ai-placeholder') &&
     styles.includes('.script-risk-ai-output .markdown-content'),
   'Risk confirmation modals must stay open on backdrop clicks and stream AI risk explanations with an active answering state.'
 )
@@ -3081,8 +2719,8 @@ assert(
     styles.includes('.settings-controls') &&
     styles.includes('.terminal-settings-panel') &&
     styles.includes('.terminal-settings-form') &&
-    styles.includes('.app-shell.theme-light .terminal-settings-panel .settings-field > span') &&
-    styles.includes('.app-shell.theme-light .settings-option.active') &&
+    styles.includes('.settings-field > span') &&
+    styles.includes('.settings-tab.active') &&
     styles.includes('.settings-search') &&
     styles.includes('.settings-config-list') &&
     styles.includes('.settings-empty') &&
@@ -3157,83 +2795,26 @@ assert(
     uiIcon.includes("| 'moon'") &&
     uiIcon.includes('sun: Sun') &&
     uiIcon.includes('moon: Moon') &&
-    styles.includes('/* Application light theme. */') &&
-    styles.includes('/* Design-taste light theme refinement. */') &&
-    styles.includes('/* Workspace separation polish. */') &&
-    styles.includes('/* Light theme surface hardening. */') &&
-    styles.includes('/* History row and light divider polish. */') &&
-    styles.includes('/* Light theme layout parity. */') &&
-    styles.includes('/* Light theme dark-surface cleanup. */') &&
-    styles.includes('/* Light theme state surface cleanup. */') &&
-    styles.includes('/* Light theme status indicator cleanup. */') &&
-    styles.includes('/* Command history preview modal. */') &&
-    styles.includes('/* Light theme shell structure parity contract. */') &&
-    styles.includes('/* Light theme color-only surface contract. */') &&
-    styles.includes('.theme-light .brand') &&
-    styles.includes('border-right-color: var(--light-border);') &&
-    styles.includes('.theme-light .workspace-tabs') &&
-    styles.includes('.theme-light .terminal-frame') &&
-    styles.includes('.theme-light .history-list') &&
-    styles.includes('.theme-light .history-row') &&
-    styles.includes('.theme-light .quick-command-modal') &&
-    styles.includes('.theme-light .script-preview-modal') &&
-    styles.includes('.theme-light .script-risk-modal .modal-head') &&
-    styles.includes('.theme-light .modal-head .icon-button') &&
-    styles.includes('.theme-light .modal-head .icon-button:hover:not(:disabled)') &&
-    styles.includes('.theme-light .ai-config .badge.ok') &&
-    styles.includes('.theme-light .ai-config .badge') &&
-    styles.includes('.app-shell.theme-light .script-risk-chip strong') &&
-    styles.includes('.app-shell.theme-light .script-risk-line-no') &&
-    styles.includes('.theme-light .file-context-menu') &&
-    styles.includes('.theme-light .terminal-completion') &&
-    styles.includes('.app-shell.theme-light .terminal-native-code .xterm-host .composition-view') &&
-    styles.includes('.app-shell.theme-light .workspace-open-handle') &&
-    styles.includes('.app-shell.theme-light .record-dot') &&
-    styles.includes('.app-shell.theme-light .status-dot.live') &&
-    styles.includes('.app-shell.theme-light .badge') &&
-    styles.includes('.rail-button.active::before') &&
-    styles.includes('border-radius: 14px;') &&
-    styles.includes('.rail-button .ui-icon') &&
-    styles.includes('.theme-light .local-pathbar') &&
-    styles.includes('.theme-light .file-actions .icon-button:hover:not(:disabled)') &&
+    styles.includes(':root[data-theme="light"]') &&
+    styles.includes('--bg-canvas: #ffffff;') &&
+    styles.includes('--bg-chrome: #f8f9fb;') &&
+    styles.includes('--border-default: #dfe3e8;') &&
+    styles.includes('--accent-btn-bg: #475060;') &&
     !appShell.includes('profileStoreStatusLabel'),
-  'AppShell must provide a persisted light theme toggle and make all major workspace surfaces follow the app theme.'
+  'AppShell must provide a persisted light theme toggle and drive all major workspace surfaces through canonical semantic tokens.'
 )
 
 assert(
-  !styles.includes('/* Light theme structural cleanup. */') &&
-    !styles.includes('/* Light theme responsive parity. */') &&
-    !styles.includes('/* Light theme typography and interaction parity. */') &&
-    !styles.includes('/* Light theme right workspace 1280 parity contract. */') &&
-    !styles.includes('/* Light theme right workspace 1080 parity contract. */') &&
-    !styles.includes('/* Light theme workspace structure parity contract. */') &&
-    !styles.includes('.app-shell.theme-light {\n  grid-template-columns: 56px 280px minmax(440px, 1fr) 320px;') &&
-    !styles.includes('.app-shell.theme-light:not(.right-collapsed) {\n  grid-template-columns: 56px 270px minmax(0, 1fr) 0;') &&
-    !styles.includes('.app-shell.theme-light .workspace-tabs {\n  grid-template-columns: repeat(4, minmax(54px, 1fr));') &&
-    !styles.includes('.app-shell.theme-light:not(.right-collapsed) .right-panel') &&
-    !styles.includes('.app-shell.theme-light .workspace-tabs button {\n  height') &&
-    !styles.includes('.app-shell.theme-light .app-rail {\n  gap') &&
-    !styles.includes('.app-shell.theme-light .rail-button {\n  width') &&
-    !styles.includes('.app-shell.theme-light .server-list {\n  gap') &&
-    !styles.includes('.app-shell.theme-light .search-input {\n  width') &&
-    !styles.includes('.app-shell.theme-light .server-card {\n  min-height') &&
-    !styles.includes('.app-shell.theme-light .quick-command-bar {\n  margin'),
-  'Light theme must inherit base geometry; theme-specific rules should not duplicate shell, rail, sidebar, terminal, or workspace layout.'
-)
-assert(
   transferPresentation.includes('浏览器预览中无法使用本地文件和 SFTP 能力，请在 AI Term 桌面端中操作。') &&
     transferPresentation.includes('isTauriPreviewUnavailable') &&
-    styles.includes('/* Workspace empty-state and quick command modal polish. */') &&
-    styles.includes('.history-list > .empty-state') &&
-    styles.includes('.file-list > .empty-state') &&
+    styles.includes('.empty-state') &&
+    styles.includes('.file-grid-empty') &&
     aiPanelStyles.includes('.chat-empty') &&
     aiPanel.includes('@click="emit(\'configureAi\')"') &&
-    styles.includes('.quick-command-modal .modal-head') &&
-    styles.includes('.theme-light .quick-command-modal .modal-head') &&
+    styles.includes('.quick-command-modal') &&
     terminalPane.includes('quickCommandSettingsButton') &&
     terminalPane.includes('handleQuickCommandSettingsPointerDown') &&
-    terminalPane.includes("addEventListener('pointerdown', handleQuickCommandSettingsPointerDown, true)") &&
-    styles.includes('grid-template-rows: auto minmax(0, 1fr) auto auto;'),
+    terminalPane.includes("addEventListener('pointerdown', handleQuickCommandSettingsPointerDown, true)"),
   'Right workspace empty states, SFTP browser-preview feedback, and quick-command modal chrome must be polished across dark and light themes.'
 )
 const agentAutoApprove = read('src/domains/ai/domain/agentAutoApprove.ts')

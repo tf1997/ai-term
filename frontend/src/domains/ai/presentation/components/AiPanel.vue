@@ -1153,4 +1153,4 @@ defineExpose({ stopActiveAiWork })
   </section>
 </template>
 
-<style src="../styles/ai-final.css" scoped></style>
+<style src="../styles/ai-panel.css" scoped></style>

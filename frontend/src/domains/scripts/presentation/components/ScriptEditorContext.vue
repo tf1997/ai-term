@@ -42,7 +42,7 @@ const incompatible = computed(() => language.value === 'powershell' || language.
 </template>
 
 <style scoped>
-.script-editor-context { --script-readiness-ink: #d8b777; }
+.script-editor-context { --script-readiness-ink: #d8b777; font-size: var(--font-xs); }
 .theme-light .script-editor-context { --script-readiness-ink: #8a621f; }
 .script-execution-target { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-height: 20px; color: var(--workbench-muted); }
 .script-execution-target > .ui-icon { flex: none; }
@@ -53,4 +53,10 @@ const incompatible = computed(() => language.value === 'powershell' || language.
 .script-editor-context .script-readiness-status:hover { background: color-mix(in srgb, var(--script-readiness-ink) 12%, transparent); }
 .script-readiness-status:focus-visible { outline: 2px solid var(--script-readiness-ink); outline-offset: 1px; }
 .script-readiness-lines { opacity: .85; }
+.script-compatibility-hint { margin: 5px 0 0; color: var(--warning); font-size: var(--font-xs); line-height: 1.45; }
+.script-risk-details { margin-top: 4px; font-size: var(--font-xs); color: var(--text-secondary); }
+.script-risk-details summary { cursor: pointer; font-weight: 500; user-select: none; }
+.script-risk-details.risk-high summary { color: var(--danger); }
+.script-risk-details.risk-medium summary { color: var(--warning); }
+.script-risk-details p { margin: 4px 0 0; line-height: 1.45; color: var(--text-secondary); }
 </style>

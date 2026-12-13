@@ -1,6 +1,14 @@
-/* Unified semantic design tokens: Obsidian Slate (Dark) & Pure White (Light). */
+/* ============================================================================
+   AI Term Design Tokens — Single Source of Truth
+   Dark: Layered Obsidian Slate | Light: Pure Airy White
+   All semantic aliases (--workbench-*, --sftp-*, --menu-*, --ai-*) map here so
+   Light and Dark themes maintain 100% layout parity with zero per-theme layout CSS.
+   ============================================================================ */
+
 :root {
-  /* Core surfaces — clear layered dark obsidian */
+  color-scheme: dark;
+
+  /* Core surfaces — layered obsidian slate */
   --bg-canvas: #0a0c10;
   --bg-chrome: #0d1015;
   --bg-panel: #131720;
@@ -27,11 +35,13 @@
   --focus-border: rgba(255, 255, 255, 0.26);
   --focus-ring: rgba(148, 163, 184, 0.18);
   --link-color: #7aa2f7;
+
   --accent-tint-bg: rgba(255, 255, 255, 0.07);
   --accent-tint-hover: rgba(255, 255, 255, 0.13);
   --accent-tint-active: rgba(255, 255, 255, 0.17);
   --accent-tint-border: rgba(255, 255, 255, 0.11);
   --accent-tint-text: #d8e0ec;
+
   --accent-solid: #333c4d;
   --accent-solid-hover: #3f4a5f;
   --accent-solid-active: #2a3241;
@@ -53,6 +63,13 @@
   --danger-soft: rgba(229, 101, 114, 0.12);
   --danger-border: rgba(229, 101, 114, 0.36);
 
+  /* File type icon tints */
+  --file-icon-folder: #94a3b8;
+  --file-icon-code: #60a5fa;
+  --file-icon-config: #38bdf8;
+  --file-icon-archive: #fbbf24;
+  --file-icon-media: #c084fc;
+
   /* Radii & elevation shadows */
   --radius-xs: 4px;
   --radius-sm: 6px;
@@ -62,11 +79,86 @@
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.44), 0 0 0 1px var(--border-default);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px var(--border-default);
+  --backdrop-scrim: rgba(6, 8, 12, 0.52);
+
+  /* AI typography & card metrics */
+  --ai-font-body: 13px;
+  --ai-font-ui: 12px;
+  --ai-font-caption: 11px;
+  --ai-font-heading: 14px;
+  --ai-leading-body: 1.62;
+  --ai-leading-ui: 1.42;
+  --ai-leading-heading: 1.35;
+  --ai-weight-normal: 400;
+  --ai-weight-medium: 500;
+  --ai-weight-strong: 600;
+  --ai-card-radius: 8px;
+  --ai-card-inset: 12px;
+  --ai-card-gap: 8px;
+
+  /* Compatibility aliases consumed by scoped domain components & teleported overlays */
+  --workbench-bg: var(--bg-chrome);
+  --workbench-chrome: var(--bg-chrome);
+  --workbench-panel: var(--bg-panel);
+  --workbench-panel-strong: var(--bg-elevated);
+  --workbench-terminal: var(--bg-canvas);
+  --workbench-line: var(--border-default);
+  --workbench-line-soft: var(--border-subtle);
+  --workbench-text: var(--text-primary);
+  --workbench-text-strong: var(--text-primary);
+  --workbench-muted: var(--text-secondary);
+  --workbench-disabled: var(--text-muted);
+  --workbench-quiet: var(--text-muted);
+  --workbench-hover: var(--bg-hover);
+  --workbench-accent: var(--accent);
+  --workbench-accent-strong: var(--accent-text);
+  --workbench-accent-soft: var(--accent-soft);
+  --workbench-action-bg: var(--accent-btn-bg);
+  --workbench-action-hover: var(--accent-btn-hover);
+  --workbench-action-active: var(--accent-btn-active);
+  --workbench-action-text: var(--accent-on-solid);
+  --workbench-action-border: var(--accent-btn-border);
+  --workbench-danger: var(--danger);
+  --workbench-danger-strong: var(--danger);
+  --workbench-danger-soft: var(--danger-soft);
+  --workbench-danger-line: var(--danger-border);
+  --workbench-warning: var(--warning);
+  --workbench-warning-soft: var(--warning-soft);
+  --workbench-warning-line: var(--warning-border);
+
+  --sftp-canvas: var(--bg-canvas);
+  --sftp-surface: var(--bg-canvas);
+  --sftp-raised: var(--bg-chrome);
+  --sftp-input: var(--bg-elevated);
+  --sftp-hover: var(--bg-hover);
+  --sftp-line: var(--border-default);
+  --sftp-line-soft: var(--border-subtle);
+  --sftp-ink: var(--text-primary);
+  --sftp-muted: var(--text-secondary);
+  --sftp-subtle: var(--text-muted);
+  --sftp-accent: var(--accent-text);
+  --sftp-selected: var(--bg-active);
+  --sftp-danger: var(--danger);
+  --sftp-danger-bg: var(--danger-soft);
+
+  --menu-surface: var(--bg-elevated);
+  --menu-border: var(--border-default);
+  --menu-text: var(--text-primary);
+  --menu-muted: var(--text-secondary);
+  --menu-hover: var(--bg-hover);
+  --menu-danger: var(--danger);
+  --menu-danger-hover: var(--danger-soft);
+  --menu-shadow: var(--shadow-popover);
+
+  --shell-gap: 10px;
+  --shell-gap-tight: 8px;
 }
 
 :root[data-theme="light"],
 .app-shell.theme-light,
 .theme-light {
+  color-scheme: light;
+
   /* Pure Airy White — crisp #ffffff content with whisper-light chrome */
   --bg-canvas: #ffffff;
   --bg-chrome: #f8f9fb;
@@ -91,11 +183,13 @@
   --focus-border: #94a3b8;
   --focus-ring: rgba(100, 116, 139, 0.15);
   --link-color: #3b6ea5;
+
   --accent-tint-bg: #f1f3f6;
   --accent-tint-hover: #e5e9f0;
   --accent-tint-active: #dbe0e9;
   --accent-tint-border: #dfe4ec;
   --accent-tint-text: #374151;
+
   --accent-solid: #475060;
   --accent-solid-hover: #363e4d;
   --accent-solid-active: #2a313e;
@@ -116,8 +210,15 @@
   --danger-soft: #fff2f3;
   --danger-border: #efb4bb;
 
+  --file-icon-folder: #64748b;
+  --file-icon-code: #3b82f6;
+  --file-icon-config: #0284c7;
+  --file-icon-archive: #b45309;
+  --file-icon-media: #7c3aed;
+
   --shadow-pill: 0 1px 3px rgba(15, 23, 42, 0.09), 0 0 0 1px rgba(15, 23, 42, 0.05);
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(15, 23, 42, 0.07);
   --shadow-modal: 0 24px 56px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --backdrop-scrim: rgba(15, 23, 42, 0.30);
 }

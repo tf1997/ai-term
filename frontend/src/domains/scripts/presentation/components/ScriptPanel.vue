@@ -1508,4 +1508,4 @@ function focusScriptComposer() {
   </section>
 </template>
 
-<style src="../styles/script-panel.css" scoped></style>
+<style src="../styles/scripts.css" scoped></style>

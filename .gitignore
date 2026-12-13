@@ -5,4 +5,5 @@ target/
 src-tauri/target/
 .superpowers/
 outputs
+.DS_Store
 .workbuddy-ai
