@@ -1,25 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">AI Term icon</title>
-  <desc id="desc">A minimal terminal prompt with an AI node mark.</desc>
+  <desc id="desc">Minimal white rounded square with a deep evergreen-slate terminal prompt, vibrant emerald cursor bar, and four-point AI sparkle.</desc>
   <defs>
-    <linearGradient id="bg" x1="160" y1="96" x2="864" y2="928" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#111827"/>
-      <stop offset="1" stop-color="#06131d"/>
+    <linearGradient id="prompt" x1="264" y1="336" x2="476" y2="716" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#334844"/>
+      <stop offset="0.52" stop-color="#182725"/>
+      <stop offset="1" stop-color="#0e1917"/>
     </linearGradient>
-    <linearGradient id="accent" x1="264" y1="306" x2="740" y2="726" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#70f2a4"/>
-      <stop offset="1" stop-color="#54d6ff"/>
+    <linearGradient id="cursor" x1="524" y1="696" x2="788" y2="696" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="sparkle" x1="600" y1="284" x2="764" y2="486" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="0.55" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#059669"/>
     </linearGradient>
   </defs>
 
-  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
-  <rect x="170" y="210" width="684" height="604" rx="92" fill="#0b1220" stroke="#24344f" stroke-width="28"/>
+  <rect width="1024" height="1024" rx="236" fill="#ffffff"/>
+  <rect x="4" y="4" width="1016" height="1016" rx="232" fill="none" stroke="#0f172a" stroke-opacity="0.07" stroke-width="8"/>
 
-  <path d="M319 403 462 512 319 621" fill="none" stroke="url(#accent)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M524 636h194" fill="none" stroke="#d9f6ff" stroke-width="76" stroke-linecap="round"/>
-
-  <circle cx="708" cy="358" r="54" fill="#0b1220" stroke="#8d7cff" stroke-width="28"/>
-  <circle cx="708" cy="358" r="15" fill="#8d7cff"/>
-  <path d="M708 412v76" fill="none" stroke="#8d7cff" stroke-width="24" stroke-linecap="round"/>
-  <path d="M648 448h120" fill="none" stroke="#8d7cff" stroke-width="24" stroke-linecap="round"/>
+  <path d="M284 356 476 526 284 696" fill="none" stroke="url(#prompt)" stroke-width="94" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="524" y="649" width="264" height="94" rx="47" fill="url(#cursor)"/>
+  <path d="M682 280C682 359 711 388 790 388 711 388 682 417 682 496 682 417 653 388 574 388 653 388 682 359 682 280Z" fill="url(#sparkle)"/>
 </svg>
