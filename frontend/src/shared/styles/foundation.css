@@ -176,8 +176,7 @@ button:disabled {
   button.profile-save-button,
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
-  button.chat-error-action.is-primary,
-  button.chat-code-run
+  button.chat-error-action.is-primary
 ):not(:disabled) {
   border-color: var(--accent-btn-border);
   background: var(--accent-btn-bg);
@@ -192,8 +191,7 @@ button:disabled {
   button.profile-save-button,
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
-  button.chat-error-action.is-primary,
-  button.chat-code-run
+  button.chat-error-action.is-primary
 ):hover:not(:disabled) {
   border-color: var(--accent-btn-border);
   background: var(--accent-btn-hover);
@@ -207,8 +205,7 @@ button:disabled {
   button.profile-save-button,
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
-  button.chat-error-action.is-primary,
-  button.chat-code-run
+  button.chat-error-action.is-primary
 ):active:not(:disabled) {
   border-color: var(--accent-btn-border);
   background: var(--accent-btn-active);
@@ -222,8 +219,7 @@ button:disabled {
   button.profile-save-button,
   button.tool-step-action.is-primary:not(.is-risk),
   button.file-edit-action.is-primary,
-  button.chat-error-action.is-primary,
-  button.chat-code-run
+  button.chat-error-action.is-primary
 ):disabled {
   border-color: var(--border-subtle);
   background: var(--bg-track);

@@ -645,7 +645,10 @@ assert(
     !aiMessageItem.includes('class="message"') &&
     aiPanelStyles.includes('--chat-gutter: 16px;') &&
     aiPanelStyles.includes('.theme-light .ai-chat-panel') &&
-    aiMarkdownMessage.includes('.chat-code-run:hover'),
+    aiMarkdownMessage.includes('background: var(--accent-tint-bg)') &&
+    aiMarkdownMessage.includes('.chat-code-run:hover:not(:disabled)') &&
+    !aiMarkdownMessage.includes('background: var(--workbench-action-bg)') &&
+    !read('src/shared/styles/foundation.css').includes('button.chat-code-run'),
   'AI replies and failures must share one message shell and content gutter, with component-owned command actions and theme tokens.'
 )
 

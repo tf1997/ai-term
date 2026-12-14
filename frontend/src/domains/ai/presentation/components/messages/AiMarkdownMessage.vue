@@ -107,8 +107,8 @@ function inferCommandShellLabel(command: string) {
 .chat-code-risk .ui-icon { display: block; width: 12px; height: 12px; flex: 0 0 12px; }
 .chat-code-risk.is-medium { color: var(--chat-warning, #996015); }
 .chat-code-risk.is-high { color: var(--chat-danger, #c24150); }
-.chat-code-run { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; min-height: 28px; padding: 0 9px; margin-left: 4px; background: var(--workbench-action-bg); color: var(--workbench-action-text); border: 1px solid var(--workbench-action-border); border-radius: 6px; cursor: pointer; font-size: var(--ai-font-ui); font-weight: 500; line-height: var(--ai-leading-ui); }
-.chat-code-run:hover:not(:disabled) { border-color: var(--accent-btn-border, var(--border-strong)); background: var(--workbench-action-hover); }
-.chat-code-run:active:not(:disabled) { background: var(--workbench-action-active); }
+.chat-code-run { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; min-height: 28px; padding: 0 9px; margin-left: 4px; background: var(--accent-tint-bg); color: var(--accent-tint-text); border: 1px solid var(--accent-tint-border); border-radius: 6px; cursor: pointer; font-size: var(--ai-font-ui); font-weight: 400; line-height: var(--ai-leading-ui); box-shadow: none; }
+.chat-code-run:hover:not(:disabled) { border-color: var(--border-strong); background: var(--accent-tint-hover); color: var(--text-primary); box-shadow: none; }
+.chat-code-run:active:not(:disabled) { border-color: var(--border-strong); background: var(--accent-tint-active); box-shadow: none; }
 .chat-code-run:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 2px; }
 </style>

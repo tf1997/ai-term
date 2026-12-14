@@ -51,10 +51,10 @@ watch(() => props.detail, () => { detailOpen.value = false })
     </section>
     <AiCodeBlock v-if="suggestedCommand" :content="suggestedCommand" label="本地建议" kind="command" class="chat-error-suggestion">
       <template #actions>
-        <button class="chat-error-action is-primary is-suggestion" type="button" title="发送到当前终端执行" @click="emit('executeCommand', suggestedCommand)"><UiIcon name="play" size="12" />执行</button>
+        <button class="chat-error-action is-suggestion" type="button" title="发送到当前终端执行" @click="emit('executeCommand', suggestedCommand)"><UiIcon name="play" size="12" />执行</button>
       </template>
       <template #preview-actions="{ close }">
-        <button class="chat-error-action is-primary is-suggestion" type="button" title="发送到当前终端执行" @click="close(); emit('executeCommand', suggestedCommand)"><UiIcon name="play" size="12" />执行</button>
+        <button class="chat-error-action is-suggestion" type="button" title="发送到当前终端执行" @click="close(); emit('executeCommand', suggestedCommand)"><UiIcon name="play" size="12" />执行</button>
       </template>
     </AiCodeBlock>
   </div>
@@ -75,7 +75,9 @@ watch(() => props.detail, () => { detailOpen.value = false })
 .chat-error-action.is-primary:active:not(:disabled) { background: var(--workbench-action-active); }
 .chat-error-action.is-icon { width: 29px; flex: 0 0 29px; padding: 0; }
 .chat-error-action.is-quiet { border-color: transparent; color: var(--chat-muted, var(--workbench-muted)); }
-.chat-error-action.is-suggestion { min-height: 26px; padding: 2px 7px; }
+.chat-error-action.is-suggestion { min-height: 26px; padding: 2px 7px; color: var(--accent-tint-text); background: var(--accent-tint-bg); border-color: var(--accent-tint-border); box-shadow: none; }
+.chat-error-action.is-suggestion:hover:not(:disabled) { background: var(--accent-tint-hover); color: var(--text-primary); border-color: var(--border-strong); filter: none; box-shadow: none; }
+.chat-error-action.is-suggestion:active:not(:disabled) { background: var(--accent-tint-active); border-color: var(--border-strong); box-shadow: none; }
 .chat-error-action:hover:not(:disabled) { filter: brightness(.94); }
 .chat-error-action:disabled { opacity: .45; cursor: not-allowed; }
 .chat-error-action:focus-visible, .chat-error-detail:focus-visible { outline: 2px solid var(--focus-border, var(--border-strong)); outline-offset: 2px; }
