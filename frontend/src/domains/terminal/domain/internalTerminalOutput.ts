@@ -28,7 +28,7 @@ type Operation = Markers & {
   hidden: boolean
   late: boolean
 }
-type RetiredOperation = Markers & { internalNonce?: string; echo: string; deadline: number; hideBody: boolean; restorePrefix: string }
+type RetiredOperation = Markers & { internalNonce?: string; echo: string; deadline: number; hideBody: boolean; echoMatched: boolean; restorePrefix: string }
 
 const RESTORE_PROMPT = '\r\x1b[2K'
 const LATE_OUTPUT_GRACE_MS = 2_000
@@ -58,6 +58,12 @@ function couldPrefixRedrawnInternalEcho(lineText: string, items: RetiredOperatio
     return true
   }
   return items.some(item => item.echo && (item.echo.startsWith(head) || head.startsWith(item.echo.slice(0, 40))))
+}
+
+function couldPrefixInternalEcho(lineText: string, items: RetiredOperation[], redrawn: boolean): boolean {
+  const candidate = lineText.trimStart()
+  return items.some(item => (item.echo && lineText.length > 0 && (item.echo.startsWith(candidate) || item.echo.startsWith(lineText)))
+    || (redrawn && item.internalNonce && couldPrefixRedrawnInternalEcho(lineText, [item])))
 }
 
 /**
@@ -186,14 +192,14 @@ export function createInternalTerminalOutputFilter(
       const lateOutputGrace = current.kind === 'PROBE' ? PROBE_LATE_OUTPUT_GRACE_MS : LATE_OUTPUT_GRACE_MS
       const deadline = current.late ? current.deadline : Math.min(at, current.deadline) + lateOutputGrace
       if (deadline > at) {
-        retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: current.internalNonce, echo: current.echo, deadline, hideBody: true,
+        retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: current.internalNonce, echo: current.echo, deadline, hideBody: true, echoMatched: false,
           restorePrefix: !current.hidden && !current.late && !debugEnabled() ? current.restorePrefix : '' })
         retired = retired.slice(-MAX_RETIRED_OPERATIONS)
       }
     } else if (current.late && current.deadline > at) {
       // A late-matched frame still omits stray duplicate standalone END lines
       // until its original grace deadline, without re-arming echo/body hiding.
-      retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: undefined, echo: '', deadline: current.deadline, hideBody: false, restorePrefix: '' })
+      retired.push({ token: current.token, end: current.end, kind: current.kind, internalNonce: undefined, echo: '', deadline: current.deadline, hideBody: false, echoMatched: false, restorePrefix: '' })
       retired = retired.slice(-MAX_RETIRED_OPERATIONS)
     }
     operation = undefined
@@ -370,16 +376,19 @@ export function createInternalTerminalOutputFilter(
             redrawnMatchedNonce = true
           }
           if (match) {
-            if (match.token === marker && match.hideBody) {
+            if (match.token === marker && (match.hideBody || match.echoMatched)) {
               operation = { ...match, restorePrefix: '', began: true, hidden: true, late: true }
             }
           } else if (echoMatch) {
             // Suppress only a complete known echo, never a similar user command.
             if (echoMatch.restorePrefix) { restore = echoMatch.restorePrefix; echoMatch.restorePrefix = '' }
+            echoMatch.hideBody = true
+            echoMatch.echoMatched = true
           } else if (redrawnEcho && redrawnMatchedNonce && retired.some(item => item.internalNonce) && lookahead.length <= MAX_REDRAWN_ECHO_CHARS) {
             // Multiline quoted inputs (notably inline file transfers) are echoed
             // across several Zsh continuation prompts. Keep the same bounded
             // candidate only after the unique internal wrapper nonce is confirmed.
+            retired.filter(item => item.internalNonce).forEach(item => { item.echoMatched = true })
             line = ''; echoCarriageReturn = false; longLine = false; ordinaryLine = false
             continue
           } else if (line.trim() && retired.some(item => item.echo.startsWith(line.trimStart() + '\n'))) {
@@ -445,15 +454,18 @@ export function createInternalTerminalOutputFilter(
         retire(operation, at, { complete: awaitingLineBreak, preserveControls: awaitingLineBreak })
         if (awaitingLineBreak) closingLineDeadline = at + LATE_OUTPUT_GRACE_MS
       }
-      // User input owns the PTY now. Known late marker lines can still be omitted,
-      // but their bodies may contain user output and must not start a hidden span.
-      retired.forEach(item => { item.hideBody = false; item.echo = ''; item.restorePrefix = '' })
+      // User input owns the PTY now. Keep late frames non-hiding unless their
+      // registered echo proves that they belong to the internal command.
+      retired.forEach(item => { item.hideBody = false; item.restorePrefix = '' })
       // A completed response still owes its next prompt one replacement. Cancellation
       // leaves the old prompt on screen, so user echo must continue there without erasing it.
       if (!restoreAfterEnd) restore = ''
-      deferredVisible += lookahead
-      resetLine()
-      ordinaryLine = true
+      const preserveEchoPrefix = lookahead && couldPrefixInternalEcho(line, retired, redrawnEcho)
+      if (lookahead && !preserveEchoPrefix) {
+        deferredVisible += lookahead
+        resetLine()
+        ordinaryLine = true
+      }
       // Keep a control sequence belonging to the flushed visible prefix intact.
     },
     reset,

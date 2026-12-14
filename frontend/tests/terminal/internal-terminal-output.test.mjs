@@ -148,14 +148,14 @@ test('a late multiline Zsh-redrawn transfer echo stays hidden across continuatio
   }
 })
 
-test('similar commands and user-resumed input are not swallowed by delayed echo matching', () => {
+test('similar commands stay visible while a later exact internal echo remains hidden after user input', () => {
   const probe = identity('similar_echo'), wrapped = wrapInternalTerminalCommand(probe.command, 'similar_echo')
   const filter = createInternalTerminalOutputFilter()
   filter.begin(wrapped, { debug: false }); filter.finish(wrapped)
   const different = wrapped.replace('user=', 'user input=') + '\r\n'
   assert.equal(feedCharacters(filter, different), different)
   filter.resume()
-  assert.equal(feedCharacters(filter, wrapped + '\r\n'), wrapped + '\r\n')
+  assert.equal(feedCharacters(filter, `${wrapped}\r\n${probe.frame}${prompt}`), `\r\n${prompt}`)
 })
 
 test('a cancelled probe with no earlier echo preserves output and leaves one prompt in xterm', async () => {
@@ -419,6 +419,30 @@ test('resuming user input releases a late response and prevents another late BEG
   assert.equal(filter.push('echo user\r\nuser\r\n'), 'echo user\r\nuser\r\n')
   assert.equal(filter.push(`${probe.begin}\r\nmore user output\r\n${probe.end}\r\n${prompt}`), `more user output\r\n${prompt}`)
   assert.equal(filter.active(), false)
+})
+
+test('resuming user input preserves exact late internal echoes and hides their identified frame', () => {
+  const nonce = 'resumed_late_probe'
+  const command = wrapInternalTerminalCommand(frameInternalProbe("printf 'AI_TERM_CAPTURE_OK\\n'", nonce), nonce)
+  const filter = createInternalTerminalOutputFilter({ now: () => 0 })
+  filter.begin(command, { debug: false })
+  filter.finish(command)
+
+  const userCommand = 'echo ordinary-after-cancel\r\n'
+  let visible = ''
+  for (const character of userCommand) {
+    filter.resume()
+    visible += filter.push(character)
+  }
+  assert.equal(visible, userCommand)
+
+  const lateFrame = `\r\nAI_TERM_PROBE_BEGIN_${nonce}\r\nAI_TERM_CAPTURE_OK\r\nAI_TERM_PROBE_END_${nonce}\r\n${prompt}`
+  visible += filter.push(`${command.replaceAll('\n', '\r\n')}\r\n${lateFrame}`)
+  assert.ok(!visible.includes('AI_TERM_INTERNAL_'))
+  assert.ok(!visible.includes(`AI_TERM_PROBE_BEGIN_${nonce}`))
+  assert.ok(!visible.includes('AI_TERM_CAPTURE_OK'))
+  assert.ok(visible.includes(userCommand))
+  assert.ok(visible.includes(prompt))
 })
 
 test('resuming flushes an undecided visible prefix and preserves its split ANSI sequence', () => {
