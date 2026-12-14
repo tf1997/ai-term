@@ -13,11 +13,13 @@ export interface ScriptPanelProps {
   executionTargetTitle: string
   executionTargetConnectionIds: string[]
   selectedConfigId: string
+  configs?: AiProviderConfig[]
   config: AiProviderConfig
   apiKey: string
   recording: ScriptRecording
 }
 export interface ScriptPanelEvents {
+  selectConfig: [configId: string]
   startRecording: []
   stopRecording: []
   clearRecording: []

@@ -15,6 +15,7 @@ import type { SaveState } from '../../../../shared/forms/configuration'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { trapTabFocus } from '../../../../shared/ui/overlays'
+import { AiComposerSelect } from '../../../ai/views'
 
 import type { UpdateScript } from '../../domain/recording'
 import { riskLabelsForLine, scriptRiskStatusForContent } from '../../../../shared/security/scriptRisk'
@@ -312,6 +313,12 @@ const expandedScriptRiskStatus = computed(() => scriptEditorRiskStatus(expandedS
 const hasUsableConfig = computed(() => {
   return Boolean(props.config.baseUrl.trim() && props.config.model.trim() && (props.config.apiKey?.trim() || props.apiKey.trim()))
 })
+const composerConfigOptions = computed(() => (props.configs?.length ? props.configs : [props.config]).map(config => ({
+  value: config.id,
+  label: config.model.trim() || config.id,
+  description: `配置：${config.id}`
+})))
+const aiConfigLabel = computed(() => `配置：${props.selectedConfigId || props.config.id || '未选择'}${props.config.model.trim() ? ` · 模型：${props.config.model.trim()}` : ''}`)
 
 onMounted(() => {
   migratePreviewScripts()
@@ -1490,7 +1497,8 @@ function focusScriptComposer() {
         />
         <div class="script-composer-footer">
           <span class="script-composer-label" :title="isGenerating ? `正在修改「${currentTargetTitle}」` : `AI 修改：${activeScriptTitle}`"><UiIcon name="ai" size="13" />{{ isGenerating ? '生成中' : 'AI' }}</span>
-          <span class="script-composer-model" :title="hasUsableConfig ? config.model : '请在设置中心配置 AI'">{{ hasUsableConfig ? config.model : '请先配置 AI' }}</span>
+          <AiComposerSelect class="script-composer-config" :model-value="selectedConfigId" :options="composerConfigOptions"
+            :disabled="isGenerating" :title="aiConfigLabel" label="选择 AI 配置" @update:model-value="emit('selectConfig', $event)" />
           <button
           class="icon-button script-send-button"
           :class="{ 'is-stop': isGenerating, 'is-idle': !isGenerating && !askText.trim() }"

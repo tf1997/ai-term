@@ -675,9 +675,9 @@
 }
 
 .script-composer-shell {
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid var(--border-default);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bg-elevated);
   box-shadow: var(--shadow-card);
 }
@@ -708,11 +708,13 @@
 }
 
 .script-composer-footer {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
-  padding: 4px 8px 8px;
+  min-height: 40px;
+  padding: 2px 8px 8px;
 }
 
 .script-composer-label {
@@ -728,14 +730,11 @@
   color: var(--accent);
 }
 
-.script-composer-model {
-  flex: 1 1 0;
+.script-composer-config {
+  flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--font-sm);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 150px;
+  margin-right: auto;
 }
 
 .script-composer-footer .script-send-button {

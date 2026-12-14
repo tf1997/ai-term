@@ -243,7 +243,11 @@ const terminalContextTitle = computed(() => {
   return '终端上下文：自动附带'
 })
 const configOptions = computed(() => props.configs?.length ? props.configs : [props.config])
-const composerConfigOptions = computed(() => configOptions.value.map(option => ({ value: option.id, label: option.id, description: option.model })))
+const composerConfigOptions = computed(() => configOptions.value.map(option => ({
+  value: option.id,
+  label: option.model.trim() || option.id,
+  description: `配置：${option.id}`
+})))
 const terminalContextOptions = [
   { value: 'auto', label: '自动附带', description: '终端内容、命令历史和选中内容' },
   { value: 'selection', label: '仅选中内容', description: '只发送终端中选中的文字' },

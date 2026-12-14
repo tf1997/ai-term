@@ -666,6 +666,7 @@ try {
   })()`)
   await click('.chat-config-select .composer-select-trigger')
   assert.equal(await evaluate('document.querySelectorAll(".composer-select-menu").length'), 1)
+  assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").textContent.includes("gpt-5.5")'))
   const configMenuScreenshot = await screenshot('ai-config-menu.png')
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
@@ -679,7 +680,8 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
   await waitFor('aiFixture.state.props.selectedConfigId === "backup-config"')
-  assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").textContent.includes("backup-config")'))
+  assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").textContent.includes("alternative-model")'))
+  assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").title.includes("backup-config")'))
   checks.push('Composer menus share styling, fit a narrow panel and restore focus on Escape')
 
   assert.deepEqual(exceptions, [], 'Uncaught browser exceptions')
