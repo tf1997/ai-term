@@ -1,6 +1,6 @@
 import type { AiProviderConfig } from './provider'
 
-interface AgentRunSnapshotInput {
+export interface AgentRunSnapshotInput {
   config: AiProviderConfig
   apiKey: string
   terminalSnapshot: string

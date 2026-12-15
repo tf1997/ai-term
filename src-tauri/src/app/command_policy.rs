@@ -46,6 +46,44 @@ pub async fn analyze_command_intent(
 }
 
 #[tauri::command]
+pub async fn begin_agent_full_access(
+    expected: ExecutionTarget,
+    acknowledged: bool,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    state
+        .begin_agent_full_access(&expected, acknowledged)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn end_agent_full_access(
+    expected: ExecutionTarget,
+    ticket: String,
+    state: State<'_, AppState>,
+) -> Result<bool, String> {
+    state
+        .end_agent_full_access(&expected, &ticket)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn analyze_agent_full_access_command(
+    expected: ExecutionTarget,
+    source: String,
+    capture: Option<CaptureKind>,
+    ticket: String,
+    state: State<'_, AppState>,
+) -> Result<CommandIntent, String> {
+    state
+        .analyze_agent_full_access_command(expected, source, capture.unwrap_or_default(), &ticket)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn prepare_terminal_probe(
     expected: ExecutionTarget,
     probe: InternalProbe,

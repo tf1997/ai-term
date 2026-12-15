@@ -19,7 +19,7 @@ export interface TerminalPaneHandle {
   prepareExecutionTarget: (capture?: boolean) => Promise<ExecutionTarget>
   commandExecutionReadiness: () => 'ready' | 'line-busy' | 'shell-busy' | 'unavailable'
   executeCommand: (command: string) => boolean | Promise<boolean>
-  prepareCommandIntent: (source: string, operation?: CommandIntent['operation'], capture?: boolean) => Promise<CommandIntent>
+  prepareCommandIntent: (source: string, operation?: CommandIntent['operation'], capture?: boolean, fullAccessTicket?: string) => Promise<CommandIntent>
   dispatchPreparedCommand: (intent: CommandIntent, onWriteFailed?: (error: unknown) => void, onWritten?: () => void) => boolean
   agentCaptureSupported: () => boolean
   agentCapturePreparing: () => boolean

@@ -55,6 +55,7 @@ onBeforeUnmount(() => {
   <article class="chat-turn" :class="message.role === 'user' ? 'chat-turn-user' : 'chat-turn-assistant'" :data-message-id="message.id">
     <header v-if="message.role === 'assistant'" class="chat-turn-head">
       <span class="chat-identity"><UiIcon name="ai" size="15" /><strong>{{ message.mode === 'agent' ? 'Agent' : 'AI' }}</strong></span>
+      <span v-if="message.agentFullAccess" class="chat-full-access-badge" title="本次任务使用完全权限，不逐条拦截模型命令；仅建议用于测试服务器"><UiIcon name="alert" size="12" />完全权限</span>
       <span class="chat-source" :title="`生成上下文：${source}`">来源 · {{ source }}</span>
       <span v-if="duration && !message.streaming && !hasCompletedAgentWork(message)" class="chat-duration" :title="message.mode === 'agent' ? '任务总耗时，包含执行命令与等待确认' : '回答耗时'">耗时 {{ duration }}</span>
       <button
@@ -112,6 +113,7 @@ onBeforeUnmount(() => {
 .chat-identity { display: inline-flex; align-items: center; gap: 5px; color: var(--chat-text); font-size: var(--ai-font-ui); flex: none; line-height: var(--ai-leading-ui); }
 .chat-identity strong { font-weight: 600; }
 .chat-identity .ui-icon { color: var(--accent, var(--chat-accent)); }
+.chat-full-access-badge { display: inline-flex; align-items: center; gap: 4px; min-width: 0; padding: 1px 6px; border: 1px solid var(--danger-border); border-radius: 999px; background: var(--danger-soft); color: var(--danger); font-size: var(--ai-font-caption); line-height: var(--ai-leading-ui); white-space: nowrap; }
 .chat-source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 6px; border-radius: 4px; background: var(--bg-track, var(--chat-hover)); color: var(--chat-muted); font-size: 11px; line-height: 18px; }
 .chat-duration { margin-left: auto; flex: none; color: var(--chat-muted); font-size: 11px; font-variant-numeric: tabular-nums; line-height: var(--ai-leading-ui); }
 .chat-copy { margin-left: auto; opacity: 0; }

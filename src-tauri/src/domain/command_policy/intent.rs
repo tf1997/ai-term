@@ -40,6 +40,7 @@ pub struct CommandIntent {
     pub analysis: CommandAnalysis,
     pub expires_in_ms: u64,
     pub capture: CaptureTransport,
+    pub full_access: bool,
     /// For display/filtering only. Dispatch never accepts this field back.
     pub terminal_input: String,
 }
@@ -50,6 +51,8 @@ struct PendingIntent {
     export: CommandExportAnalysis,
     intent: CommandIntent,
     approved: bool,
+    full_access: bool,
+    full_access_ticket: Option<String>,
     expires: Instant,
     preserves_context: bool,
 }
@@ -191,6 +194,68 @@ impl IntentStore {
         Ok(prepared)
     }
 
+    pub fn prepare_full_access_capture(
+        source: String,
+        target: ExecutionTarget,
+        capture: CaptureKind,
+    ) -> Result<PreparedIntent> {
+        if source.len() > AnalysisBudget::default().max_bytes {
+            bail!("命令超过 64 KiB 派发上限");
+        }
+        if source
+            .bytes()
+            .any(|byte| (byte < 0x20 && !matches!(byte, b'\n' | b'\t')) || byte == 0x7f)
+        {
+            bail!("命令包含终端控制字符，不能安全派发");
+        }
+        if source.contains('\t') && capture != CaptureKind::Bracketed {
+            bail!("当前未协商括号粘贴，命令中的 Tab 会触发补全");
+        }
+        if source.contains('\n')
+            && !matches!(
+                target.context.shell,
+                ShellDialect::Bash | ShellDialect::Posix | ShellDialect::Zsh
+            )
+        {
+            bail!("当前 Shell 尚不支持可靠的多行命令派发");
+        }
+        if capture == CaptureKind::Bracketed
+            && !matches!(target.context.shell, ShellDialect::Bash | ShellDialect::Zsh)
+        {
+            bail!("当前 Shell 未确认支持括号粘贴");
+        }
+        let shell = target.context.shell;
+        let full_access_range = SourceRange::new(&source, 0, source.len());
+        let capture_kind = if source.contains('\n') && capture == CaptureKind::Markers {
+            CaptureKind::Sentinel
+        } else {
+            capture
+        };
+        Ok(PreparedIntent {
+            export: analyze_reusable_command(&source, shell),
+            source,
+            operation: OperationKind::Command,
+            target,
+            analysis: CommandAnalysis {
+                commands: Vec::new(),
+                analysis_status: AnalysisStatus::Unknown,
+                decision: Decision::Ask,
+                risks: Vec::new(),
+                unknown_reasons: vec![AnalysisIssue {
+                    code: "full-access-user-authorization".into(),
+                    message: "用户已为本次 Agent 任务选择完全权限，命令风险分析已按授权跳过。"
+                        .into(),
+                    range: full_access_range,
+                }],
+                highest_severity: None,
+                policy_version: POLICY_VERSION.into(),
+            },
+            capture_kind,
+            internal: false,
+            preserves_context: false,
+        })
+    }
+
     /// Application-owned, bounded read-only programs. No caller-supplied shell
     /// source or boolean can opt an arbitrary command into this path.
     pub fn prepare_probe(probe: InternalProbe, target: ExecutionTarget) -> Result<PreparedIntent> {
@@ -251,8 +316,30 @@ impl IntentStore {
         prepared: PreparedIntent,
         current: &ExecutionTarget,
     ) -> Result<CommandIntent> {
+        self.insert_with_full_access(prepared, current, false, None)
+    }
+
+    pub fn insert_agent_full_access(
+        &mut self,
+        prepared: PreparedIntent,
+        current: &ExecutionTarget,
+        ticket: &str,
+    ) -> Result<CommandIntent> {
+        self.insert_with_full_access(prepared, current, true, Some(ticket))
+    }
+
+    fn insert_with_full_access(
+        &mut self,
+        prepared: PreparedIntent,
+        current: &ExecutionTarget,
+        full_access: bool,
+        full_access_ticket: Option<&str>,
+    ) -> Result<CommandIntent> {
         if prepared.target != *current {
             bail!("执行目标在分析期间发生变化，请重新分析");
+        }
+        if full_access && (prepared.internal || prepared.operation != OperationKind::Command) {
+            bail!("完全权限票据只允许派发 Agent 终端命令");
         }
         self.pending
             .retain(|_, entry| entry.expires > Instant::now());
@@ -275,6 +362,7 @@ impl IntentStore {
             analysis: prepared.analysis,
             expires_in_ms: self.ttl.as_millis().min(u64::MAX as u128) as u64,
             capture,
+            full_access,
             terminal_input,
         };
         self.pending.insert(
@@ -282,7 +370,9 @@ impl IntentStore {
             PendingIntent {
                 export: prepared.export,
                 intent: intent.clone(),
-                approved: false,
+                approved: full_access,
+                full_access,
+                full_access_ticket: full_access_ticket.map(str::to_owned),
                 expires: Instant::now() + self.ttl,
                 preserves_context: prepared.preserves_context,
             },
@@ -309,7 +399,7 @@ impl IntentStore {
         {
             bail!("命令策略已经更新，请重新分析");
         }
-        if entry.intent.analysis.decision == Decision::Deny {
+        if entry.intent.analysis.decision == Decision::Deny && !entry.full_access {
             bail!("命令被策略拒绝，不能通过批准覆盖");
         }
         Ok(entry)
@@ -357,6 +447,9 @@ impl IntentStore {
         reviewed_source: &str,
     ) -> Result<()> {
         let entry = self.checked(reference, current)?;
+        if entry.full_access {
+            bail!("完全权限 intent 只能通过绑定的后端授权票据派发");
+        }
         if entry.intent.source != reviewed_source {
             bail!("审批内容与待执行内容不一致，请重新分析");
         }
@@ -381,7 +474,22 @@ impl IntentStore {
         reference: &IntentReference,
         current: &ExecutionTarget,
     ) -> Result<(Vec<u8>, bool)> {
+        self.consume_dispatch_with_ticket(reference, current, None)
+    }
+
+    pub fn consume_dispatch_with_ticket(
+        &mut self,
+        reference: &IntentReference,
+        current: &ExecutionTarget,
+        active_ticket: Option<&str>,
+    ) -> Result<(Vec<u8>, bool)> {
         let entry = self.checked(reference, current)?;
+        if entry.intent.analysis.decision == Decision::Deny && !entry.full_access {
+            bail!("命令被策略拒绝，不能通过批准覆盖");
+        }
+        if entry.full_access && entry.full_access_ticket.as_deref() != active_ticket {
+            bail!("完全权限已撤销或过期，请重新确认");
+        }
         if entry.intent.analysis.decision != Decision::Allow && !entry.approved {
             bail!("该命令需要用户批准");
         }

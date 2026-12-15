@@ -346,6 +346,27 @@ test('敏感命令:即使 eligible 也必须人工审批且不提供总是允许
   assert.ok(states.some((snapshot) => snapshot.status === 'awaiting-approval'))
 })
 
+test('本次完全权限只跳过命令审批，不改变文件和恢复流程的入口', async () => {
+  let approvals = 0
+  let dispatched = 0
+  const { callModel } = scriptedModel([
+    turnResponse('执行完成', [toolCall('full-access-command', 'rm -rf /tmp/fixture')]),
+    turnResponse('完成', [])
+  ])
+  const { deps, states } = makeDeps({
+    callModel,
+    classifyStep: () => ({ risks: [{ severity: 'high', message: '删除文件' }], sensitive: true, fullAccess: true, autoExec: { eligible: true, suggestedPatterns: [] } }),
+    requestApproval: async () => { approvals++; return 'execute' },
+    startCommand: () => { dispatched++; return makeSimpleHandle() }
+  })
+  const state = await runAgentTask('测试服务器清理', deps, {}).done
+  assert.equal(state.status, 'done')
+  assert.equal(approvals, 0)
+  assert.equal(dispatched, 1)
+  assert.equal(state.steps[0].autoApproved, true)
+  assert.equal(states.some(snapshot => snapshot.status === 'awaiting-approval'), false)
+})
+
 test('invalid_arguments 一次后恢复:回传错误说明并继续', async () => {
   const { calls, callModel } = scriptedModel([
     turnResponse('坏参数', [{ id: 'bad1', name: 'run_command', arguments: '{oops' }]),

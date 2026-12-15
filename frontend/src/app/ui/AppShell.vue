@@ -151,6 +151,14 @@ const { executeCommandOnTargetTerminals, fillHistoryCommandOnActiveTerminal, pin
 const { profiles, selectedProfileId, profileStoreStatus, connectionError, connectionSaveState, connectionSaveError, connectionEditorOpen, connectionEditorMode, connectionDraft, selectedProfile, sidebarProfile, connectionLabels, selectProfile, createProfile, editSelectedProfile, copySelectedProfile, closeConnectionEditor, loadProfiles, saveSelectedProfile, deleteSelectedProfile } = useConnectionProfiles({ openConnectionsPanel, showToast })
 const { aiConfigs, selectedAiConfigId, aiConfigSaveState, aiConfigSaveError, aiConfigEditorOpen, aiConfigEditorMode, aiConfigDraft, aiConfig, settingsAiConfig, activeAiRuntimeApiKey, createAiConfig, selectAiConfig, editAiConfig, closeAiConfigEditor, saveAiConfig, deleteSelectedAiConfig, loadAiConfig } = useAiConfigs({ profileStoreStatus, openSettingsPanel, showToast })
 const { appSettings, updateUserSettings: saveUserSettings } = useUserSettings()
+async function confirmAgentFullAccess() {
+  const confirmed = await appConfirm('本次 Agent 任务将跳过 AI 命令风险校验、策略分析与逐条确认，模型提出的终端命令会自动执行，可能删除或覆盖数据。仅建议在可丢弃的测试服务器使用；文件读写和独立 SSH 工具仍按各自审批流程执行，终端连接和传输校验仍会生效。若造成损失或执行结果未知，请自行负责，与本项目无关。', {
+    title: '启用本次完全权限？',
+    confirmLabel: '我已了解风险，继续',
+    danger: true
+  })
+  return confirmed ? true : null
+}
 const { appTheme, themeToggleButton, toggleAppTheme } = useAppTheme({
   onThemeChange(theme) {
     showToast('info', '主题已切换', theme === 'light' ? '已切换为白色主题。' : '已切换为深色主题。')
@@ -1239,6 +1247,7 @@ onBeforeUnmount(() => {
       :agent-allow-patterns="persistAgentPatterns"
       :agent-builtin-readonly-enabled="appSettings.agentAutoExecReadonly"
       :agent-command-timeout-ms="appSettings.agentCommandTimeoutSec * 1000"
+      :full-access-confirmation="confirmAgentFullAccess"
       @select-ai-config="selectAiConfig"
       @ai-session-activity="handleAiSessionActivity"
       @configure-ai="editAiConfig()"

@@ -93,6 +93,100 @@ async fn bracketed_multiline_bytes_stay_bound_to_review_and_cannot_be_replayed()
 }
 
 #[tokio::test]
+async fn agent_full_access_requires_acknowledgement_and_is_single_session_scoped() {
+    use ai_term_lib::domain::command_policy::CaptureKind;
+    let state = AppState::default();
+    let terminal = RecordingTerminal::default();
+    state
+        .register_terminal_session(
+            "session".into(),
+            "profile".into(),
+            Box::new(terminal.clone()),
+        )
+        .await;
+    let target = known_target(&state, "session").await;
+    assert!(state.begin_agent_full_access(&target, false).await.is_err());
+    let target = known_target(&state, "session").await;
+    let ticket = state.begin_agent_full_access(&target, true).await.unwrap();
+    let intent = state
+        .analyze_agent_full_access_command(
+            target.clone(),
+            "rm -rf /".into(),
+            CaptureKind::Sentinel,
+            &ticket,
+        )
+        .await
+        .unwrap();
+    assert!(intent.full_access);
+    assert_eq!(
+        intent.analysis.decision,
+        ai_term_lib::domain::command_policy::Decision::Ask
+    );
+    assert!(intent.analysis.risks.is_empty());
+    assert!(state
+        .approve_command_intent(&intent.reference, &intent.source)
+        .await
+        .is_err());
+    state
+        .dispatch_command_intent(&intent.reference)
+        .await
+        .unwrap();
+    assert_eq!(terminal.writes.lock().unwrap().len(), 1);
+    assert!(state
+        .dispatch_command_intent(&intent.reference)
+        .await
+        .is_err());
+
+    let target = known_target(&state, "session").await;
+    let ticket = state.begin_agent_full_access(&target, true).await.unwrap();
+    let intent = state
+        .analyze_agent_full_access_command(
+            target.clone(),
+            "rm -rf /tmp/fixture".into(),
+            CaptureKind::Sentinel,
+            &ticket,
+        )
+        .await
+        .unwrap();
+    assert!(state.end_agent_full_access(&target, &ticket).await.unwrap());
+    assert!(state
+        .dispatch_command_intent(&intent.reference)
+        .await
+        .is_err());
+
+    let target = known_target(&state, "session").await;
+    let ticket = state.begin_agent_full_access(&target, true).await.unwrap();
+    let changed = state
+        .update_command_context(
+            &target,
+            ExecutionContext {
+                shell: ShellDialect::Bash,
+                working_directory: Some("/tmp".into()),
+                user: Some("tester".into()),
+                environment_scope: Some("fixture".into()),
+            },
+        )
+        .await
+        .unwrap();
+    assert_ne!(changed.context_version, target.context_version);
+    let intent = state
+        .analyze_agent_full_access_command(
+            changed,
+            "rm -rf /".into(),
+            CaptureKind::Sentinel,
+            &ticket,
+        )
+        .await
+        .unwrap();
+    state
+        .dispatch_command_intent(&intent.reference)
+        .await
+        .unwrap();
+    assert_eq!(terminal.writes.lock().unwrap().len(), 2);
+    assert!(state.end_agent_full_access(&target, &ticket).await.unwrap());
+}
+
+#[tokio::test]
 async fn fixed_readonly_probe_preserves_pending_approval_but_failed_write_invalidates_it() {
     for fail_after_write in [false, true] {
         let state = AppState::default();

@@ -85,7 +85,7 @@ export function hydrateAiMessagePayload(message: AiMessage): AiMessage {
   try {
     const payload = JSON.parse(raw) as Partial<Pick<
       AiMessage,
-      'mode' | 'agentSteps' | 'agentFileChanges' | 'agentStatus' | 'agentReasoning' | 'agentTimeline' | 'terminalConnectionGeneration' | 'errorKind' | 'stopReason' | 'agentPlan' | 'agentVerifications' | 'agentRecovery'
+      'mode' | 'agentSteps' | 'agentFileChanges' | 'agentStatus' | 'agentFullAccess' | 'agentReasoning' | 'agentTimeline' | 'terminalConnectionGeneration' | 'errorKind' | 'stopReason' | 'agentPlan' | 'agentVerifications' | 'agentRecovery'
     >> & { usage?: unknown; durationSeconds?: unknown; reasoning?: unknown }
     const usage = normalizeMessageUsage(payload.usage)
     const durationSeconds = normalizeAiDuration(payload.durationSeconds)
@@ -116,6 +116,7 @@ export function hydrateAiMessagePayload(message: AiMessage): AiMessage {
       agentStatus: payload.agentStatus === 'done' || payload.agentStatus === 'stopped' || payload.agentStatus === 'error' || payload.agentStatus === 'waiting-input'
         ? payload.agentStatus
         : 'done',
+      ...(payload.agentFullAccess === true ? { agentFullAccess: true } : {}),
       ...(errorKind ? { errorKind } : {}),
       ...(stopReason ? { stopReason } : {}),
       terminalConnectionGeneration: Number.isSafeInteger(payload.terminalConnectionGeneration) && payload.terminalConnectionGeneration! >= 0

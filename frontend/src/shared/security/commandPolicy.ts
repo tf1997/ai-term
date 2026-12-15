@@ -53,6 +53,7 @@ export interface CommandIntent {
   analysis: CommandPolicyAnalysis
   expiresInMs: number
   capture: { kind: 'none' | 'markers' | 'bracketed' | 'sentinel'; nonce: string; internal: boolean }
+  fullAccess?: boolean
   terminalInput: string
 }
 
@@ -65,9 +66,16 @@ export interface CommandScriptSource {
 }
 
 export type TerminalProbe = { kind: 'capture' } | { kind: 'bracketed-capture' } | { kind: 'context' } | { kind: 'shell-integration' } | { kind: 'file-snapshot'; paths: string[]; nonce: string }
+export interface AgentFullAccessGrant {
+  ticket: string
+  target: ExecutionTarget
+}
 export interface AgentCommandPolicy {
   target?(terminalId: string, generation: number): Promise<ExecutionTarget>
   prepare(terminalId: string, generation: number, source: string): Promise<CommandIntent>
+  beginFullAccess?(terminalId: string, generation: number): Promise<AgentFullAccessGrant>
+  prepareFullAccess?(terminalId: string, generation: number, source: string, grant: AgentFullAccessGrant): Promise<CommandIntent>
+  endFullAccess?(grant: AgentFullAccessGrant): Promise<unknown>
   approve(intent: CommandIntent): Promise<void>
   cancel(intent: CommandIntent): Promise<unknown>
 }

@@ -55,6 +55,7 @@ const props = defineProps<{
   agentAllowPatterns?: (patterns: string[], sourceCommand: string) => Promise<void>
   agentBuiltinReadonlyEnabled?: boolean
   agentCommandTimeoutMs?: number
+  fullAccessConfirmation?: () => Promise<boolean | null>
 }>()
 
 const emit = defineEmits<{
@@ -180,6 +181,7 @@ function selectWorkspaceTab(tab: 'history' | 'ai' | 'scripts') {
       :agent-allow-patterns="agentAllowPatterns"
       :agent-builtin-readonly-enabled="agentBuiltinReadonlyEnabled"
       :agent-command-timeout-ms="agentCommandTimeoutMs"
+      :full-access-confirmation="fullAccessConfirmation"
       @create-script-draft="openTaskScript"
       @activity-change="emit('aiSessionActivity', $event)"
       @select-session="emit('selectWorkspaceSession', $event)"

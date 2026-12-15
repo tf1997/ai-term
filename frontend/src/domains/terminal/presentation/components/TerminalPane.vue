@@ -2535,7 +2535,7 @@ async function prepareExecutionTarget(capture = false) {
   return target
 }
 
-async function prepareCommandIntent(source: string, operation: CommandIntent['operation'] = 'command', capture = false) {
+async function prepareCommandIntent(source: string, operation: CommandIntent['operation'] = 'command', capture = false, fullAccessTicket?: string) {
   const multiline = operation === 'command' && source.includes('\n')
   const target = await prepareExecutionTarget(capture || multiline)
   const mode = capture ? agentCaptureMode() : 'none'
@@ -2544,7 +2544,9 @@ async function prepareCommandIntent(source: string, operation: CommandIntent['op
   if (multiline && agentCaptureMode() === 'markers') {
     transport = await ensureBracketedCapture() ? 'bracketed' : (capture ? 'sentinel' : mode)
   }
-  return commandPolicy.analyzeCommandIntent(target, source, operation, transport)
+  return fullAccessTicket
+    ? commandPolicy.analyzeAgentFullAccessCommand(target, source, transport, fullAccessTicket)
+    : commandPolicy.analyzeCommandIntent(target, source, operation, transport)
 }
 
 async function executeCommand(command: string) {

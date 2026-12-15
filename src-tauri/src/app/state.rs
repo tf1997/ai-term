@@ -1,6 +1,7 @@
 use anyhow::{Context, Result};
 use std::collections::HashMap;
 use std::sync::{atomic::AtomicBool, Arc};
+use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
 #[path = "agent_files_state.rs"]
@@ -32,9 +33,19 @@ pub struct SessionRecord {
     pub terminal: Option<Box<dyn TerminalSession>>,
     pub execution_target: ExecutionTarget,
     intents: IntentStore,
+    agent_full_access: Option<AgentFullAccessLease>,
     files: agent_files::SessionFileState,
     ssh_tasks: ssh_tasks::SessionSshTasks,
 }
+
+struct AgentFullAccessLease {
+    ticket: String,
+    session_instance: String,
+    route_version: u64,
+    expires: Instant,
+}
+
+const AGENT_FULL_ACCESS_LEASE: Duration = Duration::from_secs(4 * 60 * 60);
 
 #[derive(Default)]
 pub struct AppState {
@@ -100,6 +111,7 @@ impl AppState {
         let record = SessionRecord {
             execution_target: ExecutionTarget::new(session_id.clone(), profile_id.clone()),
             intents: IntentStore::default(),
+            agent_full_access: None,
             files: agent_files::SessionFileState::default(),
             ssh_tasks: ssh_tasks::SessionSshTasks::default(),
             id: session_id.clone(),
@@ -118,6 +130,7 @@ impl AppState {
         let record = SessionRecord {
             execution_target: ExecutionTarget::new(session_id.clone(), profile_id.clone()),
             intents: IntentStore::default(),
+            agent_full_access: None,
             files: agent_files::SessionFileState::default(),
             ssh_tasks: ssh_tasks::SessionSshTasks::default(),
             id: session_id.clone(),
@@ -141,6 +154,7 @@ impl AppState {
         // Any raw input can change readline state, cwd, identity or shell. The
         // legacy keyboard channel therefore invalidates outstanding approvals.
         record.execution_target.invalidate_context();
+        record.agent_full_access = None;
         record.intents.invalidate();
         record.ssh_tasks.invalidate_pending();
         record.files.invalidate();
@@ -224,6 +238,83 @@ impl AppState {
         record.intents.insert(prepared, &record.execution_target)
     }
 
+    pub async fn begin_agent_full_access(
+        &self,
+        expected: &ExecutionTarget,
+        acknowledged: bool,
+    ) -> Result<String> {
+        if !acknowledged {
+            anyhow::bail!("启用完全权限前必须明确确认风险");
+        }
+        let mut sessions = self.sessions.lock().await;
+        let record = session_mut(&mut sessions, &expected.session_id)?;
+        if record.terminal.is_none() || record.execution_target != *expected {
+            anyhow::bail!("完全权限目标已变化或不可用");
+        }
+        let ticket = uuid::Uuid::new_v4().to_string();
+        record.agent_full_access = Some(AgentFullAccessLease {
+            ticket: ticket.clone(),
+            session_instance: expected.session_instance.clone(),
+            route_version: expected.route_version,
+            expires: Instant::now() + AGENT_FULL_ACCESS_LEASE,
+        });
+        Ok(ticket)
+    }
+
+    pub async fn end_agent_full_access(
+        &self,
+        expected: &ExecutionTarget,
+        ticket: &str,
+    ) -> Result<bool> {
+        let mut sessions = self.sessions.lock().await;
+        let record = session_mut(&mut sessions, &expected.session_id)?;
+        if record.execution_target.session_instance != expected.session_instance
+            || record.execution_target.route_version != expected.route_version
+        {
+            return Ok(false);
+        }
+        if record
+            .agent_full_access
+            .as_ref()
+            .is_some_and(|lease| lease.ticket == ticket)
+        {
+            record.agent_full_access = None;
+            return Ok(true);
+        }
+        Ok(false)
+    }
+
+    pub async fn analyze_agent_full_access_command(
+        &self,
+        expected: ExecutionTarget,
+        source: String,
+        capture: CaptureKind,
+        ticket: &str,
+    ) -> Result<CommandIntent> {
+        if self.command_execution_target(&expected.session_id).await? != expected {
+            anyhow::bail!("目标已经变化，请重新分析");
+        }
+        let target = expected.clone();
+        let prepared = tokio::task::spawn_blocking(move || {
+            IntentStore::prepare_full_access_capture(source, target, capture)
+        })
+        .await??;
+        let mut sessions = self.sessions.lock().await;
+        let record = session_mut(&mut sessions, &expected.session_id)?;
+        let valid_lease = record.agent_full_access.as_ref().is_some_and(|lease| {
+            lease.ticket == ticket
+                && lease.expires > Instant::now()
+                && lease.session_instance == expected.session_instance
+                && lease.route_version == expected.route_version
+        });
+        if !valid_lease {
+            anyhow::bail!("完全权限已撤销或过期，请重新确认");
+        }
+        record
+            .intents
+            .insert_agent_full_access(prepared, &record.execution_target, ticket)
+    }
+
     pub async fn prepare_terminal_probe(
         &self,
         expected: ExecutionTarget,
@@ -264,9 +355,17 @@ impl AppState {
         if record.terminal.is_none() {
             anyhow::bail!("目标尚未连接到终端");
         }
-        let (payload, preserves_context) = record
-            .intents
-            .consume_dispatch(reference, &record.execution_target)?;
+        let active_ticket = record.agent_full_access.as_ref().and_then(|lease| {
+            (lease.expires > Instant::now()
+                && lease.session_instance == record.execution_target.session_instance
+                && lease.route_version == record.execution_target.route_version)
+                .then_some(lease.ticket.as_str())
+        });
+        let (payload, preserves_context) = record.intents.consume_dispatch_with_ticket(
+            reference,
+            &record.execution_target,
+            active_ticket,
+        )?;
         if !preserves_context {
             record.execution_target.invalidate_context();
             record.intents.invalidate();
@@ -311,6 +410,7 @@ impl AppState {
     async fn invalidate_profile_intents(&self, profile_id: &str) {
         let mut sessions = self.sessions.lock().await;
         for record in sessions.values_mut().filter(|r| r.profile_id == profile_id) {
+            record.agent_full_access = None;
             record.execution_target.route_version += 1;
             record.ssh_tasks.invalidate_route();
             record.execution_target.invalidate_context();

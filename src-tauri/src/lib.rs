@@ -24,8 +24,9 @@ pub fn run() {
     use tauri::Manager;
 
     use app::command_policy::{
-        analyze_command_intent, approve_command_intent, cancel_command_intent,
-        command_execution_target, dispatch_command_intent, prepare_terminal_probe,
+        analyze_agent_full_access_command, analyze_command_intent, approve_command_intent,
+        begin_agent_full_access, cancel_command_intent, command_execution_target,
+        dispatch_command_intent, end_agent_full_access, prepare_terminal_probe,
         update_command_context,
     };
     use app::commands::{
@@ -113,6 +114,9 @@ pub fn run() {
             prepare_terminal_probe,
             update_command_context,
             analyze_command_intent,
+            begin_agent_full_access,
+            end_agent_full_access,
+            analyze_agent_full_access_command,
             approve_command_intent,
             dispatch_command_intent,
             cancel_command_intent,

@@ -61,6 +61,7 @@ export interface AiMessage {
   /** Ordered display events, separate from the model's execution context. */
   agentTimeline?: AgentTimelineEntry[]
   agentStatus?: 'running' | 'waiting-input' | 'done' | 'stopped' | 'error'
+  agentFullAccess?: boolean
   stopReason?: string
   /** Agent 启动时绑定的终端连接代次；用于阻止重连后误执行旧任务。 */
   terminalConnectionGeneration?: number

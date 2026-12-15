@@ -10,7 +10,7 @@ export function createApplicationCommandExecutor(options: {
   targets: () => string[]
   isAgentControlled: (id: string) => boolean
   review: CommandReviewer
-}, source: Pick<typeof policy, 'approveCommandIntent' | 'cancelCommandIntent'> = policy) {
+}, source: Pick<typeof policy, 'approveCommandIntent' | 'cancelCommandIntent'> & Partial<Pick<typeof policy, 'beginAgentFullAccess' | 'endAgentFullAccess'>> = policy) {
   function bind(id: string, generation?: number) {
     const tab = options.tabs().find(tab => tab.id === id)
     const pane = options.panes.value[id]
@@ -33,6 +33,31 @@ export function createApplicationCommandExecutor(options: {
       const intent = await bound.pane.prepareCommandIntent(commandSource, 'command', true)
       try { bound.check(); return intent }
       catch (error) { void source.cancelCommandIntent(intent.reference).catch(() => {}); throw error }
+    },
+    async beginFullAccess(id, generation) {
+      if (!source.beginAgentFullAccess || !source.endAgentFullAccess) throw new Error('完全权限授权通道未接入')
+      const bound = bind(id, generation)
+      const expected = await bound.pane.prepareExecutionTarget(true)
+      bound.check()
+      const ticket = await source.beginAgentFullAccess(expected, true)
+      try { bound.check(); return { ticket, target: expected } }
+      catch (error) { await source.endAgentFullAccess(expected, ticket).catch(() => {}); throw error }
+    },
+    async prepareFullAccess(id, generation, commandSource, grant) {
+      const bound = bind(id, generation)
+      const intent = await bound.pane.prepareCommandIntent(commandSource, 'command', true, grant.ticket)
+      try {
+        bound.check()
+        const target = intent.reference.target
+        if (!intent.fullAccess || target.sessionId !== grant.target.sessionId || target.sessionInstance !== grant.target.sessionInstance
+            || target.profileId !== grant.target.profileId || target.routeVersion !== grant.target.routeVersion) throw new Error('完全权限目标已变化')
+        return intent
+      }
+      catch (error) { void source.cancelCommandIntent(intent.reference).catch(() => {}); throw error }
+    },
+    async endFullAccess(grant) {
+      if (!source.endAgentFullAccess) throw new Error('完全权限撤销通道未接入')
+      return source.endAgentFullAccess(grant.target, grant.ticket)
     },
     approve: intent => source.approveCommandIntent(intent.reference, intent.source),
     cancel: intent => source.cancelCommandIntent(intent.reference)

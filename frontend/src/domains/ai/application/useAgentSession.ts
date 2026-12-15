@@ -33,6 +33,7 @@ interface AgentSessionOptions {
   pendingAgentRiskReview: Ref<boolean>
   canSendMessage: () => boolean
   composerBusy: () => boolean
+  fullAccessConfirmation?: () => Promise<boolean | null>
   selectedTerminalContext: () => TerminalSelectionEvent | undefined
   terminalContextMode?: () => TerminalContextMode
   scrollMessagesToLatest: () => void
@@ -50,7 +51,7 @@ function snapshotAgentStep(step: AgentStep): AgentStep {
 import { persistableFileResult } from '../domain/agentFileTools'
 import { persistableFileEdits } from '../domain/agentFileEdits'
 import { persistableVerifications } from '../domain/agentTaskProgress'
-import type { CommandIntent } from '../../../shared/security/commandPolicy'
+import type { AgentFullAccessGrant, CommandIntent } from '../../../shared/security/commandPolicy'
 import { commandPolicyRisks } from '../../../shared/security/commandPolicyPresentation'
 
 export function useAgentSession(options: AgentSessionOptions, source: AgentSessionSource = tauri) {
@@ -380,7 +381,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
     }
     emit(existing ? 'updateMessage' : 'appendMessage', message)
     const reply = userMessage ? { messageId: userMessage.id, assistantMessageId: message.id, text: replyText!, ...(confirmedPlanItemIds.length ? { confirmedPlanItemIds: [...confirmedPlanItemIds] } : {}) } : undefined
-    await runAgentTurn(message, checkpoint.goal, undefined, userMessage?.id ?? message.id, undefined, true, undefined, checkpoint, reply)
+    await runAgentTurn(message, checkpoint.goal, undefined, userMessage?.id ?? message.id, undefined, true, undefined, checkpoint, reply, false)
   }
   async function beginAgentTask(restoreChange?: { id: string; path: string }) {
     const text = restoreChange ? `恢复文件 ${restoreChange.path} 的这次修改` : askText.value.trim()
@@ -399,6 +400,18 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         return replyToAgentTask(waiting, text)
       }
     }
+    if (!restoreChange && props.fullAccessConfirmation) {
+      const fullAccess = await props.fullAccessConfirmation()
+      if (!agentTargetIsCurrent(target)) return
+      if (fullAccess === null) return
+      await beginAgentTaskWithAccess(text, target, restoreChange, fullAccess)
+      return
+    }
+    await beginAgentTaskWithAccess(text, target, restoreChange, false)
+  }
+
+  async function beginAgentTaskWithAccess(text: string, target: AgentPreparationTarget, restoreChange: { id: string; path: string } | undefined, fullAccess: boolean) {
+    if (!agentTargetIsCurrent(target) || composerBusy()) return
     const selectedContext = restoreChange ? undefined : selectedTerminalContext()
     const prepared = await prepareAgentAction(target)
     if (prepared.cancelled) return
@@ -423,7 +436,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
     }
     emit('appendMessage', assistantMessage)
     if (!restoreChange) askText.value = ''
-    await runAgentTurn(assistantMessage, text, selectedContext, userMessage.id, undefined, true, restoreChange)
+    await runAgentTurn(assistantMessage, text, selectedContext, userMessage.id, undefined, true, restoreChange, undefined, undefined, fullAccess)
   }
 
   /**
@@ -439,7 +452,8 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
     takeoverAlreadyAcquired = false,
     restoreChange?: { id: string; path: string },
     resumeCheckpoint?: AgentCheckpoint,
-    reply?: AgentRunReply
+    reply?: AgentRunReply,
+    fullAccess = false
   ) {
     if (retryStep?.commandRedacted) {
       if (takeoverAlreadyAcquired) props.agentTakeoverChange?.(assistantMessage.terminalId, false)
@@ -458,6 +472,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
     const boundConnectionGeneration = assistantMessage.terminalConnectionGeneration ?? props.terminalConnectionGeneration
     const policy = props.agentCommandPolicy
     let preparedIntent: CommandIntent | undefined
+    let fullAccessGrant: AgentFullAccessGrant | undefined
     let grantApproved = false
     let policyDisposed = false
     const grantScope = JSON.stringify([requestConnectionId, requestWorkspaceSessionId, boundTerminalId, boundConnectionGeneration])
@@ -482,6 +497,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       allowlistPatterns: props.agentAllowlistPatterns ?? [],
       builtinReadonlyEnabled: props.agentBuiltinReadonlyEnabled ?? false
     })
+    const taskFullAccess = Boolean(fullAccess && !retryStep && !resumeCheckpoint && !reply && !restoreChange)
     const {
       config: requestConfig,
       apiKey,
@@ -528,6 +544,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         agentReasoning: agentReasoningText.value || undefined,
         agentTimeline: snapshotTimeline(),
         agentStatus: status,
+        agentFullAccess: Boolean(fullAccessGrant) || undefined,
         errorKind: failed ? state.errorKind : undefined,
         stopReason: status === 'stopped' ? state.stopReason : undefined,
         terminalConnectionGeneration: boundConnectionGeneration,
@@ -545,6 +562,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
               agentOutcome: state.outcome,
               agentFileChanges: state.fileChanges,
               agentStatus: status,
+              agentFullAccess: Boolean(fullAccessGrant) || undefined,
               agentReasoning: agentReasoningText.value || undefined,
               agentTimeline: snapshotTimeline(),
               errorKind: failed ? state.errorKind : undefined,
@@ -686,7 +704,11 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       classifyStep: async (command) => {
         if (preparedIntent) { void policy?.cancel(preparedIntent).catch(() => {}); preparedIntent = undefined }
         if (policy) {
-          const intent = await policy.prepare(boundTerminalId, boundConnectionGeneration, command)
+          let intent: CommandIntent
+          if (taskFullAccess) {
+            if (!policy.prepareFullAccess || !fullAccessGrant) throw new Error('完全权限 intent 通道未接入')
+            intent = await policy.prepareFullAccess(boundTerminalId, boundConnectionGeneration, command, fullAccessGrant)
+          } else intent = await policy.prepare(boundTerminalId, boundConnectionGeneration, command)
           if (policyDisposed) { void policy.cancel(intent).catch(() => {}); throw new Error('任务已停止') }
           preparedIntent = intent
         }
@@ -694,16 +716,19 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         // "Not modeled as read-only" is a reason to ask, not a risk finding.
         const grantable = Boolean(preparedIntent && intentAskIsGrantable(preparedIntent))
         grantApproved = false
-        const risks = grantable ? [] : preparedIntent ? commandPolicyRisks(preparedIntent) : analyzeScriptRisks(command)
+        const risks = taskFullAccess ? [] : grantable ? [] : preparedIntent ? commandPolicyRisks(preparedIntent) : analyzeScriptRisks(command)
         const sensitive = Boolean(preparedIntent?.sourceSensitive) || isSensitiveAgentCommand(command)
         const sources = {
           userPatterns: allowlistPatterns,
           includeBuiltin: builtinReadonlyEnabled
         }
-        const autoExec = preparedIntent ? classifyIntentForAutoExec(preparedIntent, sources) : classifyForAutoExec(command, sources)
-        if (preparedIntent?.analysis.decision === 'deny') return { risks, sensitive, autoExec, denied: '命令被后端策略阻止，请修改操作后重新发起任务' }
-        if (preparedIntent && preparedIntent.analysis.decision !== 'allow' && !grantable) return { risks, sensitive, autoExec: { ...autoExec, eligible: false, suggestedPatterns: [] } }
-        if (!sensitive && risks.length === 0 && canGrantExactCommand(command) && sessionCommandGrants.value.get(grantScope)?.has(command.trim())) {
+        const autoExec = taskFullAccess
+          ? { eligible: true, suggestedPatterns: [] }
+          : preparedIntent ? classifyIntentForAutoExec(preparedIntent, sources) : classifyForAutoExec(command, sources)
+        if (preparedIntent?.analysis.decision === 'deny' && !taskFullAccess) return { risks, sensitive, autoExec, denied: '命令被后端策略阻止，请修改操作后重新发起任务' }
+        if (taskFullAccess && preparedIntent?.fullAccess) grantApproved = true
+        if (!taskFullAccess && preparedIntent && preparedIntent.analysis.decision !== 'allow' && !grantable) return { risks, sensitive, autoExec: { ...autoExec, eligible: false, suggestedPatterns: [] } }
+        if (!taskFullAccess && !sensitive && risks.length === 0 && canGrantExactCommand(command) && sessionCommandGrants.value.get(grantScope)?.has(command.trim())) {
           grantApproved = grantable
           return { risks, sensitive, autoExec: { ...autoExec, eligible: true, matched: undefined } }
         }
@@ -713,11 +738,14 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         if (autoExec.eligible && autoExec.matched && !sensitive && risks.length === 0) {
           void touchAgentCommandAllowlistEntry(autoExec.matched).catch(() => {})
         }
-        return { risks, sensitive, autoExec }
+        return { risks, sensitive, fullAccess: taskFullAccess, autoExec }
       },
       authorizeStep: policy ? async (command, manuallyApproved) => {
         if (!preparedIntent || preparedIntent.source !== command) throw new Error('执行内容与分析记录不一致')
-        if (manuallyApproved || (grantApproved && intentAskIsGrantable(preparedIntent))) await policy.approve(preparedIntent)
+        if (preparedIntent.fullAccess) return
+        if (preparedIntent.analysis.decision === 'deny') throw new Error('命令被后端策略拒绝，无法批准')
+        if (manuallyApproved) await policy.approve(preparedIntent)
+        else if (grantApproved && intentAskIsGrantable(preparedIntent)) await policy.approve(preparedIntent)
         else if (preparedIntent.analysis.decision !== 'allow') throw new Error('该命令必须逐次确认')
       } : undefined,
       requestApproval: (proposal) =>
@@ -797,6 +825,19 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         if (takeoverChange?.(boundTerminalId, true) === false) throw new Error('此终端正在被其他会话的 Agent 使用')
         takeoverAcquired = true
       }
+      if (taskFullAccess) {
+        if (!policy?.beginFullAccess || !policy.target) throw new Error('完全权限授权通道未接入，任务未启动')
+        if (setupCancelled) throw new Error('任务已停止，尚未派发操作')
+        const expected = await waitForSetup(policy.target(boundTerminalId, boundConnectionGeneration))
+        if (expected.profileId !== requestConnectionId || boundConnectionGeneration !== props.terminalConnectionGeneration || boundTerminalId !== props.terminalId) throw new Error('完全权限目标已变化')
+        const startingFullAccess = policy.beginFullAccess(boundTerminalId, boundConnectionGeneration)
+        // If stop wins the setup race after the backend has issued a ticket,
+        // release that late result instead of leaving a four-hour lease behind.
+        void startingFullAccess.then(grant => {
+          if (setupCancelled) void policy.endFullAccess?.(grant).catch(() => {})
+        }, () => {})
+        fullAccessGrant = await waitForSetup(startingFullAccess)
+      }
       if (source.beginAgentRun) {
         if (!source.agentCheckpointTarget || !source.saveAgentCheckpoint || !source.releaseAgentRun) throw new Error('任务检查点通道不完整')
         const expected = await waitForSetup(policy?.target?.(boundTerminalId, boundConnectionGeneration) ?? source.agentCheckpointTarget(boundTerminalId))
@@ -873,6 +914,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         agentReasoning: agentReasoningText.value || undefined,
         agentTimeline: snapshotTimeline(),
         agentStatus: 'error',
+        agentFullAccess: Boolean(fullAccessGrant) || undefined,
         errorKind: 'protocol',
         stopReason: undefined,
         payloadJson: JSON.stringify({
@@ -881,6 +923,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
           agentSteps: persistableAgentSteps(steps),
           agentFileChanges: fileChanges,
           agentStatus: 'error',
+          agentFullAccess: Boolean(fullAccessGrant) || undefined,
           agentReasoning: agentReasoningText.value || undefined,
           agentTimeline: snapshotTimeline(),
           errorKind: 'protocol',
@@ -895,6 +938,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       void refreshAgentCheckpoints()
       policyDisposed = true
       if (preparedIntent) void policy?.cancel(preparedIntent).catch(() => {})
+      if (fullAccessGrant) void policy?.endFullAccess?.(fullAccessGrant).catch(() => {})
       if (takeoverAcquired) {
         takeoverAcquired = false
         takeoverChange?.(boundTerminalId, false)

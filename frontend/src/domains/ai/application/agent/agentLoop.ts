@@ -27,7 +27,7 @@ import { commandInterruptionFeedback } from '../../domain/agentCommandWait'
 // 审批顺序(敏感/风险 → 自动执行 → 人工)由 classifyStep 判定,本模块只消费其结果(6.4);
 // 轮次预算与压缩策略见文档 8。
 
-export interface AgentStepClassification { risks: ScriptRiskMatch[]; sensitive: boolean; autoExec: AgentAutoExecClassification; denied?: string }
+export interface AgentStepClassification { risks: ScriptRiskMatch[]; sensitive: boolean; fullAccess?: boolean; autoExec: AgentAutoExecClassification; denied?: string }
 export interface AgentLoopDeps {
   requestRecoveryReview?(review: AgentRecoveryReview): Promise<AgentRecoveryDecision>
   confirmRecovery?(resolutions: RecoveryResolution[]): Promise<AgentRecovery>
@@ -1206,8 +1206,15 @@ export function runAgentTask(
 
     let decision: AgentApprovalDecision
     let suggestedPatterns: string[] = []
-    if (classification.sensitive || classification.risks.length > 0 || state.recovery?.phase === 'continuing') {
-      // 硬门槛在前(6.4):敏感或有风险必须人工审批,且不提供「总是允许」
+    if (state.recovery?.phase === 'continuing') {
+      const manual = await requestManualApproval(step, undefined)
+      if (manual === undefined) return 'ended'
+      decision = manual
+    } else if (classification.fullAccess) {
+      step.autoApproved = true
+      notify()
+      decision = 'execute'
+    } else if (classification.sensitive || classification.risks.length > 0) {
       const manual = await requestManualApproval(step, undefined)
       if (manual === undefined) return 'ended'
       decision = manual
