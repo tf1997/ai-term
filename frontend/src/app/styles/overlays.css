@@ -232,6 +232,10 @@
   z-index: var(--layer-modal-menu);
 }
 
+.context-menu.has-descriptions {
+  gap: 4px;
+}
+
 .context-menu > strong {
   min-width: 0;
   overflow: hidden;

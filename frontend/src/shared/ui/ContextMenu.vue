@@ -141,7 +141,7 @@ onBeforeUnmount(() => {
 
 <template>
   <teleport to="body">
-    <section ref="menu" class="context-menu" :class="{ 'context-menu-in-modal': ownerModal }" role="menu" tabindex="-1"
+    <section ref="menu" class="context-menu" :class="{ 'context-menu-in-modal': ownerModal, 'has-descriptions': items.some(item => item.disabled && item.disabledReason) }" role="menu" tabindex="-1"
       :aria-label="title || '操作菜单'" :data-menu-parent="parentId" :style="{ left: `${position.x}px`, top: `${position.y}px`, visibility: ready ? 'visible' : 'hidden' }"
       @contextmenu.prevent.stop>
       <strong v-if="title" :title="title">{{ title }}</strong>

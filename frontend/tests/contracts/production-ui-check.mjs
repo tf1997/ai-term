@@ -203,6 +203,8 @@ assert(
     contextMenu.includes('item.action()') &&
     contextMenu.indexOf('if (item.disabled) return') < contextMenu.indexOf('item.action()') &&
     contextMenu.includes('close()\n  item.action()') &&
+    contextMenu.includes("'has-descriptions': items.some(item => item.disabled && item.disabledReason)") &&
+    read('src/app/styles/overlays.css').includes('.context-menu.has-descriptions {\n  gap: 4px;') &&
     chromeSelection.includes('clearChromeSelection(event.target)') &&
     appShell.includes('closeAboutPage()'),
   'Notifications and context-menu state must own their lifecycle cleanup while menu actions, disabled items, selection handling and About shortcuts retain their existing behavior.'
@@ -3018,6 +3020,8 @@ assert(
   aiMessageItem.includes("grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'labels source actions'") &&
     aiMessageItem.includes('<div class="chat-turn-labels">') &&
     aiMessageItem.includes('<div class="chat-turn-actions">') &&
-    composerSelect.includes('.chat-config-select .composer-select-menu > [role="listbox"], .script-composer-config .composer-select-menu > [role="listbox"] { display: grid; gap: 6px;'),
-  'Assistant message metadata must keep source context on a consistent second row and model options must remain visibly separated.'
+    composerSelect.includes('.composer-select-menu [role="listbox"] { display: grid; gap: 6px;') &&
+    read('src/shared/ui/UiSelect.vue').includes(':class="{ \'has-descriptions\': options.some(option => option.description) }"') &&
+    read('src/shared/ui/UiSelect.vue').includes('.ui-select-menu.has-descriptions {\n  gap: 6px;'),
+  'Assistant message metadata must keep source context on a consistent second row and descriptive select options must remain visibly separated.'
 )

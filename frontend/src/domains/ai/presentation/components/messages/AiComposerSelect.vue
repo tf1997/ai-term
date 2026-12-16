@@ -113,7 +113,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 .composer-select-copy strong { font-weight: var(--ai-weight-medium); }
 .composer-select-heading { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 2px 8px 4px; font-size: var(--ai-font-ui); font-weight: var(--ai-weight-medium); color: var(--chat-muted, var(--text-secondary)); line-height: var(--ai-leading-ui); }
 .composer-select-heading > span { min-width: 0; }
-.chat-config-select .composer-select-menu > [role="listbox"], .script-composer-config .composer-select-menu > [role="listbox"] { display: grid; gap: 6px; }
+.composer-select-menu [role="listbox"] { display: grid; gap: 6px; }
 .composer-select-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--chat-text, var(--text-primary)); text-align: left; cursor: pointer; }
 .is-compact .composer-select-option { height: auto; min-height: 32px; gap: 8px; padding: 6px 8px; white-space: normal; }
 .composer-select-option:hover, .composer-select-option:focus-visible { background: var(--chat-hover, var(--bg-hover)); outline: none; }

@@ -668,9 +668,10 @@ try {
   const menuBounds = await evaluate(`(() => {
     const menu = document.querySelector('.composer-select-menu').getBoundingClientRect();
     const panel = document.querySelector('.assistant-panel').getBoundingClientRect();
-    return { left: menu.left >= panel.left, right: menu.right <= panel.right, top: menu.top >= panel.top };
+    const list = document.querySelector('.chat-terminal-context [role="listbox"]');
+    return { left: menu.left >= panel.left, right: menu.right <= panel.right, top: menu.top >= panel.top, optionGap: getComputedStyle(list).rowGap };
   })()`)
-  assert.deepEqual(menuBounds, { left: true, right: true, top: true })
+  assert.deepEqual(menuBounds, { left: true, right: true, top: true, optionGap: '6px' })
   await evaluate(`(() => {
     const config = aiFixture.state.props.config;
     aiFixture.state.props.configs = [config, { ...config, id: 'backup-config', model: 'alternative-model' }];

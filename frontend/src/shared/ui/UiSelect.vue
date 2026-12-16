@@ -176,6 +176,7 @@ onBeforeUnmount(() => {
       v-if="open"
       ref="menu"
       class="ui-select-menu"
+      :class="{ 'has-descriptions': options.some(option => option.description) }"
       :style="menuStyle"
       role="listbox"
       :aria-label="ariaLabel"
@@ -264,7 +265,7 @@ onBeforeUnmount(() => {
   z-index: 2350;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   padding: 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -273,6 +274,10 @@ onBeforeUnmount(() => {
   background: var(--bg-elevated, var(--workbench-panel-strong));
   color: var(--text-primary, var(--workbench-text));
   box-shadow: var(--shadow-popover);
+}
+
+.ui-select-menu.has-descriptions {
+  gap: 6px;
 }
 
 .ui-select-option {
