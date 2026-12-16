@@ -48,14 +48,16 @@ pub fn run() {
         terminal_session_active, terminal_write, touch_agent_command_allowlist_entry,
     };
     use app::file_tools::{
-        approve_agent_file_edit, approve_agent_file_operation, cancel_agent_file_operation,
-        dispatch_agent_file_edit, dispatch_agent_file_operation, finish_agent_file_inspection,
-        finish_agent_terminal_file, finish_agent_terminal_file_edit, get_agent_file_change,
-        list_agent_file_changes, prepare_agent_file_edit, prepare_agent_file_inspection,
-        prepare_agent_file_restore,
+        approve_agent_file_edit, approve_agent_file_operation,
+        authorize_agent_file_edit_full_access, authorize_agent_file_operation_full_access,
+        cancel_agent_file_operation, dispatch_agent_file_edit, dispatch_agent_file_operation,
+        finish_agent_file_inspection, finish_agent_terminal_file, finish_agent_terminal_file_edit,
+        get_agent_file_change, list_agent_file_changes, prepare_agent_file_edit,
+        prepare_agent_file_inspection, prepare_agent_file_restore,
     };
     use app::ssh_tasks::{
-        approve_ssh_task, prepare_ssh_task, read_ssh_task, start_ssh_task, stop_observing_ssh_task,
+        approve_ssh_task, prepare_agent_full_access_ssh_task, prepare_ssh_task, read_ssh_task,
+        start_ssh_task, stop_observing_ssh_task,
     };
     use app::state::AppState;
     use app::window_chrome::{configure_main_window, sync_window_theme};
@@ -93,6 +95,7 @@ pub fn run() {
             release_agent_run,
             list_agent_checkpoints,
             prepare_ssh_task,
+            prepare_agent_full_access_ssh_task,
             approve_ssh_task,
             start_ssh_task,
             read_ssh_task,
@@ -100,12 +103,14 @@ pub fn run() {
             prepare_agent_file_inspection,
             finish_agent_file_inspection,
             approve_agent_file_operation,
+            authorize_agent_file_operation_full_access,
             dispatch_agent_file_operation,
             finish_agent_terminal_file,
             cancel_agent_file_operation,
             prepare_agent_file_edit,
             prepare_agent_file_restore,
             approve_agent_file_edit,
+            authorize_agent_file_edit_full_access,
             dispatch_agent_file_edit,
             finish_agent_terminal_file_edit,
             get_agent_file_change,

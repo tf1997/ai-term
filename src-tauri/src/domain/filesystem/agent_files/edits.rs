@@ -174,6 +174,7 @@ struct Pending {
     proposal: FileEditProposal,
     baseline: Baseline,
     approved: bool,
+    full_access_ticket: Option<String>,
     created: Instant,
 }
 /// Private fields and no Deserialize: only consuming a reviewed proposal can
@@ -484,6 +485,7 @@ impl FileEditStore {
                 proposal: proposal.clone(),
                 baseline,
                 approved: false,
+                full_access_ticket: None,
                 created: Instant::now(),
             },
         );
@@ -506,15 +508,53 @@ impl FileEditStore {
         pending.approved = true;
         Ok(())
     }
+    pub fn authorize_full_access(
+        &mut self,
+        reference: &FileOperationReference,
+        target: &ExecutionTarget,
+        review_hash: &str,
+        ticket: &str,
+    ) -> FileResult<()> {
+        self.prune();
+        let pending = self.pending.get_mut(&reference.id).ok_or_else(stale)?;
+        if reference != &pending.proposal.reference
+            || &reference.target != target
+            || review_hash != pending.proposal.review_hash
+        {
+            return Err(stale());
+        }
+        pending.approved = true;
+        pending.full_access_ticket = Some(ticket.to_owned());
+        Ok(())
+    }
+    pub fn revoke_full_access_ticket(&mut self, ticket: &str) {
+        self.pending
+            .retain(|_, pending| pending.full_access_ticket.as_deref() != Some(ticket));
+    }
     pub fn consume(
         &mut self,
         reference: &FileOperationReference,
         target: &ExecutionTarget,
     ) -> FileResult<FileEditDispatch> {
+        self.consume_with_access(reference, target, None)
+    }
+    pub fn consume_with_access(
+        &mut self,
+        reference: &FileOperationReference,
+        target: &ExecutionTarget,
+        active_ticket: Option<&str>,
+    ) -> FileResult<FileEditDispatch> {
         self.prune();
         let pending = self.pending.get(&reference.id).ok_or_else(stale)?;
         if reference != &pending.proposal.reference || &reference.target != target {
             return Err(stale());
+        }
+        if pending
+            .full_access_ticket
+            .as_deref()
+            .is_some_and(|ticket| Some(ticket) != active_ticket)
+        {
+            return Err(invalid("完全权限已撤销或过期，请重新确认"));
         }
         if !pending.approved {
             return Err(invalid("文件修改尚未获本次差异审批"));

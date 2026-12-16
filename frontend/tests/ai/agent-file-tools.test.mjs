@@ -17,6 +17,7 @@ function dependencies(overrides = {}) {
     callModel: async history => { turns.push(structuredClone(history)); return response(model++ === 0 ? [call()] : []) },
     startCommand: () => { throw Error('file tool entered shell executor') }, classifyStep: () => { throw Error('file tool entered shell analysis') },
     prepareFile: async () => { events.push('prepare'); return operation }, approveFile: async () => { events.push('approve') },
+    authorizeFileFullAccess: async () => { events.push('approve') },
     executeFile: async () => { events.push('read'); return result }, cancelFile: async () => { events.push('cancel') },
     requestApproval: async () => { events.push('review'); return 'execute' }, requestTimeoutDecision: async () => 'stop', onAllowPattern: () => { throw Error('file tool added shell grant') }, onStateChange() {}, ...overrides
   } }
@@ -38,6 +39,13 @@ test('sensitive file reads require exact review, can be skipped and never grant 
     assert.equal(state.steps[0].status, decision === 'skip' ? 'skipped' : 'completed')
     assert.deepEqual(f.events, decision === 'skip' ? ['review', 'cancel'] : ['review', 'approve', 'read', 'cancel'])
   }
+})
+test('full-access task executes sensitive file reads without user review', async () => {
+  const f = dependencies({ prepareFile: async () => ({ ...operation, sensitive: true }), requestApproval: async () => { f.events.push('review'); return 'stop' } })
+  const state = await runAgentTask('read', f.deps, { fullAccess: true }).done
+  assert.equal(state.status, 'done')
+  assert.equal(state.steps[0].autoApproved, true)
+  assert.deepEqual(f.events, ['approve', 'read', 'cancel'])
 })
 test('stop cancels a late prepared file operation without reading it', async () => {
   let release; const pending = new Promise(resolve => { release = resolve })

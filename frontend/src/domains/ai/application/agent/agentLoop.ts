@@ -34,14 +34,18 @@ export interface AgentLoopDeps {
   checkpoint?(state: AgentRunState, boundary: AgentCheckpointBoundary, stepId?: string): Promise<void>
   prepareFileEdit?(request: FileEditRequest | FileRestoreRequest, signal: { readonly cancelled: boolean }): Promise<FileEditProposal>
   approveFileEdit?(proposal: FileEditProposal): Promise<void>
+  authorizeFileEditFullAccess?(proposal: FileEditProposal): Promise<void>
   executeFileEdit?(proposal: FileEditProposal, signal: { readonly cancelled: boolean }): Promise<FileChangeRecord>
   cancelFileEdit?(proposal: FileEditProposal): Promise<unknown>
   prepareSshTask?(request: SshTaskRequest): Promise<SshTaskIntent>
+  prepareFullAccessSshTask?(request: SshTaskRequest): Promise<SshTaskIntent>
   approveSshTask?(intent: SshTaskIntent): Promise<void>
   startSshTask?(intent: SshTaskIntent, update: (snapshot: SshTaskSnapshot) => void): Promise<SshTaskHandle>
+  startFullAccessSshTask?(intent: SshTaskIntent, update: (snapshot: SshTaskSnapshot) => void): Promise<SshTaskHandle>
   cancelSshTask?(intent: SshTaskIntent): Promise<unknown>
   prepareFile?(request: FileToolRequest, signal: { readonly cancelled: boolean }): Promise<FileOperation>
   approveFile?(operation: FileOperation): Promise<void>
+  authorizeFileFullAccess?(operation: FileOperation): Promise<void>
   executeFile?(operation: FileOperation, signal: { readonly cancelled: boolean }): Promise<FileToolResponse>
   cancelFile?(operation: FileOperation): Promise<unknown>
   /** 请求模型一轮决策;stop() 后 signal.cancelled 变 true,实现方应尽快返回(结果会被丢弃)。 */
@@ -66,6 +70,7 @@ export interface AgentLoopDeps {
 }
 
 export interface AgentLoopOptions {
+  fullAccess?: boolean
   recovery?: AgentRecovery
   resolvedEffects?: RecoveryResolution[]
   restoreChange?: { id: string; path: string }
@@ -337,6 +342,7 @@ export function runAgentTask(
   void goal
 
   const commandTimeoutMs = options.commandTimeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS
+  const fullAccess = options.fullAccess === true && !options.recovery && !options.retryStep && !options.restoreChange
   const maxTurnChars = options.maxTurnChars ?? DEFAULT_MAX_TURN_CHARS
   const outputSampleIntervalMs = options.outputSampleIntervalMs ?? DEFAULT_OUTPUT_SAMPLE_INTERVAL_MS
   let modelTurns = 0, toolCalls = 0
@@ -876,7 +882,7 @@ export function runAgentTask(
       operation = prepared.value; activeFileOperation = operation
       step.sensitive = operation.sensitive; step.fileProvider = operation.provider; step.fileResolvedPath = operation.resolvedPath; step.fileRevision = operation.revision
       notify()
-      if (operation.sensitive) {
+      if (operation.sensitive && !fullAccess) {
         const decision = await requestManualApproval(step, undefined)
         if (decision === undefined) return 'ended'
         if (decision === 'stop') { finishStopped(); return 'ended' }
@@ -889,7 +895,15 @@ export function runAgentTask(
         const approved = await raceWithStop(deps.approveFile(operation))
         if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
         if (approved.kind === 'error') return fail(approved.error)
-      } else { step.autoApproved = true }
+      } else {
+        step.autoApproved = true
+        if (fullAccess && operation.sensitive) {
+          if (!deps.authorizeFileFullAccess) return fail({ kind: 'sensitive-path', message: '文件完全权限授权通道尚未接入' })
+          const approved = await raceWithStop(deps.authorizeFileFullAccess(operation))
+          if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
+          if (approved.kind === 'error') return fail(approved.error)
+        }
+      }
       step.status = 'running'; step.executionPhase = 'running'; step.startedAt = Date.now(); setStatus('executing'); notify()
       if (!await checkpoint('before-dispatch', step)) return 'ended'
       const result = await raceWithStop(deps.executeFile(operation, signal))
@@ -939,7 +953,7 @@ export function runAgentTask(
       return 'continue'
     }
     try {
-      if (!deps.prepareFileEdit || !deps.approveFileEdit || !deps.executeFileEdit) return fail({ kind: 'unavailable', message: '文件编辑通道尚未接入' })
+      if (!deps.prepareFileEdit || !deps.executeFileEdit || (fullAccess ? !deps.authorizeFileEditFullAccess : !deps.approveFileEdit)) return fail({ kind: 'unavailable', message: '文件编辑通道尚未接入' })
       for (current = 0; current < parsed.files.length; current++) {
         const prepared = await raceWithStop(deps.prepareFileEdit(parsed.files[current], signal).then(value => {
           if (stopRequested) void deps.cancelFileEdit?.(value).catch(() => {})
@@ -956,16 +970,24 @@ export function runAgentTask(
         notify()
       }
       current = 0
-      const decision = await requestManualApproval(step, undefined)
-      if (decision === undefined) return 'ended'
-      if (decision === 'stop') { for (const item of items) item.status = 'not-started'; finishStopped(); return 'ended' }
-      if (decision === 'skip') { for (const item of items) item.status = 'skipped'; step.status = 'skipped'; notify(); report(); return 'continue' }
-      // All proposals must receive their own exact backend approval before the
-      // first write. No allowlist or persisted approval can authorize this path.
-      for (current = 0; current < proposals.length; current++) {
-        const approved = await raceWithStop(deps.approveFileEdit(proposals[current]))
-        if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
-        if (approved.kind === 'error') return fail(approved.error)
+      if (fullAccess) {
+        step.autoApproved = true
+        for (current = 0; current < proposals.length; current++) {
+          if (!deps.authorizeFileEditFullAccess) return fail({ kind: 'unavailable', message: '文件完全权限授权通道尚未接入' })
+          const approved = await raceWithStop(deps.authorizeFileEditFullAccess(proposals[current]))
+          if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
+          if (approved.kind === 'error') return fail(approved.error)
+        }
+      } else {
+        const decision = await requestManualApproval(step, undefined)
+        if (decision === undefined) return 'ended'
+        if (decision === 'stop') { for (const item of items) item.status = 'not-started'; finishStopped(); return 'ended' }
+        if (decision === 'skip') { for (const item of items) item.status = 'skipped'; step.status = 'skipped'; notify(); report(); return 'continue' }
+        for (current = 0; current < proposals.length; current++) {
+          const approved = await raceWithStop(deps.approveFileEdit!(proposals[current]))
+          if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
+          if (approved.kind === 'error') return fail(approved.error)
+        }
       }
       for (const item of items) item.status = 'not-started'
       step.status = 'running'; step.executionPhase = 'dispatching'; step.startedAt = Date.now(); setStatus('executing')
@@ -1012,8 +1034,10 @@ export function runAgentTask(
     state.steps.push(step); notify()
     let intent: SshTaskIntent | undefined
     try {
-      if (!deps.prepareSshTask || !deps.approveSshTask || !deps.startSshTask) throw new Error('当前连接不支持独立 SSH 任务')
-      const prepared = await raceWithStop(deps.prepareSshTask(parsed.request).then(value => {
+      const prepareSsh = fullAccess ? deps.prepareFullAccessSshTask : deps.prepareSshTask
+      const startSsh = fullAccess ? deps.startFullAccessSshTask : deps.startSshTask
+      if (!prepareSsh || !startSsh || (!fullAccess && !deps.approveSshTask)) throw new Error('当前连接不支持独立 SSH 任务')
+      const prepared = await raceWithStop(prepareSsh(parsed.request).then(value => {
         if (stopRequested) void deps.cancelSshTask?.(value).catch(() => {})
         return value
       }))
@@ -1022,17 +1046,22 @@ export function runAgentTask(
       intent = prepared.value; activeSshIntent = intent
       step.sshTarget = intent.target; step.sshEnvironment = intent.effectiveEnvironment
       step.risks = commandPolicyRisks({ source: intent.request.command, analysis: intent.analysis }); notify()
+      if (fullAccess && !intent.fullAccess) throw new Error('独立任务未绑定完全权限授权')
       if (intent.analysis.decision === 'deny') throw new Error('独立任务被后端策略阻止')
-      const decision = await requestManualApproval(step, undefined)
-      if (decision === undefined) return 'ended'
-      if (decision === 'stop') { finishStopped(); return 'ended' }
-      if (decision === 'skip') {
-        step.status = 'skipped'; notify()
-        turns.push({ kind: 'toolResult', toolCallId: toolCall.id, content: JSON.stringify({ status: 'skipped_by_user' }) }); return 'continue'
+      if (fullAccess) {
+        step.autoApproved = true
+      } else {
+        const decision = await requestManualApproval(step, undefined)
+        if (decision === undefined) return 'ended'
+        if (decision === 'stop') { finishStopped(); return 'ended' }
+        if (decision === 'skip') {
+          step.status = 'skipped'; notify()
+          turns.push({ kind: 'toolResult', toolCallId: toolCall.id, content: JSON.stringify({ status: 'skipped_by_user' }) }); return 'continue'
+        }
+        const approved = await raceWithStop(deps.approveSshTask!(intent))
+        if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
+        if (approved.kind === 'error') throw approved.error
       }
-      const approved = await raceWithStop(deps.approveSshTask(intent))
-      if (approved.kind === 'stopped') { finishStopped(); return 'ended' }
-      if (approved.kind === 'error') throw approved.error
       step.status = 'running'; step.executionPhase = 'dispatching'; step.startedAt = Date.now(); setStatus('executing'); notify()
       if (!await checkpoint('before-dispatch', step)) return 'ended'
       const update = (snapshot: SshTaskSnapshot) => {
@@ -1041,7 +1070,7 @@ export function runAgentTask(
         if (snapshot.status === 'running') step.executionPhase = 'running'
         notify()
       }
-      const starting = deps.startSshTask(intent, update)
+      const starting = startSsh(intent, update)
       const started = await raceWithStop(starting)
       if (started.kind === 'stopped') { starting.then(handle => handle.cancel()).catch(() => {}); finishStopped('已停止观察；独立任务可能仍在远端运行。'); return 'ended' }
       if (started.kind === 'error') { step.executionPhase = 'not-started'; throw started.error }

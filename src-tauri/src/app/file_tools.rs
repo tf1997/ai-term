@@ -34,6 +34,23 @@ pub async fn approve_agent_file_operation(
         .await
 }
 #[tauri::command]
+pub async fn authorize_agent_file_operation_full_access(
+    reference: FileOperationReference,
+    reviewed_path: String,
+    reviewed_revision: String,
+    ticket: String,
+    state: State<'_, AppState>,
+) -> Result<(), FileError> {
+    state
+        .authorize_agent_file_operation_full_access(
+            &reference,
+            &reviewed_path,
+            &reviewed_revision,
+            &ticket,
+        )
+        .await
+}
+#[tauri::command]
 pub async fn dispatch_agent_file_operation(
     reference: FileOperationReference,
     state: State<'_, AppState>,
@@ -82,6 +99,17 @@ pub async fn approve_agent_file_edit(
     state: State<'_, AppState>,
 ) -> Result<(), FileError> {
     state.approve_agent_file_edit(reference, review_hash).await
+}
+#[tauri::command]
+pub async fn authorize_agent_file_edit_full_access(
+    reference: FileOperationReference,
+    review_hash: String,
+    ticket: String,
+    state: State<'_, AppState>,
+) -> Result<(), FileError> {
+    state
+        .authorize_agent_file_edit_full_access(reference, review_hash, &ticket)
+        .await
 }
 #[tauri::command]
 pub async fn dispatch_agent_file_edit(

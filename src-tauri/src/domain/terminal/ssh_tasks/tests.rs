@@ -124,6 +124,43 @@ fn independent_scope_requires_exact_single_use_review_and_profile_binding() {
 }
 
 #[test]
+fn full_access_ssh_ticket_replaces_review_but_remains_bound_and_single_use() {
+    let profile = profile();
+    let target = ExecutionTarget::new("test-session".into(), profile.id.clone());
+    let mut request = request();
+    request.command = "rm -rf /".into();
+    let intent =
+        SshTaskStore::prepare_with_access(request, target.clone(), profile.clone(), true).unwrap();
+    assert_eq!(intent.analysis.decision, Decision::Ask);
+    assert!(intent.full_access);
+    let mut store = SshTaskStore::default();
+    store
+        .insert_with_access(intent.clone(), profile.clone(), &target, Some("lease"))
+        .unwrap();
+    assert!(store
+        .consume_with_access(&intent.reference, &target, &profile, None)
+        .is_err());
+    assert!(store
+        .consume_with_access(&intent.reference, &target, &profile, Some("other"))
+        .is_err());
+    store
+        .consume_with_access(&intent.reference, &target, &profile, Some("lease"))
+        .unwrap();
+    assert!(store
+        .consume_with_access(&intent.reference, &target, &profile, Some("lease"))
+        .is_err());
+
+    let mut revoked = SshTaskStore::default();
+    revoked
+        .insert_with_access(intent.clone(), profile.clone(), &target, Some("lease"))
+        .unwrap();
+    revoked.revoke_full_access_ticket("lease");
+    assert!(revoked
+        .consume_with_access(&intent.reference, &target, &profile, Some("lease"))
+        .is_err());
+}
+
+#[test]
 fn request_bounds_menu_routes_and_arbitrary_flags_are_rejected() {
     let mut value = request();
     value.working_directory = ".".into();

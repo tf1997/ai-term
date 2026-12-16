@@ -157,6 +157,7 @@ const { replyToAgentTask, startAgentRecovery, agentPendingRecovery, agentRecover
     if (enabled) fullAccessNextRun.value = false
     return enabled ? true : false
   },
+  clearFullAccessSelection,
   selectedTerminalContext: () => selectedTerminalContext.value,
   terminalContextMode: () => terminalContextMode.value,
   scrollMessagesToLatest, closeAiCommandRiskConfirm

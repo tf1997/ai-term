@@ -60,6 +60,7 @@ export function createAgentFileToolService(deps: Dependencies, api = fileToolApi
       } finally { if ((!completed || signal.cancelled) && reference) void api.cancel(reference).catch(() => {}) }
     },
     approve: operation => api.approve(operation),
+    approveFullAccess: (operation, grant) => api.approveFullAccess(operation, grant),
     async execute(terminalId, generation, operation, signal) {
       const reference = operation.reference
       try {

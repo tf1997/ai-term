@@ -52,6 +52,11 @@ pub(super) struct SessionFileState {
     active: HashMap<String, Weak<AtomicBool>>,
 }
 impl SessionFileState {
+    pub(super) fn revoke_full_access_ticket(&mut self, ticket: &str) {
+        self.operations.revoke_full_access_ticket(ticket);
+        self.edits.revoke_full_access_ticket(ticket);
+    }
+
     pub(super) fn invalidate(&mut self) {
         for token in self.active.values().filter_map(Weak::upgrade) {
             token.store(true, Ordering::SeqCst);
@@ -126,6 +131,14 @@ fn file_session<'a>(
         ));
     }
     Ok(record)
+}
+pub(super) fn active_full_access_ticket(record: &SessionRecord, ticket: &str) -> bool {
+    record.agent_full_access.as_ref().is_some_and(|lease| {
+        lease.ticket == ticket
+            && lease.expires > Instant::now()
+            && lease.session_instance == record.execution_target.session_instance
+            && lease.route_version == record.execution_target.route_version
+    })
 }
 fn unavailable(error: impl std::fmt::Display) -> FileError {
     FileError::new(FileErrorKind::Unavailable, error.to_string())
@@ -387,6 +400,27 @@ impl AppState {
         )
     }
 
+    pub async fn authorize_agent_file_operation_full_access(
+        &self,
+        reference: &FileOperationReference,
+        reviewed_path: &str,
+        reviewed_revision: &str,
+        ticket: &str,
+    ) -> FileResult<()> {
+        let mut sessions = self.sessions.lock().await;
+        let record = file_session(&mut sessions, &reference.target)?;
+        if !active_full_access_ticket(record, ticket) {
+            return Err(unavailable("完全权限已撤销或过期，请重新确认"));
+        }
+        record.files.operations.authorize_full_access(
+            reference,
+            &record.execution_target,
+            reviewed_path,
+            reviewed_revision,
+            ticket,
+        )
+    }
+
     pub async fn dispatch_agent_file_operation(
         &self,
         reference: FileOperationReference,
@@ -398,10 +432,17 @@ impl AppState {
             let mut sessions = self.sessions.lock().await;
             let record = file_session(&mut sessions, &reference.target)?;
             FileError::cancelled(Some(&registration.token))?;
-            let dispatch = record
-                .files
-                .operations
-                .consume(&reference, &record.execution_target)?;
+            let active_ticket = record.agent_full_access.as_ref().and_then(|lease| {
+                (lease.expires > Instant::now()
+                    && lease.session_instance == record.execution_target.session_instance
+                    && lease.route_version == record.execution_target.route_version)
+                    .then_some(lease.ticket.as_str())
+            });
+            let dispatch = record.files.operations.consume_with_access(
+                &reference,
+                &record.execution_target,
+                active_ticket,
+            )?;
             let route = record
                 .files
                 .routes

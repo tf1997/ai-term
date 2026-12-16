@@ -14,6 +14,7 @@ function fixture(overrides = {}, count = 3) {
     startCommand: () => { throw Error('edit entered general shell executor') }, classifyStep: () => { throw Error('edit entered command allowlist') },
     prepareFileEdit: async request => { const n = Number(request.baselineId.slice(-12)); events.push(`prepare-${n}`); return proposal(n) },
     approveFileEdit: async p => { events.push(`approve-${p.path}`) },
+    authorizeFileEditFullAccess: async p => { events.push(`approve-${p.path}`) },
     executeFileEdit: async p => { events.push(`write-${p.path}`); return record(p) },
     cancelFileEdit: async p => { events.push(`cancel-${p.path}`) },
     requestApproval: async p => { events.push('review'); assert.equal(p.command, ''); assert.equal(p.fileEdits.length, count); assert.equal(p.suggestedPatterns, undefined); return 'execute' },
@@ -29,6 +30,14 @@ test('whole batch is reviewed before any write and exact backend proposals execu
   assert.equal(state.steps[0].fileEdits[0].view.reference, undefined)
   const result = JSON.parse(f.turns[1].find(turn => turn.kind === 'toolResult').content)
   assert.equal(result.status, 'applied'); assert.equal(result.files[0].changeId, id(101)); assert.equal(result.files[0].before, undefined)
+})
+test('full-access task applies a file batch without user review', async () => {
+  const f = fixture({ requestApproval: async () => { f.events.push('review'); return 'stop' } })
+  const state = await runAgentTask('edit', f.deps, { fullAccess: true }).done
+  assert.equal(state.status, 'done')
+  assert.equal(state.steps[0].autoApproved, true)
+  assert.ok(!f.events.includes('review'))
+  assert.deepEqual(f.events.filter(event => /^(approve|write)-/.test(event)).length, 6)
 })
 test('skipped diff grants nothing and does not dispatch any file', async () => {
   const f = fixture({ requestApproval: async () => 'skip' }); const state = await runAgentTask('edit', f.deps).done

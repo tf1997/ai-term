@@ -55,6 +55,7 @@ export function createAgentFileEditService(deps: Dependencies, api = fileEditApi
       return prepared(signal, api.prepareRestore(target, request))
     },
     approve: proposal => bounded(api.approve(proposal)),
+    approveFullAccess: (proposal, grant) => bounded(api.approveFullAccess(proposal, grant)),
     async execute(terminalId, generation, proposal, signal) {
       if (signal.cancelled) throw cancelled()
       try {

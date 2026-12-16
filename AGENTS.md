@@ -7,7 +7,7 @@ This document is the authoritative reference for architecture boundaries, UI des
 ## 1. Product Positioning & Core Principles
 
 - **SSH-first desktop workbench**: The live terminal is always the primary surface and source of truth. Connections, SFTP, command history, scripts, and AI support the operator without turning the app into a chat-first wrapper or bloated dashboard.
-- **Explicit user control & reviewable safety**: Never bypass command policy, auto-execute unapproved side-effectful commands, silently kill running commands, or hide exact command text/targets/risks.
+- **Explicit user control & reviewable safety**: Default mode retains command policy and per-operation approvals. A user may explicitly authorize Full Access for one new Agent task after the risk warning; that task runs terminal commands, file tools, and independent SSH tasks without further policy approval. Keep backend target binding, expiring authorization, transport validation, file-version checks, and execution records in both modes. Never silently kill running commands or hide exact operation text/targets/results.
 - **Direct, calm, technically credible tone**: High information density without clutter; readable under operational pressure across macOS, Windows, and Linux.
 
 ---

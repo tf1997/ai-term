@@ -34,6 +34,7 @@ interface AgentSessionOptions {
   canSendMessage: () => boolean
   composerBusy: () => boolean
   fullAccessConfirmation?: () => Promise<boolean | null>
+  clearFullAccessSelection?: () => void
   selectedTerminalContext: () => TerminalSelectionEvent | undefined
   terminalContextMode?: () => TerminalContextMode
   scrollMessagesToLatest: () => void
@@ -360,6 +361,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
   }
   async function startAgentRecovery(checkpoint: AgentCheckpoint, replyText?: string, confirmedPlanItemIds: string[] = []) {
     if (!source.recoverAgentRun || !source.confirmAgentRecovery || !canSendMessage() || composerBusy() || checkpoint.target.profileId !== props.connectionId || checkpoint.workspaceSessionId !== props.workspaceSessionId) return
+    options.clearFullAccessSelection?.()
     const target = currentAgentTarget()
     const prepared = await prepareAgentAction(target)
     if (prepared.cancelled) return
@@ -397,11 +399,12 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         if (!agentTargetIsCurrent(target)) return
         const waiting = interruptedAgentRuns.value.find(run => run.messageId === last.id && run.state.status === 'waiting-input')
         if (!waiting) { agentModeNotice.value = '未能取得等待回复的原任务记录，请重新载入后继续'; return }
+        options.clearFullAccessSelection?.()
         return replyToAgentTask(waiting, text)
       }
     }
-    if (!restoreChange && props.fullAccessConfirmation) {
-      const fullAccess = await props.fullAccessConfirmation()
+    if (!restoreChange && options.fullAccessConfirmation) {
+      const fullAccess = await options.fullAccessConfirmation()
       if (!agentTargetIsCurrent(target)) return
       if (fullAccess === null) return
       await beginAgentTaskWithAccess(text, target, restoreChange, fullAccess)
@@ -412,6 +415,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
 
   async function beginAgentTaskWithAccess(text: string, target: AgentPreparationTarget, restoreChange: { id: string; path: string } | undefined, fullAccess: boolean) {
     if (!agentTargetIsCurrent(target) || composerBusy()) return
+    if (restoreChange) options.clearFullAccessSelection?.()
     const selectedContext = restoreChange ? undefined : selectedTerminalContext()
     const prepared = await prepareAgentAction(target)
     if (prepared.cancelled) return
@@ -487,6 +491,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
     const terminalContext = resolveTerminalContext(
       options.terminalContextMode?.() ?? 'auto', props.terminalSnapshot, aiCommandHistory(), selectedContext
     )
+    const taskFullAccess = Boolean(fullAccess && !retryStep && !resumeCheckpoint && !reply && !restoreChange)
     const runSnapshot = createAgentRunSnapshot({
       config: props.config,
       apiKey: props.config.apiKey?.trim() || props.apiKey.trim(),
@@ -497,7 +502,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       allowlistPatterns: props.agentAllowlistPatterns ?? [],
       builtinReadonlyEnabled: props.agentBuiltinReadonlyEnabled ?? false
     })
-    const taskFullAccess = Boolean(fullAccess && !retryStep && !resumeCheckpoint && !reply && !restoreChange)
+    let fullAccessForModel = false
     const {
       config: requestConfig,
       apiKey,
@@ -601,14 +606,30 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       },
       prepareFileEdit: edits ? (request, signal) => 'changeId' in request ? edits.prepareRestore(boundTerminalId, boundConnectionGeneration, request, signal) : edits.prepare(boundTerminalId, boundConnectionGeneration, request, signal) : undefined,
       approveFileEdit: edits ? proposal => edits.approve(proposal) : undefined,
+      authorizeFileEditFullAccess: edits?.approveFullAccess && taskFullAccess ? proposal => {
+        if (!fullAccessGrant || policyDisposed) throw new Error('文件完全权限授权已失效')
+        return edits.approveFullAccess!(proposal, fullAccessGrant)
+      } : undefined,
       executeFileEdit: edits ? (proposal, signal) => edits.execute(boundTerminalId, boundConnectionGeneration, proposal, signal) : undefined,
       cancelFileEdit: edits ? proposal => edits.cancel(proposal) : undefined,
       prepareSshTask: ssh ? request => ssh.prepare(boundTerminalId, boundConnectionGeneration, request) : undefined,
+      prepareFullAccessSshTask: ssh?.prepareFullAccess && taskFullAccess ? request => {
+        if (!fullAccessGrant || policyDisposed) throw new Error('独立 SSH 完全权限授权已失效')
+        return ssh.prepareFullAccess!(boundTerminalId, boundConnectionGeneration, request, fullAccessGrant)
+      } : undefined,
       approveSshTask: ssh ? intent => ssh.approve(intent) : undefined,
       startSshTask: ssh ? (intent, update) => ssh.start(boundTerminalId, boundConnectionGeneration, intent, update) : undefined,
+      startFullAccessSshTask: ssh && taskFullAccess ? (intent, update) => {
+        if (!fullAccessGrant || policyDisposed) throw new Error('独立 SSH 完全权限授权已失效')
+        return ssh.start(boundTerminalId, boundConnectionGeneration, intent, update, fullAccessGrant)
+      } : undefined,
       cancelSshTask: ssh ? intent => ssh.cancel(intent) : undefined,
       prepareFile: files ? (request, signal) => files.prepare(boundTerminalId, boundConnectionGeneration, request, signal) : undefined,
       approveFile: files ? operation => files.approve(operation) : undefined,
+      authorizeFileFullAccess: files?.approveFullAccess && taskFullAccess ? operation => {
+        if (!fullAccessGrant || policyDisposed) throw new Error('文件完全权限授权已失效')
+        return files.approveFullAccess!(operation, fullAccessGrant)
+      } : undefined,
       executeFile: files ? (operation, signal) => files.execute(boundTerminalId, boundConnectionGeneration, operation, signal) : undefined,
       cancelFile: files ? operation => files.cancel(operation) : undefined,
       callModel: async (turns, signal, taskContext) => {
@@ -661,6 +682,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
           if (signal.cancelled || boundTerminalId !== props.terminalId || boundConnectionGeneration !== props.terminalConnectionGeneration || requestConnectionId !== props.connectionId || requestWorkspaceSessionId !== props.workspaceSessionId) throw new Error('任务已停止或目标已变化')
           const response = await aiAgentTurnStream(requestId, {
             hostKnowledgeContext,
+            fullAccess: taskFullAccess,
             config: requestConfig,
             apiKey,
             goal,
@@ -837,6 +859,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
           if (setupCancelled) void policy.endFullAccess?.(grant).catch(() => {})
         }, () => {})
         fullAccessGrant = await waitForSetup(startingFullAccess)
+        fullAccessForModel = true
       }
       if (source.beginAgentRun) {
         if (!source.agentCheckpointTarget || !source.saveAgentCheckpoint || !source.releaseAgentRun) throw new Error('任务检查点通道不完整')
@@ -873,6 +896,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
         restoreChange,
         initialPlan: assistantMessage.agentPlan ? JSON.parse(JSON.stringify(assistantMessage.agentPlan)) : undefined,
         initialVerifications: assistantMessage.agentVerifications ? JSON.parse(JSON.stringify(assistantMessage.agentVerifications)) : undefined,
+        fullAccess: fullAccessForModel,
         commandTimeoutMs: props.agentCommandTimeoutMs,
         initialFileChanges: normalizeAgentFileChanges(assistantMessage.agentFileChanges),
         initialSteps: assistantMessage.agentSteps
@@ -934,11 +958,11 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       emit('updateMessage', finishAnswerMessage(createAiStreamErrorMessage(failedMessage, detail, agentStreamText.value)))
       emit('aiError', detail)
     } finally {
-      if (journal) await journal.release().catch(error => { agentModeNotice.value = `检查点所有权释放失败：${formatAiError(error)}` })
-      void refreshAgentCheckpoints()
       policyDisposed = true
       if (preparedIntent) void policy?.cancel(preparedIntent).catch(() => {})
-      if (fullAccessGrant) void policy?.endFullAccess?.(fullAccessGrant).catch(() => {})
+      if (fullAccessGrant) await policy?.endFullAccess?.(fullAccessGrant).catch(error => { agentModeNotice.value = `完全权限撤销失败：${formatAiError(error)}` })
+      if (journal) await journal.release().catch(error => { agentModeNotice.value = `检查点所有权释放失败：${formatAiError(error)}` })
+      void refreshAgentCheckpoints()
       if (takeoverAcquired) {
         takeoverAcquired = false
         takeoverChange?.(boundTerminalId, false)

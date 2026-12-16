@@ -13,8 +13,10 @@ function fixture(overrides = {}) {
     callModel: async history => { turns.push(structuredClone(history)); return response(model++ ? [] : [call]) },
     startCommand() { throw Error('independent SSH task reached PTY') }, classifyStep() { throw Error('independent SSH task reached PTY policy') },
     prepareSshTask: async () => { events.push('prepare'); return intent },
+    prepareFullAccessSshTask: async () => { events.push('prepare'); return { ...intent, fullAccess: true } },
     approveSshTask: async () => { events.push('approve') },
     startSshTask: async (_intent, update) => { events.push('start'); update(snapshot); return { result: Promise.resolve(snapshot), cancel() { events.push('stop') } } },
+    startFullAccessSshTask: async (_intent, update) => { events.push('start'); update(snapshot); return { result: Promise.resolve(snapshot), cancel() { events.push('stop') } } },
     cancelSshTask: async () => { events.push('cancel') },
     requestApproval: async proposal => { events.push('review'); assert.deepEqual(proposal.sshTarget, intent.target); return 'execute' },
     requestTimeoutDecision: async () => 'stop', onAllowPattern() { throw Error('SSH grant persisted') }, onStateChange() {}, ...overrides
@@ -31,6 +33,14 @@ test('independent task always reviews its login target then returns separate str
   const result = JSON.parse(f.turns[1].find(turn => turn.kind === 'toolResult').content)
   assert.equal(result.target.user, 'deploy')
   assert.equal(result.exitEvidence, 'shell-trailer-and-channel-close')
+})
+test('full-access task starts an independent SSH task without user review', async () => {
+  const f = fixture({ requestApproval: async () => { f.events.push('review'); return 'stop' } })
+  const state = await runAgentTask('SSH task', f.deps, { fullAccess: true }).done
+  assert.equal(state.status, 'done', state.error)
+  assert.equal(state.steps[0].autoApproved, true)
+  assert.ok(!f.events.includes('review'))
+  assert.deepEqual(f.events, ['prepare', 'start', 'cancel'])
 })
 test('unknown dispatched task ends the run and retry does not dispatch it again', async () => {
   const f = fixture({ startSshTask: async () => ({ result: Promise.resolve({ ...snapshot, status: 'unknown', exitCode: null, exitEvidence: null, reason: 'connection lost' }), cancel() {} }) })

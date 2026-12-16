@@ -18,9 +18,13 @@ export function createSshTaskService(deps: Dependencies, api = sshTaskApi): SshT
       const target = await deps.target(terminalId, generation)
       return api.prepare(target, request)
     },
+    async prepareFullAccess(terminalId, generation, request, grant) {
+      const target = await deps.target(terminalId, generation)
+      return api.prepareFullAccess(target, request, grant.ticket)
+    },
     approve: intent => api.approve(intent),
     cancel: intent => api.cancel(intent.reference),
-    async start(terminalId, generation, intent, update) {
+    async start(terminalId, generation, intent, update, grant) {
       const target = await deps.target(terminalId, generation)
       if (JSON.stringify(target) !== JSON.stringify(intent.reference.origin)) throw new Error('独立任务的来源连接已变化，请重新审查')
       let cancelled = false
@@ -52,7 +56,7 @@ export function createSshTaskService(deps: Dependencies, api = sshTaskApi): SshT
           if (cancelled) return { ...latest, status: 'not-started' as const, reason: '派发前已取消', finishedAt: Date.now() }
           // An IPC failure after start can mean the acknowledgement was lost.
           // Reconcile via read; never retry start or fall back to the PTY.
-          try { accept(await bounded(api.start(intent.reference))) } catch { accept(await bounded(api.read(intent.reference))) }
+          try { accept(await bounded(api.start(intent.reference, grant?.ticket))) } catch { accept(await bounded(api.read(intent.reference))) }
           while (!finished(latest)) {
             if (cancelled || Date.now() >= deadline) {
               void api.cancel(intent.reference).catch(() => {})

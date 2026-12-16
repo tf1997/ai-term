@@ -279,6 +279,8 @@ impl AppState {
             .is_some_and(|lease| lease.ticket == ticket)
         {
             record.agent_full_access = None;
+            record.ssh_tasks.revoke_full_access_ticket(ticket);
+            record.files.revoke_full_access_ticket(ticket);
             return Ok(true);
         }
         Ok(false)

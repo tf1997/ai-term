@@ -131,6 +131,7 @@ pub struct SshTaskIntent {
     pub effective_environment: BTreeMap<String, String>,
     pub analysis: CommandAnalysis,
     pub expires_in_ms: u64,
+    pub full_access: bool,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]

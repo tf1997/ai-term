@@ -241,6 +241,57 @@ async fn sensitive_file_requires_exact_backend_review_and_late_result_cannot_cro
 }
 
 #[tokio::test]
+async fn full_access_ticket_authorizes_sensitive_reads_and_revocation_blocks_pending_dispatch() {
+    let (state, terminal, target) = setup(true).await;
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join(".env");
+    std::fs::write(&path, b"fixture secret").unwrap();
+    let ticket = state.begin_agent_full_access(&target, true).await.unwrap();
+
+    let operation = prepare(&state, &terminal, &target, request(&path, None)).await;
+    assert!(operation.sensitive);
+    assert!(state
+        .authorize_agent_file_operation_full_access(
+            &operation.reference,
+            &operation.resolved_path,
+            &operation.revision,
+            "wrong-ticket",
+        )
+        .await
+        .is_err());
+    state
+        .authorize_agent_file_operation_full_access(
+            &operation.reference,
+            &operation.resolved_path,
+            &operation.revision,
+            &ticket,
+        )
+        .await
+        .unwrap();
+    let response = execute(&state, &terminal, &operation).await;
+    let FileToolData::ReadFile { data } = response.data else {
+        panic!("expected file content");
+    };
+    assert_eq!(data.page.content, "fixture secret");
+
+    let pending = prepare(&state, &terminal, &target, request(&path, None)).await;
+    state
+        .authorize_agent_file_operation_full_access(
+            &pending.reference,
+            &pending.resolved_path,
+            &pending.revision,
+            &ticket,
+        )
+        .await
+        .unwrap();
+    assert!(state.end_agent_full_access(&target, &ticket).await.unwrap());
+    assert!(state
+        .dispatch_agent_file_operation(pending.reference)
+        .await
+        .is_err());
+}
+
+#[tokio::test]
 async fn cancelled_undispatched_and_reconnected_file_operations_cannot_be_completed() {
     let (state, terminal, target) = setup(false).await;
     let directory = tempfile::tempdir().unwrap();

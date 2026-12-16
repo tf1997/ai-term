@@ -169,6 +169,7 @@ impl FileDispatch {
 struct Pending {
     dispatch: FileDispatch,
     approved: bool,
+    full_access_ticket: Option<String>,
     created: Instant,
 }
 #[derive(Clone)]
@@ -325,6 +326,7 @@ impl FileOperationStore {
             Pending {
                 dispatch,
                 approved: !sensitive,
+                full_access_ticket: None,
                 created: Instant::now(),
             },
         );
@@ -372,6 +374,31 @@ impl FileOperationStore {
         pending.approved = true;
         Ok(())
     }
+    pub fn authorize_full_access(
+        &mut self,
+        reference: &FileOperationReference,
+        current: &ExecutionTarget,
+        reviewed_path: &str,
+        reviewed_revision: &str,
+        ticket: &str,
+    ) -> FileResult<()> {
+        let pending = self.pending(reference, current)?;
+        if pending.dispatch.inspection.resolved_path != reviewed_path
+            || pending.dispatch.inspection.revision != reviewed_revision
+        {
+            return Err(FileError::new(
+                FileErrorKind::VersionChanged,
+                "授权的路径或版本与本次读取不一致",
+            ));
+        }
+        pending.approved = true;
+        pending.full_access_ticket = Some(ticket.to_owned());
+        Ok(())
+    }
+    pub fn revoke_full_access_ticket(&mut self, ticket: &str) {
+        self.operations
+            .retain(|_, pending| pending.full_access_ticket.as_deref() != Some(ticket));
+    }
     pub fn cancel(&mut self, id: &str) -> bool {
         self.operations.remove(id).is_some()
     }
@@ -380,10 +407,29 @@ impl FileOperationStore {
         reference: &FileOperationReference,
         current: &ExecutionTarget,
     ) -> FileResult<FileDispatch> {
+        self.consume_with_access(reference, current, None)
+    }
+    pub fn consume_with_access(
+        &mut self,
+        reference: &FileOperationReference,
+        current: &ExecutionTarget,
+        active_ticket: Option<&str>,
+    ) -> FileResult<FileDispatch> {
         if !self.pending(reference, current)?.approved {
             return Err(FileError::new(
                 FileErrorKind::SensitivePath,
                 "敏感路径需要逐次批准读取",
+            ));
+        }
+        if self.operations.get(&reference.id).is_some_and(|pending| {
+            pending
+                .full_access_ticket
+                .as_deref()
+                .is_some_and(|ticket| Some(ticket) != active_ticket)
+        }) {
+            return Err(FileError::new(
+                FileErrorKind::SensitivePath,
+                "完全权限已撤销或过期，请重新确认",
             ));
         }
         Ok(self

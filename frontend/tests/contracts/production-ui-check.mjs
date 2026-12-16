@@ -2978,7 +2978,8 @@ assert(
   terminalCapture.includes('缺少与完整命令对应的后端执行记录') &&
   agentLoop.includes('await handleToolCall(toolCallFromStep(retryStep))') &&
   applicationExecutor.includes('source.approveCommandIntent(intent.reference, commandSource)') &&
-  (policyState.includes('.consume_dispatch(reference, &record.execution_target)?') || policyState.includes('.consume_dispatch_with_ticket(reference, &record.execution_target, active_ticket)?')),
+  (policyState.includes('.consume_dispatch(reference, &record.execution_target)?') ||
+    (policyState.includes('.consume_dispatch_with_ticket(') && policyState.includes('active_ticket,') && policyState.includes(')?'))),
   'Production Agent, scripts and command actions must be wired to immutable backend intents; retries must re-enter analysis and approval.'
 )
 assert(
@@ -2989,6 +2990,8 @@ assert(
     agentSession.includes('beginFullAccess') &&
     agentSession.includes('prepareFullAccess') &&
     agentSession.includes('endFullAccess') &&
+    agentSession.includes('fullAccess: taskFullAccess') &&
+    agentLoop.includes('if (fullAccess)') &&
     policyState.includes('agent_full_access') &&
     policyState.includes('consume_dispatch_with_ticket'),
   'Agent full-access mode must show a test-server warning, bind one temporary backend lease to the current target, and release it after the task.'

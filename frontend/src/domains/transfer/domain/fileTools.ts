@@ -1,4 +1,4 @@
-import type { ExecutionTarget, CommandIntent } from '../../../shared/security/commandPolicy'
+import type { AgentFullAccessGrant, ExecutionTarget, CommandIntent } from '../../../shared/security/commandPolicy'
 import type { AgentFileEditService } from './fileEdits'
 
 export interface FileReadOptions { startLine?: number; maxLines?: number; maxBytes?: number; tail?: boolean }
@@ -25,6 +25,7 @@ export interface AgentFileToolService {
   edits?: AgentFileEditService
   prepare(terminalId: string, generation: number, request: FileToolRequest, signal: FileCancellation): Promise<FileOperation>
   approve(operation: FileOperation): Promise<void>
+  approveFullAccess?(operation: FileOperation, grant: AgentFullAccessGrant): Promise<void>
   execute(terminalId: string, generation: number, operation: FileOperation, signal: FileCancellation): Promise<FileToolResponse>
   cancel(operation: FileOperation): Promise<unknown>
 }

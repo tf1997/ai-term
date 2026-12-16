@@ -97,6 +97,42 @@ fn approve(
     assert!(store.consume(&proposal.reference, target).is_err());
     dispatch
 }
+#[test]
+fn full_access_file_edit_ticket_replaces_review_but_keeps_single_use_checks() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join(".env");
+    std::fs::write(&path, "SECRET=before\n").unwrap();
+    let target = target();
+    let mut store = FileEditStore::default();
+    let baseline_id = baseline(&mut store, &target, &path, FileProvider::Local);
+    let proposal = replace(&mut store, &target, baseline_id, "SECRET=after\n");
+    assert!(proposal.sensitive);
+    assert!(store.consume(&proposal.reference, &target).is_err());
+    store
+        .authorize_full_access(&proposal.reference, &target, &proposal.review_hash, "lease")
+        .unwrap();
+    assert!(store
+        .consume_with_access(&proposal.reference, &target, Some("other"))
+        .is_err());
+    let dispatch = store
+        .consume_with_access(&proposal.reference, &target, Some("lease"))
+        .unwrap();
+    assert_eq!(execute(&dispatch).status, FileEditStatus::Applied);
+    assert_eq!(std::fs::read_to_string(&path).unwrap(), "SECRET=after\n");
+    assert!(store
+        .consume_with_access(&proposal.reference, &target, Some("lease"))
+        .is_err());
+
+    let fresh = baseline(&mut store, &target, &path, FileProvider::Local);
+    let pending = replace(&mut store, &target, fresh, "SECRET=final\n");
+    store
+        .authorize_full_access(&pending.reference, &target, &pending.review_hash, "revoked")
+        .unwrap();
+    store.revoke_full_access_ticket("revoked");
+    assert!(store
+        .consume_with_access(&pending.reference, &target, Some("revoked"))
+        .is_err());
+}
 fn execute(dispatch: &FileEditDispatch) -> FileEditOutcome {
     if dispatch.proposal().provider == FileProvider::Local {
         edit_local_file(dispatch, None, &AtomicBool::new(false))

@@ -16,6 +16,8 @@ struct Pending {
     intent: SshTaskIntent,
     profile: ConnectionProfile,
     approved: bool,
+    full_access: bool,
+    full_access_ticket: Option<String>,
     expires: Instant,
 }
 
@@ -38,10 +40,24 @@ impl SshTaskDispatch {
 }
 
 impl SshTaskStore {
+    pub fn revoke_full_access_ticket(&mut self, ticket: &str) {
+        self.pending
+            .retain(|_, entry| entry.full_access_ticket.as_deref() != Some(ticket));
+    }
+
     pub fn prepare(
         request: SshTaskRequest,
         origin: ExecutionTarget,
         profile: ConnectionProfile,
+    ) -> Result<SshTaskIntent> {
+        Self::prepare_with_access(request, origin, profile, false)
+    }
+
+    pub fn prepare_with_access(
+        request: SshTaskRequest,
+        origin: ExecutionTarget,
+        profile: ConnectionProfile,
+        full_access: bool,
     ) -> Result<SshTaskIntent> {
         request.validate()?;
         if origin.profile_id != profile.id {
@@ -53,12 +69,16 @@ impl SshTaskStore {
             ShellDialect::Posix,
             AnalysisBudget::default(),
         );
-        if analysis.decision != Decision::Deny {
+        if analysis.decision != Decision::Deny || full_access {
             analysis.decision = Decision::Ask;
         }
         analysis.unknown_reasons.push(AnalysisIssue {
             code: "independent-ssh-scope".into(),
-            message: "独立登录环境使用 /bin/sh、指定目录和清空后显式设置的环境；不会继承当前终端的目录、提权、函数或容器。环境变量也可能改变命令行为，需要逐次确认。".into(),
+            message: if full_access {
+                "独立登录环境使用 /bin/sh、指定目录和清空后显式设置的环境；本次 Agent 完全权限授权跳过逐次审批。".into()
+            } else {
+                "独立登录环境使用 /bin/sh、指定目录和清空后显式设置的环境；不会继承当前终端的目录、提权、函数或容器。环境变量也可能改变命令行为，需要逐次确认。".into()
+            },
             range: SourceRange::new(&request.command, 0, request.command.len()),
         });
         Ok(SshTaskIntent {
@@ -72,6 +92,7 @@ impl SshTaskStore {
             target,
             analysis,
             expires_in_ms: TTL.as_millis() as u64,
+            full_access,
         })
     }
 
@@ -81,8 +102,20 @@ impl SshTaskStore {
         profile: ConnectionProfile,
         current: &ExecutionTarget,
     ) -> Result<SshTaskIntent> {
+        self.insert_with_access(intent, profile, current, None)
+    }
+
+    pub fn insert_with_access(
+        &mut self,
+        intent: SshTaskIntent,
+        profile: ConnectionProfile,
+        current: &ExecutionTarget,
+        full_access_ticket: Option<&str>,
+    ) -> Result<SshTaskIntent> {
         if intent.reference.origin != *current
             || intent.target != SshTaskTarget::from_profile(&profile)?
+            || intent.full_access != full_access_ticket.is_some()
+            || full_access_ticket.is_some_and(str::is_empty)
         {
             bail!("独立任务目标已变化，请重新分析");
         }
@@ -96,7 +129,9 @@ impl SshTaskStore {
             Pending {
                 intent: intent.clone(),
                 profile,
-                approved: false,
+                approved: full_access_ticket.is_some(),
+                full_access: full_access_ticket.is_some(),
+                full_access_ticket: full_access_ticket.map(str::to_owned),
                 expires: Instant::now() + TTL,
             },
         );
@@ -118,7 +153,7 @@ impl SshTaskStore {
         {
             bail!("独立任务目标、策略或审批已失效");
         }
-        if entry.intent.analysis.decision == Decision::Deny {
+        if entry.intent.analysis.decision == Decision::Deny && !entry.full_access {
             bail!("命令被策略拒绝");
         }
         Ok(entry)
@@ -132,6 +167,9 @@ impl SshTaskStore {
         target: &SshTaskTarget,
     ) -> Result<()> {
         let entry = self.checked(reference, current)?;
+        if entry.full_access {
+            bail!("完全权限任务只能通过绑定的后端授权票据派发");
+        }
         if entry.intent.request != *reviewed || entry.intent.target != *target {
             bail!("确认的命令、环境或目标与独立任务不一致");
         }
@@ -145,7 +183,20 @@ impl SshTaskStore {
         current: &ExecutionTarget,
         profile: &ConnectionProfile,
     ) -> Result<SshTaskDispatch> {
+        self.consume_with_access(reference, current, profile, None)
+    }
+
+    pub fn consume_with_access(
+        &mut self,
+        reference: &SshTaskReference,
+        current: &ExecutionTarget,
+        profile: &ConnectionProfile,
+        full_access_ticket: Option<&str>,
+    ) -> Result<SshTaskDispatch> {
         let entry = self.checked(reference, current)?;
+        if entry.full_access && entry.full_access_ticket.as_deref() != full_access_ticket {
+            bail!("完全权限已撤销或过期，请重新确认");
+        }
         if !entry.approved {
             bail!("独立任务需要用户逐次确认");
         }

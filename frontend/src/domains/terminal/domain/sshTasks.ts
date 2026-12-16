@@ -1,4 +1,4 @@
-import type { CommandPolicyAnalysis, ExecutionTarget } from '../../../shared/security/commandPolicy'
+import type { AgentFullAccessGrant, CommandPolicyAnalysis, ExecutionTarget } from '../../../shared/security/commandPolicy'
 
 export interface SshTaskRequest {
   command: string
@@ -15,6 +15,7 @@ export interface SshTaskIntent {
   effectiveEnvironment: Record<string, string>
   analysis: CommandPolicyAnalysis
   expiresInMs: number
+  fullAccess?: boolean
 }
 export type SshTaskStatus = 'connecting' | 'running' | 'completed' | 'not-started' | 'unknown'
 export interface SshTaskResult {
@@ -41,8 +42,9 @@ export interface SshTaskHandle {
 }
 export interface SshTaskService {
   prepare(terminalId: string, generation: number, request: SshTaskRequest): Promise<SshTaskIntent>
+  prepareFullAccess?(terminalId: string, generation: number, request: SshTaskRequest, grant: AgentFullAccessGrant): Promise<SshTaskIntent>
   approve(intent: SshTaskIntent): Promise<void>
-  start(terminalId: string, generation: number, intent: SshTaskIntent, update: (snapshot: SshTaskSnapshot) => void): Promise<SshTaskHandle>
+  start(terminalId: string, generation: number, intent: SshTaskIntent, update: (snapshot: SshTaskSnapshot) => void, grant?: AgentFullAccessGrant): Promise<SshTaskHandle>
   cancel(intent: SshTaskIntent): Promise<unknown>
 }
 

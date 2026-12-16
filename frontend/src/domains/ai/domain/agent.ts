@@ -26,6 +26,7 @@ export type AiAgentTurn =
 
 export interface AiAgentTurnRequest {
   hostKnowledgeContext?: string
+  fullAccess?: boolean
   fileEdits?: boolean
   taskTools?: boolean
   taskContext?: string

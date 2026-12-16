@@ -1,4 +1,4 @@
-import type { ExecutionTarget } from '../../../shared/security/commandPolicy'
+import type { AgentFullAccessGrant, ExecutionTarget } from '../../../shared/security/commandPolicy'
 import type { FileCancellation, FileCapturePlan, FileOperationReference, FileProvider, FileToolError } from './fileTools'
 
 export type FileChange = { action: 'replace'; content: string } | { action: 'patch'; replacements: Array<{ oldText: string; newText: string }> } | { action: 'delete' }
@@ -51,6 +51,7 @@ export interface AgentFileEditService {
   prepare(terminalId: string, generation: number, request: FileEditRequest, signal: FileCancellation): Promise<FileEditProposal>
   prepareRestore(terminalId: string, generation: number, request: FileRestoreRequest, signal: FileCancellation): Promise<FileEditProposal>
   approve(proposal: FileEditProposal): Promise<void>
+  approveFullAccess?(proposal: FileEditProposal, grant: AgentFullAccessGrant): Promise<void>
   execute(terminalId: string, generation: number, proposal: FileEditProposal, signal: FileCancellation): Promise<FileChangeRecord>
   cancel(proposal: FileEditProposal): Promise<unknown>
   getChange(id: string): Promise<FileChangeRecord | null>

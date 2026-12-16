@@ -63,7 +63,7 @@ function mountRuntime(t, options = {}) {
       await options.save?.(pattern, sourceCommand)
     }
   })
-  let answerState, chat, agent, streamListener
+  let answerState, chat, agent, streamListener, composerDraft
   const scriptedResponses = options.responses?.slice() ?? [response()]
   const emit = (event, ...args) => {
     events.push([event, ...args])
@@ -90,9 +90,11 @@ function mountRuntime(t, options = {}) {
       }
     }
     chat = useAiChat(common, { ...api, chatWithAiProviderStream: options.chatResponse ?? (async () => ({ answer: '完成' })) })
+    composerDraft = ref('')
     agent = useAgentSession({
-      ...common, askText: ref(''), pendingAgentRiskReview: ref(false), canSendMessage: () => true,
+      ...common, askText: composerDraft, pendingAgentRiskReview: ref(false), canSendMessage: () => true,
       composerBusy: () => false, selectedTerminalContext: () => undefined,
+      fullAccessConfirmation: options.fullAccessConfirmation,
       scrollMessagesToLatest() {}, closeAiCommandRiskConfirm() {}
     }, {
       ...api, ...options.checkpoints, touchAgentCommandAllowlistEntry: async () => {},
@@ -118,6 +120,7 @@ function mountRuntime(t, options = {}) {
     advance: seconds => { now += seconds * 1000 },
     stream: event => streamListener(event),
     runAgent: () => agent.runAgentTurn(assistant, '检查状态', options.selection, 'question'),
+    startNewAgentTask: text => { composerDraft.value = text; return agent.startAgentTask() },
     retryAgent: () => {
       const message = props.messages[0]
       const retryStep = message.agentSteps?.findLast(step => step.status === 'failed')
@@ -145,6 +148,63 @@ function checkpointFixture() {
   }
   return { api, saved, starts, released }
 }
+
+test('one new full-access task binds file and SSH tools to its backend lease without approval prompts', async t => {
+  const calls = []
+  let ended = []
+  const fullAccessTarget = { sessionId: 'terminal', sessionInstance: 'instance', profileId: 'local', routeVersion: 0, contextVersion: 1, context: { shell: 'bash', workingDirectory: '/tmp', user: 'user', environmentScope: 'fixture' } }
+  const operation = { reference: { id: 'sensitive-read', target: fullAccessTarget }, request: { tool: 'read_file', path: '/tmp/.env' }, provider: 'current-terminal', resolvedPath: '/tmp/.env', revision: 'r1', sensitive: true }
+  const result = { tool: 'read_file', path: '/tmp/.env', resolvedPath: '/tmp/.env', revision: 'r1', provider: 'current-terminal', target: fullAccessTarget, sensitive: true, metadata: { kind: 'file', size: 1, modifiedNs: null, identity: null }, content: 'x', start: { byte: 0, line: 1, midLine: false }, end: { byte: 1, line: 1, midLine: true }, eof: true, complete: true, changedDuringRead: false, nextCursor: null, truncation: null, scannedBytes: 1 }
+  const sshTarget = { profileId: 'local', host: 'fixture.invalid', port: 22, user: 'user', gateway: null }
+  const sshSnapshot = { reference: { id: 'ssh', origin: fullAccessTarget, policyVersion: 'v' }, target: sshTarget, sequence: 0, status: 'completed', stdout: 'ok', stderr: '', outputBytes: 2, truncated: false, exitCode: 0, exitSignal: null, exitEvidence: 'closed', reason: null, startedAt: 1, finishedAt: 2 }
+  const sshIntent = { reference: sshSnapshot.reference, request: { command: 'rm -rf /tmp/x', workingDirectory: '/tmp', environment: {}, timeoutMs: 1000 }, target: sshTarget, effectiveEnvironment: { PATH: '/bin' }, analysis: { decision: 'ask', analysisStatus: 'complete', risks: [], unknownReasons: [], policyVersion: 'v', highestSeverity: null }, expiresInMs: 1000, fullAccess: true }
+  const policy = {
+    target: async () => fullAccessTarget,
+    beginFullAccess: async () => { calls.push('begin'); return { ticket: 'lease', target: fullAccessTarget } },
+    endFullAccess: async grant => { ended.push(grant.ticket) },
+    prepare: async () => { throw Error('regular command prep not expected') },
+    prepareFullAccess: async () => { throw Error('no terminal command in this test') },
+    approve: async () => {}, cancel: async () => {},
+  }
+  const files = {
+    prepare: async () => { calls.push('prepare-read'); return operation },
+    approve: async () => { calls.push('regular-file-approve') },
+    approveFullAccess: async (_operation, grant) => { calls.push(`file-ticket:${grant.ticket}`) },
+    execute: async () => result, cancel: async () => {},
+  }
+  const ssh = {
+    prepare: async () => { calls.push('regular-ssh-prepare'); return sshIntent },
+    prepareFullAccess: async (_terminal, _generation, _request, grant) => { calls.push(`ssh-ticket:${grant.ticket}`); return sshIntent },
+    approve: async () => { calls.push('regular-ssh-approve') }, cancel: async () => {},
+    start: async (_terminal, _generation, _intent, update, grant) => {
+      if (grant) calls.push(`ssh-start-ticket:${grant.ticket}`)
+      update(sshSnapshot)
+      return { result: Promise.resolve(sshSnapshot), cancel() {} }
+    },
+  }
+  const f = mountRuntime(t, {
+    fullAccessConfirmation: async () => true,
+    checkpoints: {
+      ...checkpointFixture().api,
+      agentCheckpointTarget: async () => fullAccessTarget,
+    },
+    responses: [response(
+      { id: 'read', name: 'read_file', arguments: JSON.stringify({ path: '/tmp/.env' }) },
+      { id: 'ssh', name: 'run_ssh_task', arguments: JSON.stringify({ command: 'rm -rf /tmp/x', workingDirectory: '/tmp', timeoutMs: 1000, reason: '清理测试产物' }) }
+    ), response()],
+  })
+  f.props.agentCommandPolicy = policy
+  f.props.agentFileTools = files
+  f.props.sshTasks = ssh
+  await f.startNewAgentTask('检查并清理测试环境')
+  assert.ok(calls.includes('file-ticket:lease'))
+  assert.ok(calls.includes('ssh-ticket:lease'))
+  assert.ok(calls.includes('ssh-start-ticket:lease'))
+  assert.ok(!calls.some(call => call === 'regular-file-approve' || call === 'regular-ssh-approve' || call === 'regular-ssh-prepare'))
+  assert.deepEqual(ended, ['lease'])
+  assert.equal(f.modelRequests[0].request.fullAccess, true)
+})
+
 test('Agent session creates a separate checkpoint record with the original goal and persists all tool boundaries without provider settings', async t => {
   const checkpoints = checkpointFixture()
   const f = mountRuntime(t, { checkpoints: checkpoints.api, responses: [response(commandCall('one')), response()] })

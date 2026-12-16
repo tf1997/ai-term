@@ -512,7 +512,7 @@ async fn live_model_reads_patches_and_verifies_fixture() -> Result<()> {
         let mut total_calls = 0;
         for round in 1..=8 {
             let response = agent_turn_with_provider_stream(AiAgentTurnRequest {
-                host_knowledge_context: String::new(), file_tools: true, file_edits: true,
+                host_knowledge_context: String::new(), full_access: false, file_tools: true, file_edits: true,
                 ssh_tasks: false, task_tools: false, task_context: String::new(),
                 config: config.clone(), api_key: api_key.clone(),
                 goal: format!("这是已授权的隔离文件工具验收。只处理文件 {path}：先用 read_file 完整读取，把唯一的 listen 8080; 改为 listen 8081;，其他所有字节不变。使用 apply_patch 并引用本次读取返回的 baselineId。完成后再次 read_file，核对完整内容后简短报告。此文件不属于任何运行中服务，不安装软件、不重载服务、不调用 run_command、不处理其他路径、不创建其他文件。不需要询问批准，应用会核对固定差异并审批。"),

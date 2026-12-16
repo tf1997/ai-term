@@ -58,6 +58,24 @@ impl AppState {
             .edits
             .approve(&reference, &record.execution_target, &review_hash)
     }
+    pub async fn authorize_agent_file_edit_full_access(
+        &self,
+        reference: FileOperationReference,
+        review_hash: String,
+        ticket: &str,
+    ) -> FileResult<()> {
+        let mut sessions = self.sessions.lock().await;
+        let record = file_session(&mut sessions, &reference.target)?;
+        if !super::active_full_access_ticket(record, ticket) {
+            return Err(unavailable("完全权限已撤销或过期，请重新确认"));
+        }
+        record.files.edits.authorize_full_access(
+            &reference,
+            &record.execution_target,
+            &review_hash,
+            ticket,
+        )
+    }
     pub async fn get_agent_file_change(&self, id: String) -> FileResult<Option<FileChangeRecord>> {
         run_store_task(
             self.store("文件变更记录").map_err(unavailable)?,
@@ -98,10 +116,17 @@ impl AppState {
             let mut sessions = self.sessions.lock().await;
             let record = file_session(&mut sessions, &reference.target)?;
             FileError::cancelled(Some(&registration.token))?;
-            let dispatch = record
-                .files
-                .edits
-                .consume(&reference, &record.execution_target)?;
+            let active_ticket = record.agent_full_access.as_ref().and_then(|lease| {
+                (lease.expires > Instant::now()
+                    && lease.session_instance == record.execution_target.session_instance
+                    && lease.route_version == record.execution_target.route_version)
+                    .then_some(lease.ticket.as_str())
+            });
+            let dispatch = record.files.edits.consume_with_access(
+                &reference,
+                &record.execution_target,
+                active_ticket,
+            )?;
             record
                 .files
                 .active
