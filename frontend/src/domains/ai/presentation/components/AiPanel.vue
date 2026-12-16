@@ -87,18 +87,24 @@ const historyButton = ref<HTMLButtonElement | null>(null)
 const composerInput = ref<HTMLTextAreaElement | null>(null)
 const fullAccessNextRun = ref(false)
 const fullAccessConfirming = ref(false)
+const agentPermissionOptions = [
+  { value: 'default', label: '默认权限', description: '保留风险检查与操作审批' },
+  { value: 'full-access', label: '完全权限', description: '本次任务自动执行命令、文件读写与独立 SSH 操作' }
+]
 let fullAccessConfirmationPending: Promise<boolean | null> | undefined
 function clearFullAccessSelection() {
   fullAccessNextRun.value = false
   fullAccessConfirming.value = false
   fullAccessConfirmationPending = undefined
 }
-async function confirmFullAccessToggle() {
-  if (!fullAccessNextRun.value) {
-    fullAccessConfirmationPending = undefined
-    fullAccessConfirming.value = false
+async function selectAgentPermission(value: string) {
+  if (composerBusy.value || fullAccessConfirming.value) return
+  if (value === 'default') {
+    clearFullAccessSelection()
     return
   }
+  if (value !== 'full-access' || fullAccessNextRun.value) return
+  fullAccessNextRun.value = true
   let resolvePending!: (value: boolean | null) => void
   const pending = new Promise<boolean | null>((resolve) => { resolvePending = resolve })
   fullAccessConfirmationPending = pending
@@ -1154,9 +1160,6 @@ defineExpose({ stopActiveAiWork })
         @keydown="handleComposerKeydown"
       />
       <div class="chat-composer-toolbar">
-      <label v-if="panelMode === 'agent' && !composerBusy" class="chat-full-access-switch" title="仅作用于下一次新建的 Agent 任务；任务结束或终端改变后失效。">
-        <input v-model="fullAccessNextRun" type="checkbox" :disabled="fullAccessConfirming" @change="confirmFullAccessToggle" />完全权限
-      </label>
       <div class="chat-mode-switch" role="group" aria-label="AI 模式">
         <button
           type="button"
@@ -1182,6 +1185,16 @@ defineExpose({ stopActiveAiWork })
         :disabled="composerBusy" :title="terminalContextTitle" label="附带终端内容"
         @update:model-value="terminalContextMode = normalizeTerminalContextMode($event)" />
       <button class="chat-icon" type="button" title="管理 AI 配置" aria-label="管理 AI 配置" @click="emit('configureAi')"><UiIcon name="settings" size="14" /></button>
+      <AiComposerSelect v-if="panelMode === 'agent' && !composerBusy"
+        class="chat-permission-select"
+        :model-value="fullAccessNextRun ? 'full-access' : 'default'"
+        :options="agentPermissionOptions"
+        align-right
+        :disabled="fullAccessConfirming"
+        :title="fullAccessNextRun ? '完全权限：仅作用于下一次新建任务' : '默认权限：保留风险检查与逐项审批'"
+        label="Agent 执行权限"
+        @update:model-value="selectAgentPermission"
+      />
       <button
         class="chat-icon chat-send"
         :class="{ 'is-stop': composerBusy }"

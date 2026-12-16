@@ -7,6 +7,7 @@ const props = defineProps<{
   label: string
   title?: string
   icon?: 'terminal' | 'file' | 'eye-off'
+  alignRight?: boolean
   disabled?: boolean
   options: { value: string; label: string; description?: string }[]
 }>()
@@ -71,7 +72,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
         <UiIcon name="chevron-right" size="12" class="select-chevron" />
       </template>
     </button>
-    <div v-if="open" ref="menu" class="composer-select-menu" role="listbox" :aria-label="label" @keydown="keydown">
+    <div v-if="open" ref="menu" class="composer-select-menu" :class="{ 'align-right': alignRight }" role="listbox" :aria-label="label" @keydown="keydown">
       <div class="composer-select-heading">{{ label }}</div>
       <button v-for="option in options" :key="option.value" type="button" role="option" tabindex="-1" :data-value="option.value" :aria-selected="option.value === modelValue"
         class="composer-select-option" @click="select(option.value)">
@@ -96,6 +97,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 .icon-only .composer-select-trigger { padding: 0; }
 .composer-select-menu { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; width: 256px; max-width: calc(100cqw - 32px); max-height: min(320px, 50vh); overflow: auto; padding: 5px; border: 1px solid var(--chat-line, var(--border-default)); border-radius: var(--ai-card-radius, var(--radius-md)); background: var(--chat-surface, var(--bg-elevated)); color: var(--chat-text, var(--text-primary)); box-shadow: var(--shadow-popover); }
 .icon-only .composer-select-menu { left: auto; right: 0; }
+.composer-select-menu.align-right { left: auto; right: 0; }
 .composer-select-copy strong { font-weight: var(--ai-weight-medium); }
 .composer-select-heading { padding: 6px 8px 7px; font-size: var(--ai-font-body); font-weight: var(--ai-weight-medium); color: var(--chat-muted, var(--text-secondary)); line-height: var(--ai-leading-body); }
 .composer-select-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--chat-text, var(--text-primary)); text-align: left; cursor: pointer; }

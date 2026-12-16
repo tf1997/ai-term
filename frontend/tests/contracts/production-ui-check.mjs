@@ -2985,7 +2985,12 @@ assert(
 assert(
   appShell.includes('confirmAgentFullAccess') &&
     appShell.includes('仅建议在可丢弃的测试服务器使用') &&
-    aiPanel.includes('仅作用于下一次新建的 Agent 任务') &&
+    aiPanel.includes('仅作用于下一次新建任务') &&
+    aiPanel.includes('class="chat-permission-select"') &&
+    aiPanel.includes('label="Agent 执行权限"') &&
+    !aiPanel.includes('chat-full-access-switch') &&
+    aiPanel.indexOf('class="chat-permission-select"') > aiPanel.indexOf('aria-label="管理 AI 配置"') &&
+    aiPanel.indexOf('class="chat-permission-select"') < aiPanel.indexOf('class="chat-icon chat-send"') &&
     aiPanel.includes('fullAccessConfirmation') &&
     agentSession.includes('beginFullAccess') &&
     agentSession.includes('prepareFullAccess') &&
