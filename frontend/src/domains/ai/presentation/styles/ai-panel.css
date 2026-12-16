@@ -954,27 +954,12 @@
 
 .chat-permission-select {
   position: relative;
-  flex: none;
-  width: 94px;
-  min-width: 0;
+  flex: 0 0 30px;
 }
 
 .chat-permission-select .composer-select-menu {
   right: 0;
   left: auto;
-}
-
-.chat-permission-select .composer-select-trigger {
-  justify-content: flex-end;
-}
-
-.chat-permission-select .composer-select-trigger:hover:not(:disabled),
-.chat-permission-select .composer-select-trigger.is-open {
-  background: var(--chat-hover);
-}
-
-.chat-permission-select .composer-select-trigger[data-value="full-access"] {
-  color: var(--chat-warning);
 }
 
 .chat-config-select {

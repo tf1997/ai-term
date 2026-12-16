@@ -2988,6 +2988,8 @@ assert(
     aiPanel.includes('仅作用于下一次新建任务') &&
     aiPanel.includes('class="chat-permission-select"') &&
     aiPanel.includes('label="Agent 执行权限"') &&
+    aiPanel.includes(':icon="fullAccessNextRun ? \'alert\' : \'shield\'"') &&
+    aiPanel.includes('show-chevron') &&
     !aiPanel.includes('chat-full-access-switch') &&
     aiPanel.indexOf('class="chat-permission-select"') > aiPanel.indexOf('aria-label="管理 AI 配置"') &&
     aiPanel.indexOf('class="chat-permission-select"') < aiPanel.indexOf('class="chat-icon chat-send"') &&

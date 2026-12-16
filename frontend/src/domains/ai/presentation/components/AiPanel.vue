@@ -1189,7 +1189,9 @@ defineExpose({ stopActiveAiWork })
         class="chat-permission-select"
         :model-value="fullAccessNextRun ? 'full-access' : 'default'"
         :options="agentPermissionOptions"
+        :icon="fullAccessNextRun ? 'alert' : 'shield'"
         align-right
+        show-chevron
         :disabled="fullAccessConfirming"
         :title="fullAccessNextRun ? '完全权限：仅作用于下一次新建任务' : '默认权限：保留风险检查与逐项审批'"
         label="Agent 执行权限"

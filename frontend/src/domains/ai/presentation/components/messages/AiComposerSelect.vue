@@ -6,8 +6,9 @@ const props = defineProps<{
   modelValue: string
   label: string
   title?: string
-  icon?: 'terminal' | 'file' | 'eye-off'
+  icon?: 'terminal' | 'file' | 'eye-off' | 'shield' | 'alert'
   alignRight?: boolean
+  showChevron?: boolean
   disabled?: boolean
   options: { value: string; label: string; description?: string }[]
 }>()
@@ -62,11 +63,14 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 </script>
 
 <template>
-  <div ref="root" class="composer-select" :class="{ 'icon-only': icon }" @focusout="focusout">
+  <div ref="root" class="composer-select" :class="{ 'icon-only': icon, 'has-chevron': showChevron, 'is-full-access': modelValue === 'full-access' }" @focusout="focusout">
     <button ref="trigger" class="composer-select-trigger" :class="{ 'is-open': open }" type="button"
       :disabled="disabled" :title="title || label" :aria-label="label" aria-haspopup="listbox" :aria-expanded="open"
       @click="toggle" @keydown.down.prevent="!open && toggle()" @keydown.up.prevent="!open && toggle()">
-      <UiIcon v-if="icon" :name="icon" size="14" />
+      <template v-if="icon">
+        <UiIcon :name="icon" size="14" />
+        <UiIcon v-if="showChevron" name="chevron-down" size="10" class="permission-chevron" />
+      </template>
       <template v-else>
         <span>{{ options.find(option => option.value === modelValue)?.label || modelValue || label }}</span>
         <UiIcon name="chevron-right" size="12" class="select-chevron" />
@@ -95,9 +99,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 .is-open .select-chevron { transform: rotate(-90deg); }
 .icon-only { flex: 0 0 var(--composer-control-size, 30px); }
 .icon-only .composer-select-trigger { padding: 0; }
+.icon-only.has-chevron .composer-select-trigger { gap: 2px; }
 .composer-select-menu { position: absolute; z-index: 20; bottom: calc(100% + 8px); left: 0; width: 256px; max-width: calc(100cqw - 32px); max-height: min(320px, 50vh); overflow: auto; padding: 5px; border: 1px solid var(--chat-line, var(--border-default)); border-radius: var(--ai-card-radius, var(--radius-md)); background: var(--chat-surface, var(--bg-elevated)); color: var(--chat-text, var(--text-primary)); box-shadow: var(--shadow-popover); }
 .icon-only .composer-select-menu { left: auto; right: 0; }
 .composer-select-menu.align-right { left: auto; right: 0; }
+.icon-only.is-full-access .composer-select-trigger { border: 1px solid var(--danger-border); background: var(--danger-soft); color: var(--danger); }
+.icon-only.is-full-access .composer-select-trigger:hover:not(:disabled), .icon-only.is-full-access .composer-select-trigger.is-open { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
 .composer-select-copy strong { font-weight: var(--ai-weight-medium); }
 .composer-select-heading { padding: 6px 8px 7px; font-size: var(--ai-font-body); font-weight: var(--ai-weight-medium); color: var(--chat-muted, var(--text-secondary)); line-height: var(--ai-leading-body); }
 .composer-select-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--chat-text, var(--text-primary)); text-align: left; cursor: pointer; }
