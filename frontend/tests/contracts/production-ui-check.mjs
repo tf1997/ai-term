@@ -2991,9 +2991,10 @@ assert(
     aiPanel.includes('label="Agent 执行权限"') &&
     aiPanel.includes(':icon="fullAccessNextRun ? \'alert\' : \'shield\'"') &&
     aiPanel.includes('show-chevron') &&
-    aiPanel.includes('description-mode="details"') &&
-    composerSelect.includes('composer-select-detail') &&
-    composerSelect.includes('descriptionMode !== \'details\'') &&
+    aiPanel.includes('compact-menu') &&
+    composerSelect.includes('<small v-if="option.description">{{ option.description }}</small>') &&
+    composerSelect.includes('.composer-select-copy small { color: var(--chat-muted, var(--text-secondary)); font-size: 11px; font-weight: var(--ai-weight-normal);') &&
+    !composerSelect.includes('composer-select-detail') &&
     !aiPanel.includes('chat-full-access-switch') &&
     aiPanel.indexOf('class="chat-permission-select"') > aiPanel.indexOf('aria-label="管理 AI 配置"') &&
     aiPanel.indexOf('class="chat-permission-select"') < aiPanel.indexOf('class="chat-icon chat-send"') &&
@@ -3006,4 +3007,17 @@ assert(
     policyState.includes('agent_full_access') &&
     policyState.includes('consume_dispatch_with_ticket'),
   'Agent full-access mode must show a test-server warning, bind one temporary backend lease to the current target, and release it after the task.'
+)
+assert(
+  composerSelect.includes('.composer-select-menu.is-compact { width: 180px;') &&
+    sourceSection(composerSelect, '<div class="composer-select-heading">', '<div role="listbox"').includes('{{ label }}') &&
+    !composerSelect.includes('composer-select-detail'),
+  'Permission menus must stay compact and show descriptions without a separate detail button.'
+)
+assert(
+  aiMessageItem.includes("grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'labels source actions'") &&
+    aiMessageItem.includes('<div class="chat-turn-labels">') &&
+    aiMessageItem.includes('<div class="chat-turn-actions">') &&
+    composerSelect.includes('.chat-config-select .composer-select-menu > [role="listbox"], .script-composer-config .composer-select-menu > [role="listbox"] { display: grid; gap: 6px;'),
+  'Assistant message metadata must keep source context on a consistent second row and model options must remain visibly separated.'
 )

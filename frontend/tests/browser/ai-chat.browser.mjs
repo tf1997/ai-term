@@ -104,6 +104,7 @@ try {
     document.documentElement.dataset.platform = 'windows';
     await Promise.all([import('/node_modules/@fontsource-variable/noto-sans-sc/index.css'), import('/node_modules/@fontsource/jetbrains-mono/400.css'), import('/node_modules/@fontsource/jetbrains-mono/600.css')]);
     await document.fonts.ready;
+    aiFixture.state.props.messages.find(message => message.id === 'completed').agentFullAccess = true;
     aiFixture.state.props.messages.find(message => message.id === 'completed').agentSteps[0].autoApproved = true;
     aiFixture.state.props.messages.find(message => message.id === 'completed').agentSteps[0].affectedFiles = Array.from({ length: 7 }, (_, index) => '/workspace/very-long-project-name/frontend/src/domains/ai/presentation/components/messages/changed-file-' + index + '.vue');
   })()`)
@@ -136,8 +137,8 @@ try {
         const metrics = await evaluate(`(() => {
           const panel = document.querySelector('.assistant-panel');
           const list = panel.querySelector('.chat-message-list');
-          const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, top: r.top, bottom: r.bottom }; };
-          const turns = [...list.querySelectorAll('.chat-turn-assistant')].map(element => ({ ...rect(element), body: rect(element.querySelector('.chat-turn-body')), tools: [...element.querySelectorAll('.tool-step, .chat-error')].map(rect) }));
+          const rect = element => { const r = element.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top, bottom: r.bottom }; };
+          const turns = [...list.querySelectorAll('.chat-turn-assistant')].map(element => ({ ...rect(element), id: element.dataset.messageId, body: rect(element.querySelector('.chat-turn-body')), header: { labels: rect(element.querySelector('.chat-turn-labels')), actions: rect(element.querySelector('.chat-turn-actions')), source: rect(element.querySelector('.chat-source')), sourceHidden: getComputedStyle(element.querySelector('.chat-source')).display === 'none' }, tools: [...element.querySelectorAll('.tool-step, .chat-error')].map(tool => ({ ...rect(tool), type: tool.className, compact: tool.classList.contains('is-compact') })) }));
           const composer = panel.querySelector('.chat-composer');
           const input = composer.querySelector('textarea');
           const steps = [...list.querySelectorAll('.tool-step')].map(element => {
@@ -158,9 +159,19 @@ try {
           closeEnough(turn.right, metrics.turns[0].right, `Turn right edge (${label})`)
           closeEnough(turn.body.left, metrics.turns[0].body.left, `Body left edge (${label})`)
           closeEnough(turn.body.right, metrics.turns[0].body.right, `Body right edge (${label})`)
+          assert.ok(turn.header.labels.top <= turn.header.actions.bottom && turn.header.actions.top <= turn.header.labels.bottom, `Message identity and actions stay on one header row (${label})`)
+          const labelCenter = turn.header.labels.top + turn.header.labels.height / 2
+          const sourceCenter = turn.header.source.top + turn.header.source.height / 2
+          const actionCenter = turn.header.actions.top + turn.header.actions.height / 2
+          assert.ok(turn.header.sourceHidden || (Math.abs(labelCenter - sourceCenter) <= 1.1 && Math.abs(sourceCenter - actionCenter) <= 1.1), `Message source truncates between the identity and actions without wrapping (${label}): ${JSON.stringify(turn.header)}`)
+          assert.ok(turn.header.source.left >= turn.header.labels.right && turn.header.source.right <= turn.header.actions.left + 1, `Message source never overlaps its identity or actions (${label})`)
           for (const tool of turn.tools) {
-            closeEnough(tool.left, turn.body.left, `Tool left edge (${label})`)
-            closeEnough(tool.right, turn.body.right, `Tool right edge (${label})`)
+            if (tool.compact || tool.type.includes('tool-step')) {
+              assert.ok(tool.left >= turn.body.left - 1 && tool.right <= turn.body.right + 1, `Execution card stays within its message body (${label})`)
+            } else {
+              closeEnough(tool.left, turn.body.left, `${turn.id} ${tool.type} left edge (${label})`)
+              closeEnough(tool.right, turn.body.right, `${turn.id} ${tool.type} right edge (${label})`)
+            }
           }
         }
         assert.deepEqual(metrics.clippedButtons, [], `Composer controls clipped (${label})`)
@@ -223,7 +234,7 @@ try {
   await click('.agent-detail-dialog button[aria-label="复制输出"]')
   assert.equal(await evaluate('aiFixture.copied.at(-1)'), await evaluate('aiFixture.state.props.messages.find(m => m.id === "long-output").agentSteps[0].output'), 'Copy output preserves content beyond preview')
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".agent-detail-section[data-kind=output] pre")).whiteSpace'), 'pre', 'Output initially preserves terminal columns')
-  assert.ok(await evaluate('(() => { const body = document.querySelector(".agent-detail-body"); return body.scrollHeight > body.clientHeight && body.scrollWidth > body.clientWidth; })()'), 'One dialog body owns scrolling of long output')
+  assert.ok(await evaluate('(() => { const body = document.querySelector(".agent-detail-body"), output = body.querySelector("[data-kind=output] pre"); return body.scrollHeight > body.clientHeight && body.scrollWidth <= body.clientWidth && output.scrollWidth > output.clientWidth; })()'), 'The dialog body scrolls sections vertically and confines wide output scrolling to its terminal block')
   await click('.agent-detail-options input')
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".agent-detail-section[data-kind=output] pre")).whiteSpace'), 'pre-wrap')
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
@@ -667,6 +678,13 @@ try {
   await click('.chat-config-select .composer-select-trigger')
   assert.equal(await evaluate('document.querySelectorAll(".composer-select-menu").length'), 1)
   assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").textContent.includes("gpt-5.5")'))
+  const modelOptionSpacing = await evaluate(`(() => {
+    const list = document.querySelector('.chat-config-select [role="listbox"]');
+    const options = [...list.querySelectorAll('[role="option"]')].map(element => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom } });
+    return { gap: getComputedStyle(list).rowGap, spacing: options.slice(1).map((option, index) => option.top - options[index].bottom) };
+  })()`)
+  assert.equal(modelOptionSpacing.gap, '6px', 'Model configurations get a clear vertical gap')
+  assert.ok(modelOptionSpacing.spacing.every(spacing => spacing >= 6), 'Model options do not visually crowd each other')
   const configMenuScreenshot = await screenshot('ai-config-menu.png')
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
@@ -683,6 +701,34 @@ try {
   assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").textContent.includes("alternative-model")'))
   assert.ok(await evaluate('document.querySelector(".chat-config-select .composer-select-trigger").title.includes("backup-config")'))
   checks.push('Composer menus share styling, fit a narrow panel and restore focus on Escape')
+
+  await evaluate('aiFixture.beginRuntime("agent")')
+  await evaluate('aiFixture.configure({ theme: "light", width: 360, zoom: 1.25 })')
+  await click('.chat-permission-select .composer-select-trigger')
+  const permissionMenu = await evaluate(`(() => {
+    const panel = document.querySelector('.assistant-panel').getBoundingClientRect();
+    const menu = document.querySelector('.chat-permission-select .composer-select-menu').getBoundingClientRect();
+    const list = document.querySelector('.chat-permission-select [role="listbox"]').getBoundingClientRect();
+    const options = [...document.querySelectorAll('.chat-permission-select [role="option"]')].map(element => { const rect = element.getBoundingClientRect(); const description = element.querySelector('small'); return { left: rect.left, right: rect.right, width: rect.width, description: description?.textContent, descriptionSize: description && getComputedStyle(description).fontSize, descriptionWeight: description && getComputedStyle(description).fontWeight } });
+    return { width: menu.width, left: menu.left >= panel.left, right: menu.right <= panel.right, list: { left: list.left, right: list.right }, options, detailButtons: document.querySelectorAll('.chat-permission-select .composer-select-detail').length };
+  })()`)
+  assert.ok(permissionMenu.width <= 180 * 1.25 + 1, 'Agent permission menu retains its compact width')
+  assert.equal(permissionMenu.left, true, 'Agent permission menu stays inside the left edge of a narrow panel')
+  assert.equal(permissionMenu.right, true, 'Agent permission menu stays inside the right edge of a narrow panel')
+  assert.equal(permissionMenu.options.length, 2)
+  assert.deepEqual(permissionMenu.options.map(option => option.description), ['保留风险检查与操作审批', '本次任务自动执行命令、文件读写与独立 SSH 操作'])
+  assert.ok(permissionMenu.options.every(option => option.descriptionSize === '11px'), 'Permission descriptions use a smaller text size')
+  assert.ok(permissionMenu.options.every(option => option.descriptionWeight === '400'), 'Permission descriptions use normal weight even on the selected option')
+  assert.equal(permissionMenu.detailButtons, 0, 'Permission options do not show a separate details button')
+  assert.ok(permissionMenu.options.every(option => option.left >= permissionMenu.list.left - 1 && option.right <= permissionMenu.list.right + 1), 'Permission option rows stay inside the list instead of beside the details button')
+  await screenshot('ai-agent-permission-menu-light.png')
+  await evaluate('aiFixture.configure({ theme: "dark" })')
+  await screenshot('ai-agent-permission-menu-dark.png')
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  assert.equal(await evaluate('document.querySelectorAll(".chat-permission-select .composer-select-menu").length'), 0)
+  assert.equal(await evaluate('document.querySelector(".chat-permission-select .composer-select-trigger").getAttribute("aria-expanded")'), 'false')
+  checks.push('Agent permission menu stays narrow and aligned, with small inline descriptions in both themes')
 
   assert.deepEqual(exceptions, [], 'Uncaught browser exceptions')
   await evaluate('aiFixture.beginRuntime("agent")')
