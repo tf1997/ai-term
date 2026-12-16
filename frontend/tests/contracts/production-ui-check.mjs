@@ -136,6 +136,7 @@ const contextMenuState = read('src/shared/ui/useContextMenu.ts')
 const main = read('src/main.ts')
 const terminalPane = read('src/domains/terminal/presentation/components/TerminalPane.vue')
 const aiPanel = read('src/domains/ai/presentation/components/AiPanel.vue')
+const composerSelect = read('src/domains/ai/presentation/components/messages/AiComposerSelect.vue')
 const aiRiskExplain = read('src/domains/ai/application/explainCommandRisk.ts')
 const commandPolicyReview = read('src/domains/terminal/presentation/components/CommandPolicyReview.vue')
 const aiPanelStyles = read('src/domains/ai/presentation/styles/ai-panel.css')
@@ -2990,6 +2991,9 @@ assert(
     aiPanel.includes('label="Agent 执行权限"') &&
     aiPanel.includes(':icon="fullAccessNextRun ? \'alert\' : \'shield\'"') &&
     aiPanel.includes('show-chevron') &&
+    aiPanel.includes('description-mode="details"') &&
+    composerSelect.includes('composer-select-detail') &&
+    composerSelect.includes('descriptionMode !== \'details\'') &&
     !aiPanel.includes('chat-full-access-switch') &&
     aiPanel.indexOf('class="chat-permission-select"') > aiPanel.indexOf('aria-label="管理 AI 配置"') &&
     aiPanel.indexOf('class="chat-permission-select"') < aiPanel.indexOf('class="chat-icon chat-send"') &&

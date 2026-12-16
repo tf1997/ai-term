@@ -9,6 +9,7 @@ const props = defineProps<{
   icon?: 'terminal' | 'file' | 'eye-off' | 'shield' | 'alert'
   alignRight?: boolean
   showChevron?: boolean
+  descriptionMode?: 'inline' | 'details'
   disabled?: boolean
   options: { value: string; label: string; description?: string }[]
 }>()
@@ -17,6 +18,7 @@ const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const menu = ref<HTMLElement>()
 const open = ref(false)
+const expandedDetail = ref('')
 
 async function toggle() {
   if (props.disabled) return
@@ -30,6 +32,7 @@ async function toggle() {
 }
 function close(restoreFocus = false) {
   open.value = false
+  expandedDetail.value = ''
   if (restoreFocus) trigger.value?.focus()
 }
 function select(value: string) {
@@ -76,13 +79,22 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
         <UiIcon name="chevron-right" size="12" class="select-chevron" />
       </template>
     </button>
-    <div v-if="open" ref="menu" class="composer-select-menu" :class="{ 'align-right': alignRight }" role="listbox" :aria-label="label" @keydown="keydown">
+    <div v-if="open" ref="menu" class="composer-select-menu" :class="{ 'align-right': alignRight, 'has-details': descriptionMode === 'details' }" role="listbox" :aria-label="label" @keydown="keydown">
       <div class="composer-select-heading">{{ label }}</div>
-      <button v-for="option in options" :key="option.value" type="button" role="option" tabindex="-1" :data-value="option.value" :aria-selected="option.value === modelValue"
-        class="composer-select-option" @click="select(option.value)">
-        <span class="composer-select-copy"><span>{{ option.label }}</span><small v-if="option.description">{{ option.description }}</small></span>
-        <UiIcon v-if="option.value === modelValue" name="check" size="15" />
-      </button>
+      <div v-for="option in options" :key="option.value" class="composer-select-row">
+        <button type="button" role="option" tabindex="-1" :data-value="option.value" :aria-selected="option.value === modelValue"
+          class="composer-select-option" @click="select(option.value)">
+          <span class="composer-select-copy"><span>{{ option.label }}</span><small v-if="descriptionMode !== 'details' && option.description">{{ option.description }}</small></span>
+          <UiIcon v-if="option.value === modelValue" name="check" size="15" />
+        </button>
+        <button v-if="descriptionMode === 'details' && option.description" class="composer-select-detail" type="button"
+          :aria-label="`${expandedDetail === option.value ? '收起' : '查看'}${option.label}详情`"
+          :aria-expanded="expandedDetail === option.value" :title="`${option.label}详情`"
+          @click.stop="expandedDetail = expandedDetail === option.value ? '' : option.value">
+          <UiIcon name="info" size="13" />
+        </button>
+        <p v-if="descriptionMode === 'details' && expandedDetail === option.value" class="composer-select-detail-copy">{{ option.description }}</p>
+      </div>
     </div>
   </div>
 </template>
@@ -107,7 +119,12 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
 .icon-only.is-full-access .composer-select-trigger:hover:not(:disabled), .icon-only.is-full-access .composer-select-trigger.is-open { border-color: var(--danger-border); background: var(--danger-soft); color: var(--danger); }
 .composer-select-copy strong { font-weight: var(--ai-weight-medium); }
 .composer-select-heading { padding: 6px 8px 7px; font-size: var(--ai-font-body); font-weight: var(--ai-weight-medium); color: var(--chat-muted, var(--text-secondary)); line-height: var(--ai-leading-body); }
-.composer-select-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--chat-text, var(--text-primary)); text-align: left; cursor: pointer; }
+.composer-select-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 6px 8px; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--chat-text, var(--text-primary)); text-align: left; cursor: pointer; }
+.has-details .composer-select-row { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; }
+.has-details .composer-select-row .composer-select-option { min-width: 0; }
+.composer-select-detail { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: var(--radius-xs); background: transparent; color: var(--chat-muted, var(--text-secondary)); cursor: pointer; }
+.composer-select-detail:hover, .composer-select-detail[aria-expanded="true"] { background: var(--chat-hover, var(--bg-hover)); color: var(--chat-text, var(--text-primary)); }
+.composer-select-detail-copy { grid-column: 1 / -1; margin: 0 8px 8px; color: var(--chat-muted, var(--text-secondary)); font-size: var(--ai-font-ui); line-height: var(--ai-leading-ui); }
 .composer-select-option:hover, .composer-select-option:focus-visible { background: var(--chat-hover, var(--bg-hover)); outline: none; }
 .composer-select-option[aria-selected="true"] { background: var(--bg-active, var(--chat-hover)); font-weight: var(--ai-weight-medium); }
 .composer-select-option > .ui-icon { flex: none; color: var(--accent-text, var(--chat-accent)); }
