@@ -962,15 +962,10 @@
   left: auto;
 }
 
-.chat-config-select {
+.chat-model-picker {
   min-width: 0;
-  max-width: 180px;
   flex: 0 1 auto;
   margin-right: auto;
-}
-
-.chat-reasoning-select {
-  flex: none;
 }
 
 .chat-composer-toolbar > .chat-send {
@@ -1086,8 +1081,7 @@
 
 @container assistant-panel (max-width: 400px) {
   .chat-composer-toolbar { flex-wrap: wrap; }
-  .chat-config-select { order: -1; flex: 1 1 calc(100% - 88px); max-width: none; margin-right: 0; }
-  .chat-reasoning-select { order: -1; }
+  .chat-model-picker { order: -1; flex: 1 1 calc(100% - 88px); max-width: none; margin-right: 0; }
   .chat-mode-switch { margin-right: auto; }
 }
 

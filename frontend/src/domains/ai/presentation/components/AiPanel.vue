@@ -49,9 +49,10 @@ import AgentFileChanges from './messages/AgentFileChanges.vue'
 import { hasCompletedAgentWork } from '../../domain/agentWorkLog'
 import AiMessageItem from './messages/AiMessageItem.vue'
 import AiComposerSelect from './messages/AiComposerSelect.vue'
+import AiModelPicker from './messages/AiModelPicker.vue'
 import { normalizeTerminalContextMode } from '../../domain/terminalContext'
 import UiIcon from '../../../../shared/ui/UiIcon.vue'
-import { normalizeReasoningEffort, reasoningEffortLabel, reasoningEffortOptions, sessionReasoningConfig } from '../../domain/reasoningEffort'
+import { normalizeReasoningEffort, sessionReasoningConfig } from '../../domain/reasoningEffort'
 
 
 const LONG_MESSAGE_CHARS = 1400
@@ -62,15 +63,12 @@ const props = withDefaults(defineProps<AiPanelProps>(), { active: true })
 const emit = defineEmits<AiPanelEvents>()
 const activeSession = computed(() => props.workspaceSessions.find(session => session.id === props.workspaceSessionId))
 const requestConfig = computed(() => sessionReasoningConfig(props.config, activeSession.value?.reasoningEffort))
-const sessionReasoningOptions = computed(() => [
-  { value: 'inherit', label: `跟随配置 · ${reasoningEffortLabel(props.config.reasoningEffort)}` },
-  ...reasoningEffortOptions
-])
-const sessionReasoningLabel = computed(() => reasoningEffortLabel(requestConfig.value.reasoningEffort) + (activeSession.value?.reasoningEffort == null ? ' · 配置' : ''))
-const sessionReasoningTitle = computed(() => `推理强度：${sessionReasoningLabel.value}${activeSession.value?.reasoningEffort == null ? '（跟随配置默认值）' : '（当前会话）'}`)
 function selectReasoningEffort(value: string) {
   if (composerBusy.value || !props.workspaceSessionId) return
   emit('setSessionReasoningEffort', props.workspaceSessionId, value === 'inherit' ? null : normalizeReasoningEffort(value))
+}
+function setWorkspaceReasoningEffort(value: import('../../domain/provider').AiReasoningEffort | null) {
+  selectReasoningEffort(value ?? 'inherit')
 }
 const { terminalContextMode, terminalContext } = useAiTerminalContext(props)
 const hostKnowledge = useHostKnowledge(props, () => terminalContextMode.value)
@@ -287,7 +285,6 @@ const selectedTerminalContext = computed(() => {
   return selection
 })
 
-const aiConfigLabel = computed(() => `配置：${props.selectedConfigId || props.config.id || '未选择'}${props.config.model.trim() ? ` · 模型：${props.config.model.trim()}` : ''}`)
 const aiEligibleHistoryCount = computed(() => props.commandHistory.filter((entry) => !isSensitiveCommand(entry.command)).length)
 const aiContextHistoryCount = computed(() => terminalContextMode.value === 'auto' ? Math.min(aiEligibleHistoryCount.value, MAX_AI_COMMAND_HISTORY) : 0)
 const terminalContextChars = computed(() => terminalContext.value.terminalSnapshot.length + (selectedTerminalContext.value?.text.length ?? 0))
@@ -297,11 +294,6 @@ const terminalContextTitle = computed(() => {
   return '终端上下文：自动附带'
 })
 const configOptions = computed(() => props.configs?.length ? props.configs : [props.config])
-const composerConfigOptions = computed(() => configOptions.value.map(option => ({
-  value: option.id,
-  label: option.model.trim() || option.id,
-  description: `配置：${option.id}`
-})))
 const terminalContextOptions = [
   { value: 'auto', label: '自动附带', description: '终端内容、命令历史和选中内容' },
   { value: 'selection', label: '仅选中内容', description: '只发送终端中选中的文字' },
@@ -1188,11 +1180,9 @@ defineExpose({ stopActiveAiWork })
           @click="selectPanelMode('agent')"
         >Agent</button>
       </div>
-      <AiComposerSelect class="chat-config-select" :model-value="selectedConfigId" :options="composerConfigOptions"
-        :disabled="composerBusy" :title="aiConfigLabel" label="选择 AI 配置" @update:model-value="emit('selectConfig', $event)" />
-      <AiComposerSelect class="chat-reasoning-select" :model-value="activeSession?.reasoningEffort ?? 'inherit'" :options="sessionReasoningOptions"
-        :trigger-label="sessionReasoningLabel" :disabled="composerBusy || !workspaceSessionId" :title="sessionReasoningTitle" label="推理强度"
-        align-right compact-menu @update:model-value="selectReasoningEffort" />
+      <AiModelPicker class="chat-model-picker" :config="config" :configs="configOptions" :selected-config-id="selectedConfigId"
+        :session-reasoning-effort="activeSession?.reasoningEffort" :disabled="composerBusy || !workspaceSessionId"
+        @select-config="emit('selectConfig', $event)" @set-reasoning-effort="setWorkspaceReasoningEffort" />
       <AiComposerSelect class="chat-terminal-context" :model-value="terminalContextMode" :options="terminalContextOptions"
         :icon="terminalContextMode === 'none' ? 'eye-off' : terminalContextMode === 'selection' ? 'file' : 'terminal'"
         :disabled="composerBusy" :title="terminalContextTitle" label="附带终端内容"

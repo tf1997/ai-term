@@ -42,6 +42,7 @@ const terminalCapture = read('src/domains/terminal/application/useTerminalCaptur
 const terminalEvents = read('src/domains/terminal/application/useTerminalEvents.ts')
 const quickCommands = read('src/domains/terminal/application/useQuickCommands.ts')
 const aiPanelTypes = read('src/domains/ai/domain/aiPanel.ts')
+const aiModelPicker = read('src/domains/ai/presentation/components/messages/AiModelPicker.vue')
 const aiConversationRules = read('src/domains/ai/domain/aiConversation.ts')
 const aiConversationContext = read('src/domains/ai/application/useAiConversationContext.ts')
 const terminalContextRules = read('src/domains/ai/domain/terminalContext.ts')
@@ -3029,6 +3030,15 @@ assert(
     sourceSection(composerSelect, '<div class="composer-select-heading">', '<div role="listbox"').includes('{{ label }}') &&
     !composerSelect.includes('composer-select-detail'),
   'Permission menus must stay compact and show descriptions without a separate detail button.'
+)
+assert(
+  aiPanel.includes('<AiModelPicker class="chat-model-picker"') &&
+    aiModelPicker.includes('aria-label="选择模型与推理强度"') &&
+    aiModelPicker.includes('class="ai-model-picker-range"') &&
+    aiModelPicker.includes("emit('setReasoningEffort'") &&
+    aiModelPicker.includes("emit('selectConfig'") &&
+    !aiPanel.includes('chat-reasoning-select'),
+  'Composer model control must open one popover for model configuration and per-session reasoning effort.'
 )
 assert(
   aiMessageItem.includes("grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'labels source actions'") &&
