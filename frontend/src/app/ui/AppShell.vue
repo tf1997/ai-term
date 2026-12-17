@@ -121,7 +121,7 @@ const workspaceSessionState = useWorkspaceSessions({
 const {
   workspaceSessions, isDraftWorkspaceSession, workspaceSessionById, createDraftWorkspaceSession,
   renameWorkspaceSession, updateWorkspaceSessionTitle, updateWorkspaceSessionContextSummary,
-  setWorkspaceSessionMode, loadWorkspaceSessionList
+  setWorkspaceSessionMode, setWorkspaceSessionReasoningEffort, loadWorkspaceSessionList
 } = workspaceSessionState
 const {
   aiMessagesBySession, aiContextBySession, appendAiMessageToActiveTerminal, updateAiMessage,
@@ -488,10 +488,12 @@ async function createWorkspaceSession(connectionId = activeConnectionId.value, n
 
 async function createWorkspaceSessionForActiveConnection() {
   const origin = activeTerminal.value
-  const mode = workspaceSessionById(activeAiSessionId.value)?.aiMode ?? 'chat'
+  const activeSession = workspaceSessionById(activeAiSessionId.value)
+  const mode = activeSession?.aiMode ?? 'chat'
   try {
     const session = await createWorkspaceSession(origin?.connectionId ?? activeConnectionId.value)
     await setWorkspaceSessionMode(session.id, mode)
+    if (activeSession?.reasoningEffort) await setWorkspaceSessionReasoningEffort(session.id, activeSession.reasoningEffort)
     if (origin && agentTakeoverTerminalIds.value.has(origin.id)) createTerminalTab(origin.profile)
     selectWorkspaceSession(session.id)
   } catch (error) {
@@ -1259,6 +1261,7 @@ onBeforeUnmount(() => {
       @update-workspace-session-title="updateWorkspaceSessionTitle"
       @update-workspace-session-context-summary="updateWorkspaceSessionContextSummary"
       @set-workspace-session-mode="setWorkspaceSessionMode"
+      @set-workspace-session-reasoning-effort="setWorkspaceSessionReasoningEffort"
       @append-ai-message="appendAiMessageToActiveTerminal"
       @update-ai-message="updateAiMessage"
       @set-ai-context-status="setAiContextForTerminal"

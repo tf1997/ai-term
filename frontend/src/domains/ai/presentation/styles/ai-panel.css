@@ -969,6 +969,10 @@
   margin-right: auto;
 }
 
+.chat-reasoning-select {
+  flex: none;
+}
+
 .chat-composer-toolbar > .chat-send {
   border-radius: 999px;
   border: 1px solid transparent;
@@ -1080,9 +1084,15 @@
   padding: 8px 12px;
 }
 
+@container assistant-panel (max-width: 400px) {
+  .chat-composer-toolbar { flex-wrap: wrap; }
+  .chat-config-select { order: -1; flex: 1 1 calc(100% - 88px); max-width: none; margin-right: 0; }
+  .chat-reasoning-select { order: -1; }
+  .chat-mode-switch { margin-right: auto; }
+}
+
 @container assistant-panel (max-width: 340px) {
   .ai-chat-panel { --chat-gutter: 12px; }
-  .chat-config-select { max-width: 118px; }
 }
 
 @keyframes chat-pulse {

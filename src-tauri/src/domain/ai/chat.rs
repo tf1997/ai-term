@@ -1,3 +1,4 @@
+use crate::domain::ai::config::apply_reasoning_effort;
 use crate::domain::ai::host_knowledge::eligible_knowledge;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
@@ -146,7 +147,7 @@ pub async fn chat_with_provider(request: AiChatRequest) -> Result<AiChatResponse
     let conversation = conversation_messages_for_payload(&request.conversation_messages);
     let summary_chars = conversation_summary_chars(&request);
     let endpoint = chat_completions_endpoint(&request.config.base_url);
-    let payload = build_chat_payload(&request, &context, &conversation, false);
+    let payload = build_chat_payload(&request, &context, &conversation, false)?;
 
     let response_text = send_openai_compatible_request(
         &endpoint,
@@ -189,7 +190,7 @@ where
     let conversation = conversation_messages_for_payload(&request.conversation_messages);
     let summary_chars = conversation_summary_chars(&request);
     let endpoint = chat_completions_endpoint(&request.config.base_url);
-    let payload = build_chat_payload(&request, &context, &conversation, true);
+    let payload = build_chat_payload(&request, &context, &conversation, true)?;
 
     let (answer, usage) = send_openai_compatible_stream_request(
         &endpoint,
@@ -223,7 +224,7 @@ pub async fn generate_session_title(
 ) -> Result<AiSessionTitleResponse> {
     validate_title_request(&request)?;
     let endpoint = chat_completions_endpoint(&request.config.base_url);
-    let payload = json!({
+    let mut payload = json!({
         "model": request.config.model,
         "messages": [
             {
@@ -238,6 +239,7 @@ pub async fn generate_session_title(
         "temperature": 0.1,
         "stream": false
     });
+    apply_reasoning_effort(&mut payload, &request.config)?;
 
     let response_text = send_openai_compatible_request(
         &endpoint,
@@ -257,7 +259,7 @@ pub async fn generate_session_title(
 pub async fn generate_script_title(request: AiScriptTitleRequest) -> Result<AiScriptTitleResponse> {
     validate_script_title_request(&request)?;
     let endpoint = chat_completions_endpoint(&request.config.base_url);
-    let payload = json!({
+    let mut payload = json!({
         "model": request.config.model,
         "messages": [
             {
@@ -272,6 +274,7 @@ pub async fn generate_script_title(request: AiScriptTitleRequest) -> Result<AiSc
         "temperature": 0.1,
         "stream": false
     });
+    apply_reasoning_effort(&mut payload, &request.config)?;
 
     let response_text = send_openai_compatible_request(
         &endpoint,
@@ -296,7 +299,7 @@ pub async fn compress_conversation_context(
 ) -> Result<AiConversationCompactResponse> {
     validate_compact_request(&request)?;
     let endpoint = chat_completions_endpoint(&request.config.base_url);
-    let payload = json!({
+    let mut payload = json!({
         "model": request.config.model,
         "messages": [
             {
@@ -311,6 +314,7 @@ pub async fn compress_conversation_context(
         "temperature": 0.1,
         "stream": false
     });
+    apply_reasoning_effort(&mut payload, &request.config)?;
 
     let response_text = send_openai_compatible_request(
         &endpoint,
@@ -405,7 +409,7 @@ fn build_chat_payload(
     context: &ContextBundle,
     conversation: &[AiConversationTurn],
     stream: bool,
-) -> Value {
+) -> Result<Value> {
     let mut messages = vec![json!({
         "role": "system",
         "content": build_system_prompt(&request.config.system_prompt)
@@ -440,7 +444,8 @@ fn build_chat_payload(
     if stream {
         payload["stream_options"] = stream_usage_options();
     }
-    payload
+    apply_reasoning_effort(&mut payload, &request.config)?;
+    Ok(payload)
 }
 
 /// Keep the instruction message stable across summary updates. Historical
@@ -1527,13 +1532,30 @@ mod tests {
     fn requests_stream_usage_only_for_streaming_payloads() {
         let request = chat_request_with_summary(None);
         let context = build_context_bundle("", &[]);
-        let streaming = build_chat_payload(&request, &context, &[], true);
+        let streaming = build_chat_payload(&request, &context, &[], true).unwrap();
         assert_eq!(
             streaming.pointer("/stream_options/include_usage"),
             Some(&Value::Bool(true))
         );
-        let blocking = build_chat_payload(&request, &context, &[], false);
+        let blocking = build_chat_payload(&request, &context, &[], false).unwrap();
         assert!(blocking.get("stream_options").is_none());
+    }
+
+    #[test]
+    fn chat_payload_omits_default_reasoning_effort_and_sends_explicit_choice() {
+        let mut request = chat_request_with_summary(None);
+        let context = build_context_bundle("", &[]);
+        let default_payload = build_chat_payload(&request, &context, &[], false).unwrap();
+        assert!(default_payload.get("reasoning_effort").is_none());
+        assert_eq!(default_payload["temperature"], 0.2);
+
+        request.config.reasoning_effort = "high".into();
+        let explicit_payload = build_chat_payload(&request, &context, &[], false).unwrap();
+        assert_eq!(explicit_payload["reasoning_effort"], "high");
+        assert!(explicit_payload.get("temperature").is_none());
+
+        request.config.reasoning_effort = "unsupported".into();
+        assert!(build_chat_payload(&request, &context, &[], false).is_err());
     }
 
     #[test]
@@ -1608,6 +1630,7 @@ mod tests {
             system_prompt: String::new(),
             risk_policy: String::new(),
             timeout_seconds: 0,
+            reasoning_effort: "default".into(),
         }
     }
 
@@ -1630,7 +1653,7 @@ mod tests {
         let no_history: Vec<String> = Vec::new();
         let no_turns: Vec<AiConversationTurn> = Vec::new();
         let context = build_context_bundle("", &no_history);
-        let payload = build_chat_payload(&request, &context, &no_turns, false);
+        let payload = build_chat_payload(&request, &context, &no_turns, false).unwrap();
 
         let system = payload
             .pointer("/messages/0/content")
@@ -1652,7 +1675,8 @@ mod tests {
             &context,
             &no_turns,
             false,
-        );
+        )
+        .unwrap();
         assert_eq!(payload["messages"][0], newer["messages"][0]);
         assert_ne!(payload["messages"][1], newer["messages"][1]);
         assert!(conversation_summary_chars(&request) > 0);
@@ -1664,7 +1688,7 @@ mod tests {
         let no_history: Vec<String> = Vec::new();
         let no_turns: Vec<AiConversationTurn> = Vec::new();
         let context = build_context_bundle("", &no_history);
-        let payload = build_chat_payload(&request, &context, &no_turns, false);
+        let payload = build_chat_payload(&request, &context, &no_turns, false).unwrap();
 
         let system = payload
             .pointer("/messages/0/content")
@@ -1755,13 +1779,14 @@ mod tests {
         request.host_knowledge_context =
             r#"{"entries":[{"title":"nginx fixture knowledge"}]}"#.into();
         let private_payload =
-            build_chat_payload(&request, &build_context_bundle("", &[]), &[], false);
+            build_chat_payload(&request, &build_context_bundle("", &[]), &[], false).unwrap();
         assert!(!private_payload
             .to_string()
             .contains("nginx fixture knowledge"));
         request.config.context_policy =
             crate::domain::connection::models::ContextPolicy::ActiveCommandOutput;
-        let payload = build_chat_payload(&request, &build_context_bundle("", &[]), &[], false);
+        let payload =
+            build_chat_payload(&request, &build_context_bundle("", &[]), &[], false).unwrap();
         let messages = payload["messages"].as_array().unwrap();
         let fact = messages
             .iter()

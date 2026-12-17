@@ -151,6 +151,20 @@ export function useWorkspaceSessions(options: WorkspaceSessionOptions = {}, stor
     }
   }
 
+  async function setWorkspaceSessionReasoningEffort(sessionId: string, reasoningEffort: WorkspaceSession['reasoningEffort']) {
+    const session = workspaceSessionById(sessionId)
+    const nextEffort = reasoningEffort ?? null
+    if (!session || (session.reasoningEffort ?? null) === nextEffort) return
+    const updated = { ...session, reasoningEffort: nextEffort }
+    replaceWorkspaceSession(updated)
+    if (isDraftWorkspaceSession(sessionId)) return
+    try {
+      await saveWorkspaceSession(updated)
+    } catch (error) {
+      console.error('failed to persist AI session reasoning effort', error)
+    }
+  }
+
   async function loadWorkspaceSessionList() {
     if (workspaceSessionListLoaded.value) return
     if (workspaceSessionListLoadPromise) return workspaceSessionListLoadPromise
@@ -198,6 +212,6 @@ export function useWorkspaceSessions(options: WorkspaceSessionOptions = {}, stor
     isDraftWorkspaceSession, workspaceSessionById, createDraftWorkspaceSession,
     ensurePersistedWorkspaceSession, upsertWorkspaceSession, saveSession: saveWorkspaceSession,
     renameWorkspaceSession, updateWorkspaceSessionTitle, updateWorkspaceSessionContextSummary,
-    setWorkspaceSessionMode, loadWorkspaceSessionList, removeWorkspaceSession
+    setWorkspaceSessionMode, setWorkspaceSessionReasoningEffort, loadWorkspaceSessionList, removeWorkspaceSession
   }
 }

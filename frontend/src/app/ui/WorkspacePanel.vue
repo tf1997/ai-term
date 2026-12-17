@@ -3,7 +3,7 @@ import type { AgentFileToolService } from '../../domains/transfer'
 import type { SshTaskService } from '../../domains/terminal/types'
 import { computed, ref } from 'vue'
 import type { AgentCommandPolicy, ApplicationCommandExecutor } from '../../shared/security/commandPolicy'
-import type { AiProviderConfig } from '../../domains/ai/types'
+import type { AiProviderConfig, AiReasoningEffort } from '../../domains/ai/types'
 import type { ConnectionProfile } from '../../domains/connections/types'
 import type { AiContextStatus, AiMessage, WorkspaceSession, AiSessionActivity, AiTerminalContext } from '../../domains/ai/types'
 import type { CommandHistoryEntry, TerminalOutputDeltaEvent, TerminalSelectionEvent } from '../../domains/terminal/types'
@@ -71,6 +71,7 @@ const emit = defineEmits<{
   updateWorkspaceSessionTitle: [connectionId: string, sessionId: string, title: string]
   updateWorkspaceSessionContextSummary: [sessionId: string, summary: string, lastMessageId: string]
   setWorkspaceSessionMode: [sessionId: string, mode: AiPanelMode]
+  setWorkspaceSessionReasoningEffort: [sessionId: string, reasoningEffort: AiReasoningEffort | null]
   appendAiMessage: [message: AiMessage]
   updateAiMessage: [message: AiMessage]
   setAiContextStatus: [connectionId: string, workspaceSessionId: string, status: AiContextStatus]
@@ -195,6 +196,7 @@ function selectWorkspaceTab(tab: 'history' | 'ai' | 'scripts') {
       @update-session-title="(connectionId, sessionId, title) => emit('updateWorkspaceSessionTitle', connectionId, sessionId, title)"
       @update-session-context-summary="(sessionId, summary, lastMessageId) => emit('updateWorkspaceSessionContextSummary', sessionId, summary, lastMessageId)"
       @set-session-mode="(sessionId: string, mode: AiPanelMode) => emit('setWorkspaceSessionMode', sessionId, mode)"
+      @set-session-reasoning-effort="(sessionId, effort) => emit('setWorkspaceSessionReasoningEffort', sessionId, effort)"
       @append-message="emit('appendAiMessage', $event)"
       @update-message="emit('updateAiMessage', $event)"
       @set-context-status="(connectionId, workspaceSessionId, status) => emit('setAiContextStatus', connectionId, workspaceSessionId, status)"

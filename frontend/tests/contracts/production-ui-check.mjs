@@ -73,6 +73,19 @@ const taskApi = read('src/shared/platform/tasks.ts')
 const terminalEventTypes = read('src/domains/terminal/domain/events.ts')
 const scriptRecordTypes = read('src/domains/scripts/domain/recording.ts')
 const aboutDialog = read('src/app/ui/AboutDialog.vue')
+assert(
+  aboutDialog.includes("const APP_AUTHOR = 'tf1997'") &&
+    !aboutDialog.includes('gpt-6-astra') &&
+    aboutDialog.includes('about-eyebrow') &&
+    aboutDialog.includes('about-capability-index') &&
+    aboutDialog.includes('aboutRuntimeStats') &&
+    aboutDialog.includes('copyAboutInfo') &&
+    aboutDialog.includes('@keyframes about-card-enter') &&
+    aboutDialog.includes('@keyframes about-scan') &&
+    aboutDialog.includes('@media (prefers-reduced-motion: reduce)') &&
+    aboutDialog.includes('<div class="about-scanline" aria-hidden="true">'),
+  'About page must show tf1997 as sole author, retain runtime information, and use restrained reduced-motion-aware motion.'
+)
 const chromeSelection = read('src/app/layout/useChromeSelection.ts')
 const scriptRecordingState = read('src/domains/scripts/application/useScriptRecording.ts')
 const terminalInputRouter = read('src/domains/terminal/application/useTerminalInputRouter.ts')

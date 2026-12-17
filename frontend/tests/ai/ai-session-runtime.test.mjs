@@ -77,6 +77,7 @@ function mountRuntime(t, options = {}) {
     answerState = useAiAnswerState()
     const common = {
       props, emit, answerState, hostKnowledgeContext: options.hostKnowledgeContext, terminalContextMode: () => options.terminalContextMode ?? 'auto',
+      requestConfig: options.requestConfig,
       conversationContext: {
         aiCommandHistory: () => options.commandHistory ?? [], conversationContextParts: () => ({ unsummarized: [] }),
         maybeGenerateSessionTitle() {}, maybeCompactConversation: async () => {}
@@ -93,6 +94,7 @@ function mountRuntime(t, options = {}) {
     composerDraft = ref('')
     agent = useAgentSession({
       ...common, askText: composerDraft, pendingAgentRiskReview: ref(false), canSendMessage: () => true,
+      requestConfig: options.requestConfig,
       composerBusy: () => false, selectedTerminalContext: () => undefined,
       fullAccessConfirmation: options.fullAccessConfirmation,
       scrollMessagesToLatest() {}, closeAiCommandRiskConfirm() {}
@@ -221,6 +223,36 @@ test('Agent session creates a separate checkpoint record with the original goal 
   assert.ok(!/apiKey|baseUrl|memory-owner|allowlistPatterns/.test(JSON.stringify(checkpoints.saved)))
   assert.equal(checkpoints.released.length, 1)
 })
+
+test('Agent 会话在整个多轮任务中固定本会话的推理强度', async t => {
+  let effort = 'high'
+  const fixture = mountRuntime(t, {
+    requestConfig: () => ({ ...fixtureConfig(), reasoningEffort: effort }),
+    checkpoints: checkpointFixture().api,
+    responses: [response(commandCall('first')), response()]
+  })
+  const running = fixture.runAgent()
+  await until(() => Boolean(fixture.agent.agentPendingApproval.value))
+  assert.equal(fixture.modelRequests[0].request.config.reasoningEffort, 'high')
+  effort = 'low'
+  fixture.agent.resolveAgentApproval('execute')
+  await running
+  assert.equal(fixture.modelRequests[1].request.config.reasoningEffort, 'high')
+})
+
+test('Chat 请求使用当前会话覆盖的推理强度快照', async t => {
+  let request
+  const fixture = mountRuntime(t, {
+    requestConfig: () => ({ ...fixtureConfig(), reasoningEffort: 'xhigh' }),
+    chatResponse: async (_id, value) => { request = value; return { answer: '完成' } }
+  })
+  await fixture.runChat()
+  assert.equal(request.config.reasoningEffort, 'xhigh')
+})
+
+function fixtureConfig() {
+  return { id: 'config', baseUrl: 'https://fixture.invalid/v1', model: 'test', apiKey: 'fixture', reasoningEffort: 'default' }
+}
 test('checkpoint startup failure prevents both model requests and command execution', async t => {
   const checkpoints = checkpointFixture()
   checkpoints.api.beginAgentRun = async () => { throw Error('database unavailable') }

@@ -4,6 +4,7 @@ import type { AiProviderConfig } from '../domain/provider'
 import { MAX_AI_COMMAND_HISTORY, formatSessionDisplayTitle, isAutoSessionName, normalizeGeneratedSessionTitle } from '../domain/aiConversation'
 import { planConversationCompaction } from '../domain/conversationCompaction'
 import { hasAgentExecutionContext } from '../domain/conversationContext'
+import { sessionReasoningConfig } from '../domain/reasoningEffort'
 import { isSensitiveCommand } from '../../../shared/security/commandPrivacy'
 import * as tauri from '../infrastructure/api'
 
@@ -96,11 +97,11 @@ export function useAiConversationContext(props: Readonly<AiPanelProps>, emit: Ai
     try {
       await nextTick()
       if (disposed || sessionId !== props.workspaceSessionId) return
-      const config = { ...props.config }
-      const apiKey = config.apiKey?.trim() || props.apiKey.trim()
-      if (!config.baseUrl.trim() || !config.model.trim() || !apiKey) return
       const session = props.workspaceSessions.find((item) => item.id === sessionId)
       if (!session) return
+      const config = sessionReasoningConfig(props.config, session.reasoningEffort)
+      const apiKey = config.apiKey?.trim() || props.apiKey.trim()
+      if (!config.baseUrl.trim() || !config.model.trim() || !apiKey) return
       const watermark = session.contextSummaryLastMessageId || ''
       const { summary, unsummarized } = conversationContextParts(sessionId)
       const plan = planConversationCompaction(unsummarized)

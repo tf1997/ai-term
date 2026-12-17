@@ -20,6 +20,8 @@ pub struct WorkspaceSession {
     /// 会话的 AI 面板模式("chat" / "agent");旧数据缺省按 chat 处理。
     #[serde(default = "default_ai_mode")]
     pub ai_mode: String,
+    #[serde(default)]
+    pub reasoning_effort: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }

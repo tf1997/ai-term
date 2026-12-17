@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS ai_provider_configs (
   system_prompt TEXT NOT NULL,
   risk_policy TEXT NOT NULL,
   timeout_seconds INTEGER NOT NULL DEFAULT 0,
+  reasoning_effort TEXT NOT NULL DEFAULT 'default',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -61,6 +62,7 @@ CREATE TABLE IF NOT EXISTS workspace_sessions (
   context_summary TEXT NOT NULL DEFAULT '',
   context_summary_last_message_id TEXT NOT NULL DEFAULT '',
   ai_mode TEXT NOT NULL DEFAULT 'chat',
+  reasoning_effort TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

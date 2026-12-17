@@ -8,6 +8,7 @@ use std::{
     time::Duration,
 };
 
+use crate::domain::ai::config::validate_reasoning_effort;
 use crate::domain::auth::credentials::{
     CredentialStore, MemoryCredentialStore, SystemCredentialStore,
 };
@@ -60,7 +61,8 @@ const AI_PROVIDER_CONFIG_SELECT: &str = r#"
       context_policy,
       system_prompt,
       risk_policy,
-      timeout_seconds
+      timeout_seconds,
+      reasoning_effort
     FROM ai_provider_configs
 "#;
 
@@ -112,6 +114,7 @@ fn map_ai_provider_config_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<AiPro
         system_prompt: row.get(7)?,
         risk_policy: row.get(8)?,
         timeout_seconds: row.get(9)?,
+        reasoning_effort: row.get(10)?,
     })
 }
 
@@ -335,9 +338,10 @@ impl SqliteConfigStore {
               system_prompt,
               risk_policy,
               timeout_seconds,
+              reasoning_effort,
               updated_at
             )
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, CURRENT_TIMESTAMP)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, CURRENT_TIMESTAMP)
             ON CONFLICT(id) DO UPDATE SET
               provider = excluded.provider,
               base_url = excluded.base_url,
@@ -348,6 +352,7 @@ impl SqliteConfigStore {
               system_prompt = excluded.system_prompt,
               risk_policy = excluded.risk_policy,
               timeout_seconds = excluded.timeout_seconds,
+              reasoning_effort = excluded.reasoning_effort,
               updated_at = CURRENT_TIMESTAMP
             "#,
             params![
@@ -361,6 +366,7 @@ impl SqliteConfigStore {
                 stored.system_prompt,
                 stored.risk_policy,
                 stored.timeout_seconds,
+                stored.reasoning_effort,
             ],
         )?;
         Ok(())
@@ -407,6 +413,9 @@ impl SqliteConfigStore {
     }
 
     pub fn save_workspace_session(&self, session: &WorkspaceSession) -> Result<()> {
+        if let Some(effort) = &session.reasoning_effort {
+            validate_reasoning_effort(effort)?;
+        }
         let connection = self.connection()?;
         connection.execute(
             r#"
@@ -418,10 +427,11 @@ impl SqliteConfigStore {
               context_summary,
               context_summary_last_message_id,
               ai_mode,
+              reasoning_effort,
               created_at,
               updated_at
             )
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
             ON CONFLICT(id) DO UPDATE SET
               connection_id = excluded.connection_id,
               name = excluded.name,
@@ -429,6 +439,7 @@ impl SqliteConfigStore {
               context_summary = excluded.context_summary,
               context_summary_last_message_id = excluded.context_summary_last_message_id,
               ai_mode = excluded.ai_mode,
+              reasoning_effort = excluded.reasoning_effort,
               updated_at = excluded.updated_at
             "#,
             params![
@@ -439,6 +450,7 @@ impl SqliteConfigStore {
                 session.context_summary,
                 session.context_summary_last_message_id,
                 session.ai_mode,
+                session.reasoning_effort,
                 session.created_at,
                 session.updated_at,
             ],
@@ -458,6 +470,7 @@ impl SqliteConfigStore {
               sessions.context_summary,
               sessions.context_summary_last_message_id,
               sessions.ai_mode,
+              sessions.reasoning_effort,
               sessions.created_at,
               sessions.updated_at
             FROM workspace_sessions AS sessions
@@ -479,8 +492,9 @@ impl SqliteConfigStore {
                 context_summary: row.get(4)?,
                 context_summary_last_message_id: row.get(5)?,
                 ai_mode: row.get(6)?,
-                created_at: row.get(7)?,
-                updated_at: row.get(8)?,
+                reasoning_effort: row.get(7)?,
+                created_at: row.get(8)?,
+                updated_at: row.get(9)?,
             })
         })?;
 
@@ -1198,6 +1212,12 @@ fn migrate_ai_provider_configs(connection: &Connection) -> Result<()> {
         "timeout_seconds",
         "INTEGER NOT NULL DEFAULT 0",
     )?;
+    ensure_column(
+        connection,
+        "ai_provider_configs",
+        "reasoning_effort",
+        "TEXT NOT NULL DEFAULT 'default'",
+    )?;
     Ok(())
 }
 
@@ -1253,6 +1273,7 @@ fn migrate_workspace_sessions(connection: &Connection) -> Result<()> {
         "ai_mode",
         "TEXT NOT NULL DEFAULT 'chat'",
     )?;
+    ensure_column(connection, "workspace_sessions", "reasoning_effort", "TEXT")?;
     Ok(())
 }
 

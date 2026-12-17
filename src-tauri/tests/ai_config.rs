@@ -13,6 +13,7 @@ fn config() -> AiProviderConfig {
         system_prompt: "You are an assistant for safe server operations.".into(),
         risk_policy: "confirm-dangerous".into(),
         timeout_seconds: 0,
+        reasoning_effort: "default".into(),
     }
 }
 
@@ -56,10 +57,32 @@ fn ai_provider_json_uses_backend_kebab_case_names() {
     let config: AiProviderConfig = serde_json::from_value(payload).unwrap();
     assert_eq!(config.provider, AiProviderType::OpenAiCompatible);
     assert_eq!(config.timeout_seconds, 0);
+    assert_eq!(config.reasoning_effort, "default");
 
     let serialized = serde_json::to_value(config).unwrap();
     assert_eq!(serialized["provider"], "open-ai-compatible");
     assert_eq!(serialized["timeoutSeconds"], 0);
+    assert_eq!(serialized["reasoningEffort"], "default");
+}
+
+#[test]
+fn ai_reasoning_effort_round_trips_and_rejects_unknown_values() {
+    for effort in ["default", "low", "medium", "high", "xhigh"] {
+        let mut configured = config();
+        configured.reasoning_effort = effort.into();
+        assert!(validate_ai_config(&configured).is_ok());
+        let payload = serde_json::to_value(&configured).unwrap();
+        assert_eq!(payload["reasoningEffort"], effort);
+        assert_eq!(
+            serde_json::from_value::<AiProviderConfig>(payload).unwrap(),
+            configured
+        );
+    }
+    for invalid in ["", "inherit", "invalid", "HIGH"] {
+        let mut configured = config();
+        configured.reasoning_effort = invalid.into();
+        assert!(validate_ai_config(&configured).is_err());
+    }
 }
 
 #[test]

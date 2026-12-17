@@ -27,6 +27,7 @@ const { panels, activityChanged } = useAiSessionPanels(props, activity => emit('
     @update-session-title="(connectionId, sessionId, title) => emit('updateSessionTitle', connectionId, sessionId, title)"
     @update-session-context-summary="(sessionId, summary, lastMessageId) => emit('updateSessionContextSummary', sessionId, summary, lastMessageId)"
     @set-session-mode="(sessionId, mode) => emit('setSessionMode', sessionId, mode)"
+    @set-session-reasoning-effort="(sessionId, effort) => emit('setSessionReasoningEffort', sessionId, effort)"
     @ai-error="emit('aiError', $event)"
   />
 </template>

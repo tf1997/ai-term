@@ -5,6 +5,7 @@ import type { SaveState, ProfileStoreStatus } from '../../../shared/forms/config
 import type { useToasts } from '../../../shared/ui/useToasts'
 import * as tauri from '../infrastructure/api'
 import { cloneAiConfig, defaultAiConfig } from '../domain/providerConfig'
+import { normalizeReasoningEffort } from '../domain/reasoningEffort'
 import { formatError } from '../../../shared/platform/errors'
 import { appConfirm } from '../../../shared/ui/appDialog'
 
@@ -116,6 +117,7 @@ export function useAiConfigs(options: AiConfigOptions, storage: AiConfigStorage 
     const savedConfig = {
       ...config,
       id: config.id.trim() || defaultAiConfig.id,
+      reasoningEffort: normalizeReasoningEffort(config.reasoningEffort),
       apiKey: apiKey || config.apiKey || ''
     }
     if (savedConfig.apiKey) {

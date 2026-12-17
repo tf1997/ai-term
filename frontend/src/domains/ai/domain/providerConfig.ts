@@ -1,6 +1,5 @@
 import type { AiProviderConfig } from './provider'
-
-
+import { normalizeReasoningEffort } from './reasoningEffort'
 
 export const defaultAiConfig: AiProviderConfig = {
   id: 'default',
@@ -12,9 +11,10 @@ export const defaultAiConfig: AiProviderConfig = {
   contextPolicy: 'selected-output-only',
   systemPrompt: 'You are an assistant for safe server operations.',
   riskPolicy: 'confirm-dangerous',
-  timeoutSeconds: 0
+  timeoutSeconds: 0,
+  reasoningEffort: 'default'
 }
 
 export function cloneAiConfig(config: AiProviderConfig): AiProviderConfig {
-  return JSON.parse(JSON.stringify(config)) as AiProviderConfig
+  return { ...JSON.parse(JSON.stringify(config)), reasoningEffort: normalizeReasoningEffort(config.reasoningEffort) }
 }

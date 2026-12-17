@@ -22,9 +22,10 @@ interface AiChatOptions {
   answerState: ReturnType<typeof useAiAnswerState>
   conversationContext: ReturnType<typeof useAiConversationContext>
   terminalContextMode?: () => TerminalContextMode
+  requestConfig?: () => AiProviderConfig
 }
 
-export function useAiChat({ props, emit, answerState, conversationContext, terminalContextMode, hostKnowledgeContext }: AiChatOptions, source: ChatSource = tauri) {
+export function useAiChat({ props, emit, answerState, conversationContext, terminalContextMode, hostKnowledgeContext, requestConfig: resolveRequestConfig }: AiChatOptions, source: ChatSource = tauri) {
   const { onAiChatStream, chatWithAiProviderStream, cancelTask } = source
   const { isAsking, currentAssistantMessageId, startAnswerTimer, finishAnswerTimer, finishAnswerMessage } = answerState
   const { aiCommandHistory, conversationContextParts, maybeGenerateSessionTitle, maybeCompactConversation } = conversationContext
@@ -49,7 +50,7 @@ export function useAiChat({ props, emit, answerState, conversationContext, termi
     const requestConnectionId = assistantMessage.connectionId
     const requestWorkspaceSessionId = assistantMessage.workspaceSessionId
     const requestTerminalId = assistantMessage.terminalId
-    const requestConfig = { ...props.config }
+    const requestConfig = { ...(resolveRequestConfig?.() ?? props.config) }
     const requestApiKey = requestConfig.apiKey?.trim() || props.apiKey.trim()
     const { terminalSnapshot, commandHistory, selection } = resolveTerminalContext(
       terminalContextMode?.() ?? 'auto', props.terminalSnapshot, aiCommandHistory(), selectedContext

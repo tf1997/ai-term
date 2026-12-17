@@ -16,6 +16,7 @@ export interface WorkspaceSession {
   contextSummaryLastMessageId?: string
   /** AI 面板模式(普通对话 / Agent),会话级持久化;缺省视为 chat。 */
   aiMode?: 'chat' | 'agent'
+  reasoningEffort?: import('./provider').AiReasoningEffort | null
   createdAt: string
   updatedAt: string
 }

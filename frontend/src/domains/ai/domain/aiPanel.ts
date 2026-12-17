@@ -80,6 +80,7 @@ export interface AiPanelEvents {
   updateSessionTitle: [connectionId: string, sessionId: string, title: string]
   updateSessionContextSummary: [sessionId: string, summary: string, lastMessageId: string]
   setSessionMode: [sessionId: string, mode: AiPanelMode]
+  setSessionReasoningEffort: [sessionId: string, reasoningEffort: import('./provider').AiReasoningEffort | null]
   aiError: [detail: string]
 }
 

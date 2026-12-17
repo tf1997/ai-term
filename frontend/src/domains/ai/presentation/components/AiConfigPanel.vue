@@ -2,6 +2,8 @@
 import { reactive, ref, watch } from 'vue'
 import type { AiProviderConfig } from '../../domain/provider'
 import { parseAiTimeoutSeconds } from '../../domain/aiTimeout'
+import { normalizeReasoningEffort, reasoningEffortOptions } from '../../domain/reasoningEffort'
+import UiSelect from '../../../../shared/ui/UiSelect.vue'
 
 const props = defineProps<{
   config: AiProviderConfig
@@ -12,14 +14,14 @@ const emit = defineEmits<{
   save: [config: AiProviderConfig, apiKey: string]
 }>()
 
-const draft = reactive<AiProviderConfig>({ ...props.config, timeoutSeconds: props.config.timeoutSeconds ?? 0 })
+const draft = reactive<AiProviderConfig>({ ...props.config, timeoutSeconds: props.config.timeoutSeconds ?? 0, reasoningEffort: normalizeReasoningEffort(props.config.reasoningEffort) })
 const saved = ref(false)
 const validationError = ref('')
 
 watch(
   () => props.config,
   (config) => {
-    Object.assign(draft, config, { timeoutSeconds: config.timeoutSeconds ?? 0 })
+    Object.assign(draft, config, { timeoutSeconds: config.timeoutSeconds ?? 0, reasoningEffort: normalizeReasoningEffort(config.reasoningEffort) })
     saved.value = false
     validationError.value = ''
   }
@@ -77,6 +79,14 @@ function save() {
         <span>Base URL（API 根路径，不是网页登录页）</span>
         <input v-model="draft.baseUrl" placeholder="https://ai-gateway.company.com/v1 或完整 /chat/completions" />
       </label>
+      <div class="wide config-field">
+        <span>默认推理强度</span>
+        <UiSelect :model-value="draft.reasoningEffort" :options="reasoningEffortOptions" aria-label="默认推理强度"
+          @update:model-value="draft.reasoningEffort = normalizeReasoningEffort($event); saved = false" />
+        <small class="ai-config-hint">
+          会话未单独选择时使用此默认值，可在对话或 Agent 输入栏覆盖。仅适用于支持 reasoning_effort 的模型服务；不支持时请选择服务默认。极高强度可能增加耗时与费用。
+        </small>
+      </div>
       <label class="wide">
         <span>请求超时（秒）</span>
         <input
@@ -155,7 +165,8 @@ function save() {
   gap: 10px 12px;
 }
 
-.ai-config .config-grid label {
+.ai-config .config-grid label,
+.ai-config .config-field {
   min-width: 0;
   display: grid;
   gap: 6px;
@@ -165,7 +176,8 @@ function save() {
   grid-column: 1 / -1;
 }
 
-.ai-config .config-grid label > span {
+.ai-config .config-grid label > span,
+.ai-config .config-field > span {
   color: var(--text-secondary);
   font-size: var(--font-sm);
   line-height: var(--ai-leading-ui);

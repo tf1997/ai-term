@@ -1,6 +1,7 @@
 //! Agent 模式的模型协议层：payload 构造、轮次校验、流式 tool_calls 解析。
 //! 设计见 docs/ai-agent-mode-development.md 第 5 节；HTTP/SSE 基础设施复用 chat 模块。
 
+use crate::domain::ai::config::apply_reasoning_effort;
 use crate::domain::ai::host_knowledge::eligible_knowledge;
 use std::collections::BTreeMap;
 
@@ -262,6 +263,7 @@ fn build_agent_payload(
     if stream {
         payload["stream_options"] = stream_usage_options();
     }
+    apply_reasoning_effort(&mut payload, &request.config)?;
     Ok(payload)
 }
 
@@ -886,6 +888,7 @@ mod tests {
             system_prompt: String::new(),
             risk_policy: String::new(),
             timeout_seconds: 0,
+            reasoning_effort: "default".into(),
         }
     }
 
@@ -921,6 +924,19 @@ mod tests {
         let context = build_context_bundle(&request.terminal_snapshot, &request.command_history);
         let conversation = conversation_messages_for_payload(&request.conversation_messages);
         build_agent_payload(request, &context, &conversation, true)
+    }
+
+    #[test]
+    fn agent_payload_omits_default_reasoning_effort_and_sends_explicit_choice() {
+        let mut request = agent_request(vec![]);
+        let default_payload = build_test_payload(&request).unwrap();
+        assert!(default_payload.get("reasoning_effort").is_none());
+        assert_eq!(default_payload["temperature"], 0.2);
+
+        request.config.reasoning_effort = "xhigh".into();
+        let explicit_payload = build_test_payload(&request).unwrap();
+        assert_eq!(explicit_payload["reasoning_effort"], "xhigh");
+        assert!(explicit_payload.get("temperature").is_none());
     }
 
     fn apply_events(events: &[&str]) -> (String, BTreeMap<u64, AiToolCall>) {

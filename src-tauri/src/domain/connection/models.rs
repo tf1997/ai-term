@@ -117,4 +117,10 @@ pub struct AiProviderConfig {
     pub risk_policy: String,
     #[serde(default)]
     pub timeout_seconds: u32,
+    #[serde(default = "default_ai_reasoning_effort")]
+    pub reasoning_effort: String,
+}
+
+fn default_ai_reasoning_effort() -> String {
+    "default".into()
 }

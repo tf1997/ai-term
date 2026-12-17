@@ -19,6 +19,7 @@ fn session(id: &str, ai_mode: &str, created_at: &str) -> WorkspaceSession {
         context_summary: "".into(),
         context_summary_last_message_id: "".into(),
         ai_mode: ai_mode.into(),
+        reasoning_effort: None,
         created_at: created_at.into(),
         updated_at: created_at.into(),
     }
@@ -99,6 +100,7 @@ fn sqlite_store_migrates_legacy_tables_with_agent_defaults() {
     assert_eq!(sessions.len(), 1);
     assert_eq!(sessions[0].id, "legacy-session");
     assert_eq!(sessions[0].ai_mode, "chat");
+    assert_eq!(sessions[0].reasoning_effort, None);
 
     let messages = store
         .list_ai_conversation_messages("legacy-session")
@@ -111,7 +113,8 @@ fn sqlite_store_migrates_legacy_tables_with_agent_defaults() {
 #[test]
 fn sqlite_store_roundtrips_workspace_session_ai_mode() {
     let store = SqliteConfigStore::new(temp_db_path("agent-session-mode"));
-    let agent_session = session("conversation-agent", "agent", "2026-07-02T09:00:00Z");
+    let mut agent_session = session("conversation-agent", "agent", "2026-07-02T09:00:00Z");
+    agent_session.reasoning_effort = Some("high".into());
 
     store.save_workspace_session(&agent_session).unwrap();
     // list 只返回有消息的会话,补一条消息让会话可见。
@@ -128,6 +131,14 @@ fn sqlite_store_roundtrips_workspace_session_ai_mode() {
         store.list_workspace_sessions().unwrap(),
         vec![agent_session]
     );
+}
+
+#[test]
+fn sqlite_store_rejects_unknown_workspace_reasoning_effort() {
+    let store = SqliteConfigStore::new(temp_db_path("agent-session-invalid-effort"));
+    let mut invalid = session("invalid", "chat", "2026-07-02T09:00:00Z");
+    invalid.reasoning_effort = Some("unsupported".into());
+    assert!(store.save_workspace_session(&invalid).is_err());
 }
 
 #[test]

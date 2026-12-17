@@ -6,6 +6,7 @@ const props = defineProps<{
   modelValue: string
   label: string
   title?: string
+  triggerLabel?: string
   icon?: 'terminal' | 'file' | 'eye-off' | 'shield' | 'alert'
   alignRight?: boolean
   showChevron?: boolean
@@ -73,7 +74,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', outside, true)
         <UiIcon v-if="showChevron" name="chevron-down" size="10" class="permission-chevron" />
       </template>
       <template v-else>
-        <span>{{ options.find(option => option.value === modelValue)?.label || modelValue || label }}</span>
+        <span>{{ triggerLabel || options.find(option => option.value === modelValue)?.label || modelValue || label }}</span>
         <UiIcon name="chevron-right" size="12" class="select-chevron" />
       </template>
     </button>

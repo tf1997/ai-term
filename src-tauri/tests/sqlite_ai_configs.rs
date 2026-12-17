@@ -16,6 +16,7 @@ fn config(id: &str, model: &str) -> AiProviderConfig {
         system_prompt: "You are an assistant for safe server operations.".into(),
         risk_policy: "confirm-dangerous".into(),
         timeout_seconds: 0,
+        reasoning_effort: "default".into(),
     }
 }
 
@@ -216,6 +217,7 @@ fn sqlite_store_migrates_legacy_plaintext_ai_api_key_on_read() {
 
     let migrated = store.list_ai_provider_configs().unwrap();
     assert_eq!(migrated[0].timeout_seconds, 0);
+    assert_eq!(migrated[0].reasoning_effort, "default");
     assert_eq!(migrated, vec![expected]);
 
     let connection = Connection::open(store.database_path()).unwrap();

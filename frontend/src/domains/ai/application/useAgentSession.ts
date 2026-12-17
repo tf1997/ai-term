@@ -1,6 +1,7 @@
 import { ref, shallowRef, computed, watch, onBeforeUnmount } from 'vue'
 import type { Ref } from 'vue'
 import type { AiPanelProps, AiPanelEmit } from '../domain/aiPanel'
+import type { AiProviderConfig } from '../domain/provider'
 import type { AiMessage, AgentTimelineEntry } from '../domain/conversation'
 import { agentTimelineEntries } from '../domain/agentTimeline'
 import { resolveTerminalContext } from '../domain/terminalContext'
@@ -37,6 +38,7 @@ interface AgentSessionOptions {
   clearFullAccessSelection?: () => void
   selectedTerminalContext: () => TerminalSelectionEvent | undefined
   terminalContextMode?: () => TerminalContextMode
+  requestConfig?: () => AiProviderConfig
   scrollMessagesToLatest: () => void
   closeAiCommandRiskConfirm: () => void
   answerState: ReturnType<typeof useAiAnswerState>
@@ -492,9 +494,10 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
       options.terminalContextMode?.() ?? 'auto', props.terminalSnapshot, aiCommandHistory(), selectedContext
     )
     const taskFullAccess = Boolean(fullAccess && !retryStep && !resumeCheckpoint && !reply && !restoreChange)
+    const sessionConfig = options.requestConfig?.() ?? props.config
     const runSnapshot = createAgentRunSnapshot({
-      config: props.config,
-      apiKey: props.config.apiKey?.trim() || props.apiKey.trim(),
+      config: sessionConfig,
+      apiKey: sessionConfig.apiKey?.trim() || props.apiKey.trim(),
       terminalSnapshot: terminalContext.terminalSnapshot,
       commandHistory: terminalContext.commandHistory,
       conversationMessages,

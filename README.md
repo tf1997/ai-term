@@ -76,6 +76,7 @@ The animated tour at the top walks through four real workspaces captured from th
 
 - Connect OpenAI-compatible endpoints, custom HTTP providers, or local Ollama-style services with configurable per-provider timeouts.
 - Switch per session between **Chat** and **Agent** mode, attaching selected terminal text, recent output, command history, and per-host knowledge on demand.
+- Set a default reasoning effort per model configuration and override it in each Chat or Agent session (`low`, `medium`, `high`, or `xhigh`). Sessions remember their choice; **Follow configuration** inherits the provider default, while **Service default** omits `reasoning_effort`. Explicit effort requires endpoint/model support and higher levels may increase latency and cost.
 - Follow multi-step Agent tasks with folded reasoning and work logs, persistent phase and elapsed-time indicators, checkpoints, and background-running bound sessions (with an explicit terminal takeover indicator while an Agent owns a tab).
 - Review remote file inspections and edits through exact before/after diffs (`+N / -N`) and task file-change summaries.
 - Enforce reviewable safety through backend AST compound-command risk analysis: approve once or save **Always allow** prefix rules (manageable in **Settings > Agent**), while sensitive and high-risk commands still require explicit confirmation.

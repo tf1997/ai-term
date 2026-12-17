@@ -19,6 +19,7 @@ fn session(id: &str, connection_id: &str, name: &str, created_at: &str) -> Works
         context_summary: "".into(),
         context_summary_last_message_id: "".into(),
         ai_mode: "chat".into(),
+        reasoning_effort: None,
         created_at: created_at.into(),
         updated_at: created_at.into(),
     }

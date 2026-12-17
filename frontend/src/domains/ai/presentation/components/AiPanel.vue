@@ -51,6 +51,7 @@ import AiMessageItem from './messages/AiMessageItem.vue'
 import AiComposerSelect from './messages/AiComposerSelect.vue'
 import { normalizeTerminalContextMode } from '../../domain/terminalContext'
 import UiIcon from '../../../../shared/ui/UiIcon.vue'
+import { normalizeReasoningEffort, reasoningEffortLabel, reasoningEffortOptions, sessionReasoningConfig } from '../../domain/reasoningEffort'
 
 
 const LONG_MESSAGE_CHARS = 1400
@@ -59,6 +60,18 @@ const LONG_MESSAGE_LINES = 18
 const props = withDefaults(defineProps<AiPanelProps>(), { active: true })
 
 const emit = defineEmits<AiPanelEvents>()
+const activeSession = computed(() => props.workspaceSessions.find(session => session.id === props.workspaceSessionId))
+const requestConfig = computed(() => sessionReasoningConfig(props.config, activeSession.value?.reasoningEffort))
+const sessionReasoningOptions = computed(() => [
+  { value: 'inherit', label: `跟随配置 · ${reasoningEffortLabel(props.config.reasoningEffort)}` },
+  ...reasoningEffortOptions
+])
+const sessionReasoningLabel = computed(() => reasoningEffortLabel(requestConfig.value.reasoningEffort) + (activeSession.value?.reasoningEffort == null ? ' · 配置' : ''))
+const sessionReasoningTitle = computed(() => `推理强度：${sessionReasoningLabel.value}${activeSession.value?.reasoningEffort == null ? '（跟随配置默认值）' : '（当前会话）'}`)
+function selectReasoningEffort(value: string) {
+  if (composerBusy.value || !props.workspaceSessionId) return
+  emit('setSessionReasoningEffort', props.workspaceSessionId, value === 'inherit' ? null : normalizeReasoningEffort(value))
+}
 const { terminalContextMode, terminalContext } = useAiTerminalContext(props)
 const hostKnowledge = useHostKnowledge(props, () => terminalContextMode.value)
 
@@ -72,7 +85,7 @@ const askText = computed({
 const answerState = useAiAnswerState()
 const { isAsking, currentAssistantMessageId, answerElapsedSeconds, stopAnswerTimer, messageAnswerDuration, formatAnswerDuration } = answerState
 const conversationContext = useAiConversationContext(props, emit)
-const { currentRequestId, stopRequested, runChatTurn, stopCurrentAnswer } = useAiChat({ props, emit, answerState, conversationContext, terminalContextMode: () => terminalContextMode.value, hostKnowledgeContext: hostKnowledge.context })
+const { currentRequestId, stopRequested, runChatTurn, stopCurrentAnswer } = useAiChat({ props, emit, answerState, conversationContext, terminalContextMode: () => terminalContextMode.value, hostKnowledgeContext: hostKnowledge.context, requestConfig: () => requestConfig.value })
 const { aiCommandHistory, conversationContextParts, maybeGenerateSessionTitle, maybeCompactConversation } = conversationContext
 const collapsedMessages = ref<Record<string, boolean>>({})
 const messageList = ref<HTMLElement | null>(null)
@@ -151,6 +164,7 @@ function openTaskScript(draft: TaskScriptDraft) { emit('createScriptDraft', draf
 
 const { replyToAgentTask, startAgentRecovery, agentPendingRecovery, agentRecoverySaving, resolveAgentRecovery, interruptedAgentRuns, checkpointLoadError, agentSessionGrantCount, revokeSessionCommandGrants, agentTaskPending, agentRun, agentRunMessageId, agentModeNotice, agentPreparing, agentHighRiskArmed, agentApprovalSaving, agentPendingApproval, agentPendingIntent, agentPendingTimeout, agentNowMs, agentRunActive, stopAgentRun, interruptAgentCommand, agentStatusFromRun, proposalHasHighRisk, resolveAgentApproval, resolveAgentTimeout, isAwaitingApprovalStep, isAwaitingTimeoutStep, agentRunStatusLabel, messageHasAgentBody, persistableAgentSteps, ensureAgentReady, currentAgentTarget, prepareAgentAction, startAgentTask, startFileRestore, runAgentTurn, agentTargetIsCurrent, cancelAgentPreparation } = useAgentSession({
   props, emit, askText, pendingAgentRiskReview, answerState, conversationContext,
+  requestConfig: () => requestConfig.value,
   hostKnowledgeContext: hostKnowledge.context,
   canSendMessage: () => canSendMessage.value,
   composerBusy: () => composerBusy.value,
@@ -201,10 +215,6 @@ const hasUsableConfig = computed(() => {
   return Boolean(props.config.baseUrl.trim() && props.config.model.trim() && (props.config.apiKey?.trim() || props.apiKey.trim()))
 })
 const canSendMessage = computed(() => hasUsableConfig.value && Boolean(props.workspaceSessionId))
-
-const activeSession = computed(() => {
-  return props.workspaceSessions.find((session) => session.id === props.workspaceSessionId)
-})
 
 const panelMode = computed<AiPanelMode>(() => (activeSession.value?.aiMode === 'agent' ? 'agent' : 'chat'))
 watch(() => panelMode.value, (mode) => { if (mode !== 'agent') clearFullAccessSelection() })
@@ -1180,6 +1190,9 @@ defineExpose({ stopActiveAiWork })
       </div>
       <AiComposerSelect class="chat-config-select" :model-value="selectedConfigId" :options="composerConfigOptions"
         :disabled="composerBusy" :title="aiConfigLabel" label="选择 AI 配置" @update:model-value="emit('selectConfig', $event)" />
+      <AiComposerSelect class="chat-reasoning-select" :model-value="activeSession?.reasoningEffort ?? 'inherit'" :options="sessionReasoningOptions"
+        :trigger-label="sessionReasoningLabel" :disabled="composerBusy || !workspaceSessionId" :title="sessionReasoningTitle" label="推理强度"
+        align-right compact-menu @update:model-value="selectReasoningEffort" />
       <AiComposerSelect class="chat-terminal-context" :model-value="terminalContextMode" :options="terminalContextOptions"
         :icon="terminalContextMode === 'none' ? 'eye-off' : terminalContextMode === 'selection' ? 'file' : 'terminal'"
         :disabled="composerBusy" :title="terminalContextTitle" label="附带终端内容"

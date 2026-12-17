@@ -10,6 +10,8 @@ export type ContextPolicy =
   | 'active-command-output'
   | 'manual-attachments'
 
+export type AiReasoningEffort = 'default' | 'low' | 'medium' | 'high' | 'xhigh'
+
 export interface AiProviderConfig {
   id: string
   provider: AiProviderType
@@ -21,4 +23,5 @@ export interface AiProviderConfig {
   systemPrompt: string
   riskPolicy: 'confirm-dangerous'
   timeoutSeconds: number
+  reasoningEffort: AiReasoningEffort
 }
