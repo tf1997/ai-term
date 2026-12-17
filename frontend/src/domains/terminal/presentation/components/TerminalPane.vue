@@ -207,9 +207,9 @@ const { agentCaptureMode, agentCapturePreparing, agentCaptureSupported, ensureAg
   cancelIntent: intent => commandPolicy.cancelCommandIntent(intent.reference),
   // Queue behind the command dispatch, bound to this session and never synced
   // to other terminals. The capture keeps observing actual completion.
+  resumeCapturedOutput: intent => { if (intent.capture.kind === 'sentinel') releaseSentinelPendingOutput() },
   interruptCommand: () => {
     if (!terminalBackendInputReady()) return false
-    resumeUserOutput()
     return enqueueTerminalInput('\x03', 'direct')
   },
   enableShellIntegration: () => shellIntegrationInjectionEnabled() && activeSessionProfile.value?.shellIntegration !== false,
@@ -906,6 +906,11 @@ function resumeUserOutput() {
   internalOutputFilter.resume()
   flushInternalOutput()
   scheduleInternalOutputFlush(2_010)
+}
+
+function releaseSentinelPendingOutput() {
+  const remaining = sentinelDisplayFilter.releasePending()
+  if (remaining) { appendTerminalOutput(remaining); writeTerminalView(remaining) }
 }
 
 function internalPromptRestorePrefix() {

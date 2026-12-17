@@ -1263,7 +1263,7 @@ test('超时判据:静默的旧输出不算增长,尾部像提示符时命中 li
   assert.equal(seen.outputGrowing, false, '长度未变即视为静默')
   assert.equal(seen.likelyInteractive, true)
   assert.equal(seen.silentMs, 60, '静默时长从派发基线起算')
-  assert.ok(seen.hint.includes('等待你的输入'))
+  assert.ok(seen.hint.includes('等待输入'))
   assert.ok(seen.hint.includes('不会终止终端里的命令'), '需附停止语义说明')
 })
 
@@ -1382,7 +1382,7 @@ test('describeTimeoutHint:三个分支各自成文,停止语义只附在需要�
 
   const interactive = describeTimeoutHint({ ...base, likelyInteractive: true })
   assert.ok(interactive.includes('最近 90s 无新输出'))
-  assert.ok(interactive.includes('等待你的输入'))
+  assert.ok(interactive.includes('等待输入'))
   assert.ok(interactive.includes('继续等待不会重启命令'))
   assert.ok(interactive.includes(semantics))
 

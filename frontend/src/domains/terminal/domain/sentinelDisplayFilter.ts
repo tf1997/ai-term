@@ -1,6 +1,7 @@
 /** Presentation only. Raw capture must receive the original stream first. */
 export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => number } = {}) {
   let operation: { begin: string; end: string; input: string; source: string; deadline: number; started: boolean } | undefined
+  let releasedMarkers: { begin: string; end: string; deadline: number; phase: 'begin' | 'end'; line: string; passthrough: boolean } | undefined
   let pending = ''
   let prelude = ''
   let ordinary = false
@@ -33,19 +34,66 @@ export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => nu
   }
 
   function flush() {
-    const value = prelude + pending
+    const value = (releasedMarkers?.line ?? '') + prelude + pending
     operation = undefined; prelude = ''; pending = ''; ordinary = false; redrawnEcho = false
+    releasedMarkers = undefined
     return value
+  }
+  function filterReleasedMarkers(chunk: string) {
+    const markers = releasedMarkers
+    if (!markers) return chunk
+    if (now() > markers.deadline) {
+      const pending = markers.line
+      releasedMarkers = undefined
+      return pending + chunk
+    }
+    let visible = ''
+    for (const character of chunk) {
+      if (markers.passthrough) {
+        visible += character
+        if (character === '\n') markers.passthrough = false
+        continue
+      }
+      markers.line += character
+      if (character === '\n') {
+        const line = markers.line.replace(/\r?\n$/, '')
+        if (markers.phase === 'begin' && line === markers.begin) {
+          markers.phase = 'end'
+          markers.line = ''
+          continue
+        }
+        if (markers.phase === 'end' && line.startsWith(markers.end) && /^-?\d+$/.test(line.slice(markers.end.length))) {
+          markers.line = ''
+          releasedMarkers = undefined
+          continue
+        }
+        visible += markers.line
+        markers.line = ''
+        continue
+      }
+      const candidate = markers.line.replace(/\r$/, '')
+      const isMarkerPrefix = markers.phase === 'begin'
+        ? markers.begin.startsWith(candidate)
+        : markers.end.startsWith(candidate) || (candidate.startsWith(markers.end) && /^-?\d*$/.test(candidate.slice(markers.end.length)))
+      if (!isMarkerPrefix) {
+        visible += markers.line
+        markers.line = ''
+        markers.passthrough = true
+      }
+    }
+    return visible
   }
   return {
     begin(nonce: string, input: string, source: string, debug: boolean) {
       const remaining = flush()
+      releasedMarkers = undefined
       if (!debug && /^[a-zA-Z0-9_]{1,80}$/.test(nonce)) {
         operation = { begin: `__AI_TERM_${nonce}B__`, end: `__AI_TERM_${nonce}E__:`, input, source, deadline: now() + 65_000, started: false }
       }
       return remaining
     },
     push(chunk: string): string {
+      if (releasedMarkers) return filterReleasedMarkers(chunk)
       if (!operation) return chunk
       if (now() > operation.deadline) return flush() + chunk
       let visible = ''
@@ -115,6 +163,36 @@ export function createSentinelDisplayFilter({ now = Date.now }: { now?: () => nu
         }
       }
       return visible
+    },
+    releasePending() {
+      let value = prelude + pending
+      let line = ''
+      let phase: 'begin' | 'end' = operation?.started ? 'end' : 'begin'
+      if (operation) {
+        const expected = plain(operation.input).trim()
+        const actual = plain(value).trim()
+        if (!operation.started && (actual === expected || isRedrawnEcho(value, operation.input))) {
+          value = `${operation.source}\r\n`
+        }
+        const lastNewline = value.lastIndexOf('\n')
+        const trailingLine = value.slice(lastNewline + 1)
+        const candidate = stripAnsi(trailingLine).replace(/\r$/, '')
+        const marker = phase === 'begin' ? operation.begin : operation.end
+        const markerPrefix = phase === 'begin'
+          ? marker.startsWith(candidate)
+          : marker.startsWith(candidate) || (candidate.startsWith(marker) && /^-?\d*$/.test(candidate.slice(marker.length)))
+        if (candidate && markerPrefix) {
+          line = trailingLine
+          value = value.slice(0, lastNewline + 1)
+        }
+      }
+      releasedMarkers = operation ? { begin: operation.begin, end: operation.end, deadline: operation.deadline, phase, line, passthrough: false } : undefined
+      operation = undefined
+      prelude = ''
+      pending = ''
+      ordinary = false
+      redrawnEcho = false
+      return value
     },
     // Cancellation restores unclassified text; it never hides subsequent output.
     resume: flush,

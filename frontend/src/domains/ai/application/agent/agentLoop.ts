@@ -307,7 +307,7 @@ export function describeTimeoutHint(info: Omit<AgentTimeoutInfo, 'hint'>): strin
   }
   const silent = seconds(info.silentMs)
   if (info.likelyInteractive) {
-    return `已运行 ${waited}s，最近 ${silent}s 无新输出，末尾像是在等待你的输入。可切到终端手动响应后点「继续等待」，或停止任务。${TIMEOUT_SEMANTICS_NOTE}`
+    return `已运行 ${waited}s，最近 ${silent}s 无新输出，末尾像是在等待输入。Agent 运行期间终端输入暂时锁定：可点「中断并继续」让 AI 根据现场调整，或点「停止等待」后手动操作终端。${TIMEOUT_SEMANTICS_NOTE}`
   }
   return `已运行 ${waited}s，最近 ${silent}s 无新输出，命令可能仍在运行或已卡住。${TIMEOUT_SEMANTICS_NOTE}`
 }

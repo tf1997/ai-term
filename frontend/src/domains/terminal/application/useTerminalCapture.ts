@@ -17,6 +17,7 @@ interface TerminalCaptureOptions {
   executeCommand: (command: string, options?: { historyCommand?: string; internal?: boolean; onWriteFailed?: (error: unknown) => void; allowDuringAgentTakeover?: boolean }) => boolean
   dispatchIntent?: (intent: CommandIntent, onWriteFailed: (error: unknown) => void, internalOutputTimeoutMs?: number) => boolean
   finishInternalOutput?: (intent: CommandIntent) => void
+  resumeCapturedOutput?: (intent: CommandIntent) => void
   prepareProbe?: (probe: TerminalProbe) => Promise<CommandIntent>
   cancelIntent?: (intent: CommandIntent) => Promise<unknown>
   interruptCommand?: () => boolean
@@ -25,7 +26,7 @@ interface TerminalCaptureOptions {
   onCaptureCancelled?: () => void
 }
 
-export function useTerminalCapture({ getSessionId, getShellIntegration, commandExecutionReadiness, executeCommand, dispatchIntent, finishInternalOutput, prepareProbe, cancelIntent, interruptCommand, enableShellIntegration, bracketedPasteEnabled, onCaptureCancelled }: TerminalCaptureOptions) {
+export function useTerminalCapture({ getSessionId, getShellIntegration, commandExecutionReadiness, executeCommand, dispatchIntent, finishInternalOutput, resumeCapturedOutput, prepareProbe, cancelIntent, interruptCommand, enableShellIntegration, bracketedPasteEnabled, onCaptureCancelled }: TerminalCaptureOptions) {
   let disposed = false
   let activeAgentCaptureAbort: ((reason: string) => void) | undefined
 
@@ -220,6 +221,7 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
       interrupt: () => {
         if (settled || disposed || interrupted || getSessionId() !== boundSession) return false
         interrupted = interruptCommand?.() ?? false
+        if (interrupted && intent?.capture.kind === 'sentinel') resumeCapturedOutput?.(intent)
         return interrupted
       },
       cancel: () => {
@@ -341,6 +343,7 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
       interrupt: () => {
         if (settled || disposed || interrupted || options?.intent?.capture.internal || getSessionId() !== boundSession) return false
         interrupted = interruptCommand?.() ?? false
+        if (interrupted && options?.intent?.capture.kind === 'sentinel') resumeCapturedOutput?.(options.intent)
         return interrupted
       },
       cancel: () => {
@@ -447,6 +450,9 @@ export function useTerminalCapture({ getSessionId, getShellIntegration, commandE
       return agentDispatchFailure('执行记录未绑定输出捕获方式')
     }
     const mode = agentCaptureMode()
+    if (options?.intent && options.intent.source === value && options.intent.capture.kind === 'sentinel' && mode === 'sentinel') {
+      return captureWithSentinel(value, maxOutputChars, { intent: options.intent })
+    }
     // Internal output is removed before xterm rendering; capture its raw sentinel stream.
     if (mode === 'markers') return options?.internal
       ? captureWithSentinel(value, maxOutputChars, { skipHistory: true })

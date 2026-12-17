@@ -69,6 +69,36 @@ test('Ctrl+C 只发送一次，完成、取消或重连后的句柄不能影响�
   }
 })
 
+test('哨兵采集明确绑定到意图后，中断会恢复被隐藏的输出；标记模式不切换过滤器', async () => {
+  let capture, resumes = 0
+  const app = renderer.createApp({ setup() {
+    capture = useTerminalCapture({
+      getSessionId: () => 'session', getShellIntegration: () => ({ tracker: { armCommandCapture: () => ({ peekOutput: () => '', dispose() {} }) } }),
+      commandExecutionReadiness: () => 'ready', executeCommand: () => true,
+      dispatchIntent: () => true,
+      interruptCommand: () => true,
+      resumeCapturedOutput: () => { resumes++ }
+    })
+    return () => null
+  } })
+  app.mount({})
+  try {
+    const sentinel = capture.runCommandAndCapture('(exit 0)', { intent: {
+      source: '(exit 0)', capture: { kind: 'sentinel', nonce: 'interrupt-sentinel', internal: false }
+    } })
+    assert.equal(sentinel.interrupt(), true)
+    assert.equal(resumes, 1)
+    sentinel.cancel()
+
+    const markers = capture.runCommandAndCapture('echo output', { intent: {
+      source: 'echo output', capture: { kind: 'markers', nonce: 'interrupt-markers', internal: false }
+    } })
+    assert.equal(markers.interrupt(), true)
+    assert.equal(resumes, 1)
+    markers.cancel()
+  } finally { app.unmount() }
+})
+
 test('历史 sawMarkers 不启用捕获，原始探针验证后才缓存能力', async () => {
   const f = fixture()
   try {

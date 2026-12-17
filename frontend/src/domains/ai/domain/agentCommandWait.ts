@@ -32,6 +32,11 @@ export function commandWaitHint(command: string): string {
     if (head === 'watch' || (head === 'kubectl' && args.some(arg => arg === '-w' || arg === '--watch'))) {
       return '此命令会持续监视变化，通常不会自行结束，可随时中断命令。'
     }
+    if (['less', 'more', 'top', 'htop', 'btop', 'man', 'vim', 'vi', 'nano', 'read'].includes(head ?? '')
+      || (head === 'ssh' && args.length <= 1)
+      || (head === 'sudo' && !args.includes('-n') && !args.includes('--non-interactive'))) {
+      return '此命令可能等待终端交互输入；Agent 接管期间终端输入暂时锁定。需要手动响应时，请点「中断并继续」让 AI 根据现有现场调整，或点「停止等待」后手动操作终端。'
+    }
   }
   return ''
 }

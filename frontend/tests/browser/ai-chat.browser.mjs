@@ -196,6 +196,35 @@ try {
   const firstScreenshot = await screenshot('ai-chat-light-554.png')
   await evaluate('document.querySelector(".chat-message-list").scrollTop = 0')
   const topScreenshot = await screenshot('ai-chat-light-554-top.png')
+
+  await evaluate('aiFixture.configure({ theme: "light", zoom: 1, width: 320 }); document.querySelector(".chat-message-list").scrollTop = 0')
+  const tokenUsageTarget = await evaluate(`(() => {
+    const turns = [...document.querySelectorAll('.chat-turn-assistant')];
+    const turn = turns.find(element => element.querySelector('.chat-usage'));
+    if (!turn) return null;
+    const button = turn.querySelector('.chat-usage');
+    const rect = button.getBoundingClientRect();
+    return { selector: '[data-message-id="' + turn.dataset.messageId + '"] .chat-usage', x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  })()`)
+  if (tokenUsageTarget) {
+    await click(tokenUsageTarget.selector)
+    const usagePopoverBounds = await evaluate(`(() => {
+      const button = document.querySelector(${JSON.stringify(tokenUsageTarget.selector)});
+      const panel = button.closest('.assistant-panel').getBoundingClientRect();
+      const element = button.parentElement.querySelector('.chat-usage-popover');
+      const popover = element.getBoundingClientRect();
+      const labels = [...element.querySelectorAll('.chat-usage-list dt')].map(label => { const rect = label.getBoundingClientRect(); return { width: rect.width, height: rect.height, scrollWidth: label.scrollWidth, clientWidth: label.clientWidth } });
+      return { left: popover.left, right: popover.right, width: popover.width, panelLeft: panel.left, panelRight: panel.right, labels };
+    })()`)
+    assert.ok(usagePopoverBounds.left >= usagePopoverBounds.panelLeft - 1, 'Token usage popover stays inside a narrow chat panel')
+    assert.ok(usagePopoverBounds.right <= usagePopoverBounds.panelRight + 1, 'Token usage popover avoids adjacent workspace panes')
+    assert.ok(usagePopoverBounds.width >= 220, 'Token usage popover retains a readable minimum width on the narrow panel')
+    assert.ok(usagePopoverBounds.labels.every(label => label.width >= 48 && label.scrollWidth <= label.clientWidth + 1), 'Token labels stay in readable horizontal rows')
+    await screenshot('ai-token-usage-light-320.png')
+    await click('[data-message-id="hello"] .chat-usage-close')
+    checks.push('Token usage popovers stay readable inside narrow assistant panels')
+  }
+
   await evaluate('aiFixture.configure({ theme: "dark", zoom: 1.25, width: 360 })')
   const narrowScreenshot = await screenshot('ai-chat-dark-360-125.png')
 
@@ -998,8 +1027,7 @@ try {
   await click('.chat-activity-jump')
   assert.equal(await evaluate('Boolean(document.activeElement.closest(".agent-recovery-review"))'), true)
   await evaluate(`(() => {
-    const select = document.querySelector('.recovery-requirement select');
-    [...select.options].forEach(option => option.selected = option.value === 'recovery-check'); select.dispatchEvent(new Event('change', { bubbles: true }));
+    document.querySelector('[data-recovery-step="uncertain-write"] .recovery-evidence-option')?.click();
     const observation = document.querySelector('.recovery-requirement textarea'); observation.value = '已核对账号和当前状态，继续未完成事项'; observation.dispatchEvent(new Event('input', { bubbles: true }));
   })()`)
   await click('.recovery-target input')

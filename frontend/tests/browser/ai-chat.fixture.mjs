@@ -28,7 +28,7 @@ const step = (id, values = {}) => ({ id, command, reason: 'Inspect local disk ca
 
 const messages = [
   user('question-hello', 'hello'),
-  assistant('hello', 'Hello.'),
+  assistant('hello', 'Hello.', { usage: { inputTokens: 32800, cachedInputTokens: 24400, outputTokens: 1200, reasoningTokens: 450, totalTokens: 34150, requests: 4 } }),
   user('question-502', 'Inspect disk capacity'),
   assistant('error-502', 'HTTP 502 Bad Gateway: upstream model gateway unavailable. Request id: fixture-502', { error: true, errorKind: 'model', command: longCommand }),
   user('question-completed', 'Inspect local disk capacity'),

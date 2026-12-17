@@ -137,6 +137,7 @@ const main = read('src/main.ts')
 const terminalPane = read('src/domains/terminal/presentation/components/TerminalPane.vue')
 const aiPanel = read('src/domains/ai/presentation/components/AiPanel.vue')
 const composerSelect = read('src/domains/ai/presentation/components/messages/AiComposerSelect.vue')
+const agentCommandWait = read('src/domains/ai/domain/agentCommandWait.ts')
 const aiRiskExplain = read('src/domains/ai/application/explainCommandRisk.ts')
 const commandPolicyReview = read('src/domains/terminal/presentation/components/CommandPolicyReview.vue')
 const aiPanelStyles = read('src/domains/ai/presentation/styles/ai-panel.css')
@@ -3020,8 +3021,23 @@ assert(
   aiMessageItem.includes("grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'labels source actions'") &&
     aiMessageItem.includes('<div class="chat-turn-labels">') &&
     aiMessageItem.includes('<div class="chat-turn-actions">') &&
+    aiMessageItem.includes('.chat-usage-popover { position: absolute; top: 35px; right: 0;') &&
+    aiMessageItem.includes('width: min(260px, calc(100cqw - 32px)); max-width: calc(100vw - 24px); box-sizing: border-box;') &&
+    !aiMessageItem.includes('.chat-turn-actions { position: relative;') &&
     composerSelect.includes('.composer-select-menu [role="listbox"] { display: grid; gap: 6px;') &&
     read('src/shared/ui/UiSelect.vue').includes(':class="{ \'has-descriptions\': options.some(option => option.description) }"') &&
     read('src/shared/ui/UiSelect.vue').includes('.ui-select-menu.has-descriptions {\n  gap: 6px;'),
   'Assistant message metadata must keep source context on a consistent second row and descriptive select options must remain visibly separated.'
+)
+assert(
+  aiMessageItem.includes('grid-template-columns: minmax(0, 1fr) auto;') &&
+    aiMessageItem.includes('overflow-wrap: anywhere;') &&
+    !aiMessageItem.includes('.chat-turn-actions { position: relative;') &&
+    terminalPane.includes("resumeCapturedOutput: intent => { if (intent.capture.kind === 'sentinel') releaseSentinelPendingOutput() }") &&
+    terminalPane.includes('function releaseSentinelPendingOutput()') &&
+    terminalCapture.includes("if (interrupted && intent?.capture.kind === 'sentinel') resumeCapturedOutput?.(intent)") &&
+    terminalCapture.includes("if (interrupted && options?.intent?.capture.kind === 'sentinel') resumeCapturedOutput?.(options.intent)") &&
+    agentCommandWait.includes('Agent 接管期间终端输入暂时锁定') &&
+    agentCommandWait.includes('或点「停止等待」后手动操作终端'),
+  'Token usage popovers must fit the chat container, and interactive wait hints plus Ctrl+C sentinel recovery must match the active terminal lock and capture mode.'
 )

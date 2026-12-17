@@ -85,6 +85,18 @@ test('调试透传；停止、重连和超时释放尚未分类的文本', () =>
   assert.equal(filter.push('new session'), 'new session')
 })
 
+test('中断哨兵命令时释放尚未分类的回显，但继续过滤该命令结束标记', () => {
+  const stream = `\r\n__AI_TERM_${nonce}B__\r\ncommand output\r\n__AI_TERM_${nonce}E__:130\r\nprompt$ `
+  for (let split = 0; split <= stream.length; split += 1) {
+    const filter = createSentinelDisplayFilter()
+    filter.begin(nonce, input, source, false)
+    assert.equal(filter.push('printf beg'), '')
+    assert.equal(filter.releasePending(), 'printf beg')
+    assert.equal(filter.push(stream.slice(0, split)) + filter.push(stream.slice(split)), '\r\ncommand output\r\nprompt$ ', `split ${split}`)
+    assert.equal(filter.push('later output\r\n'), 'later output\r\n', `later ${split}`)
+  }
+})
+
 test('stray pager CSI K or OSC 133 before begin is flushed immediately instead of buffering', () => {
   const filter = createSentinelDisplayFilter()
   filter.begin(nonce, input, source, false)

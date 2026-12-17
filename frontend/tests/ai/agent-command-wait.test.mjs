@@ -10,3 +10,13 @@ test('提示持续监听，区分有限读取和引号中的示例', () => {
     assert.equal(commandWaitHint(command), '', command)
   }
 })
+
+test('交互式工具提示尊重 Agent 接管期间的终端输入锁', () => {
+  for (const command of ['less /var/log/app.log', 'man ssh', 'read -p "Password: " value', 'sudo systemctl restart nginx', 'ssh user@host']) {
+    assert.match(commandWaitHint(command), /Agent 接管期间终端输入暂时锁定/, command)
+    assert.match(commandWaitHint(command), /中断并继续/, command)
+  }
+  for (const command of ['sudo -n systemctl status nginx', 'sudo --non-interactive systemctl status nginx']) {
+    assert.equal(commandWaitHint(command), '', command)
+  }
+})
