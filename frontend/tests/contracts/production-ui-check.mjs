@@ -3034,6 +3034,11 @@ assert(
 assert(
   aiPanel.includes('<AiModelPicker class="chat-model-picker"') &&
     aiModelPicker.includes('aria-label="选择模型与推理强度"') &&
+    aiModelPicker.includes('aria-haspopup="listbox"') &&
+    aiModelPicker.includes('modelsOpen.value = false') &&
+    aiModelPicker.includes('ai-model-picker-model-page') &&
+    aiModelPicker.includes('class="ai-model-picker-model-list" role="listbox"') &&
+    aiModelPicker.includes("@click=\"showModelMenu\"") &&
     aiModelPicker.includes('class="ai-model-picker-range"') &&
     aiModelPicker.includes("emit('setReasoningEffort'") &&
     aiModelPicker.includes("emit('selectConfig'") &&

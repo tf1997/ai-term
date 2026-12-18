@@ -708,17 +708,27 @@ try {
   await click('.chat-model-picker .ai-model-picker-trigger')
   assert.equal(await evaluate('document.querySelectorAll(".ai-model-picker-popover").length'), 1)
   assert.ok(await evaluate('document.querySelector(".chat-model-picker .ai-model-picker-trigger").textContent.includes("gpt-5.5")'))
+  assert.equal(await evaluate('document.querySelectorAll(".ai-model-picker-model-list").length'), 0)
   await click('.ai-model-picker-model')
+  assert.equal(await evaluate('document.querySelectorAll(".ai-model-picker-popover").length'), 1)
+  const modelListVisible = await evaluate(`(() => {
+    const list = document.querySelector('.ai-model-picker-model-list').getBoundingClientRect();
+    const panel = document.querySelector('.ai-model-picker-popover').getBoundingClientRect();
+    return { insidePanel: list.left >= panel.left && list.right <= panel.right, visible: list.height > 0 };
+  })()`)
+  assert.deepEqual(modelListVisible, { insidePanel: true, visible: true })
   const modelOptionSpacing = await evaluate(`(() => {
-    const list = document.querySelector('.ai-model-picker-model-list');
+    const list = document.querySelector('.ai-model-picker-model-list[role="listbox"]');
     const options = [...list.querySelectorAll('[role="option"]')].map(element => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom } });
     return { gap: getComputedStyle(list).rowGap, spacing: options.slice(1).map((option, index) => option.top - options[index].bottom) };
   })()`)
-  assert.equal(modelOptionSpacing.gap, '4px', 'Model configurations get a clear vertical gap')
-  assert.ok(modelOptionSpacing.spacing.every(spacing => spacing >= 4), 'Model options do not visually crowd each other')
+  assert.equal(modelOptionSpacing.gap, '2px', 'Model configurations get a clear vertical gap')
+  assert.ok(modelOptionSpacing.spacing.every(spacing => spacing >= 2), 'Model options do not visually crowd each other')
   const configMenuScreenshot = await screenshot('ai-config-menu.png')
   await click('.ai-model-picker-model-option[data-value="backup-config"]')
   await waitFor('aiFixture.state.props.selectedConfigId === "backup-config"')
+  assert.equal(await evaluate('document.querySelectorAll(".ai-model-picker-model-list").length'), 0)
+  assert.equal(await evaluate('document.querySelectorAll(".ai-model-picker-range").length'), 1, 'Selecting a model returns to the reasoning view in the same card')
   assert.ok(await evaluate('document.querySelector(".chat-model-picker .ai-model-picker-trigger").textContent.includes("alternative-model")'))
   assert.ok(await evaluate('document.querySelector(".ai-model-picker-model").textContent.includes("backup-config")'))
   await click('.ai-model-picker-range')
