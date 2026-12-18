@@ -27,7 +27,7 @@ interface AboutSignal {
   detail: string
 }
 
-const APP_VERSION = '0.5.0'
+const APP_VERSION = '0.5.1'
 const APP_CHANNEL = 'Stable'
 const APP_LICENSE = 'Apache-2.0'
 const APP_AUTHOR = 'tf1997'
