@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 378" width="1200" height="378" role="img" aria-labelledby="pil-zh-light-title">
+  <title id="pil-zh-light-title">AI Term 六大核心能力矩阵</title>
+  
+  <g transform="translate(14, 12)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#10b981" stroke-opacity="0.42" stroke-width="1.2"/>
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(16,185,129,0.10)" stroke="#eaedf1" stroke-width="1"/>
+    <g transform="translate(25, 23)"><polyline points="6 14 11 10 6 6" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="13" y1="15" x2="18" y2="15" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/></g>
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#647082">01</text>
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="15" font-weight="600" fill="#111827">WebGL2 终端与堡垒机 SSH</text>
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">统一管理直连 SSH、堡垒机、网关与跳转菜单。</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">支持 OSC 133、标签拖拽、断线重连与同步输入。</text>
+    <line x1="20" y1="134" x2="358" y2="134" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#10b981"/>
+    <text x="36" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#647082">XTERM 5.5 · PTY · 多路会话</text>
+  </g>
+  <g transform="translate(411, 12)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#0369a1" stroke-opacity="0.42" stroke-width="1.2"/>
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(3,105,161,0.09)" stroke="#eaedf1" stroke-width="1"/>
+    <g transform="translate(25, 23)"><path d="M12 3.5 C12 8.2 13.8 10 18.5 10 C13.8 10 12 11.8 12 16.5 C12 11.8 10.2 10 5.5 10 C10.2 10 12 8.2 12 3.5 Z" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linejoin="round"/></g>
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#647082">02</text>
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="15" font-weight="600" fill="#111827">可控 AI 对话与 Agent 协作</text>
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">按需附加选中输出、终端快照、历史与主机知识。</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">折叠步骤日志、会话推理强度 (low–xhigh) 与护盾。</text>
+    <line x1="20" y1="134" x2="358" y2="134" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#0369a1"/>
+    <text x="36" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#647082">CHAT · AGENT · 实时流式输出</text>
+  </g>
+  <g transform="translate(808, 12)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#10b981" stroke-opacity="0.42" stroke-width="1.2"/>
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(16,185,129,0.10)" stroke="#eaedf1" stroke-width="1"/>
+    <g transform="translate(25, 23)"><path d="M12 3.5 L18 6 V11.5 C18 15.2 15.4 18 12 19.5 C8.6 18 6 15.2 6 11.5 V6 Z" fill="none" stroke="#10b981" stroke-width="1.7" stroke-linejoin="round"/><polyline points="9.2 11.5 11.2 13.5 15 9.5" fill="none" stroke="#10b981" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#647082">03</text>
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="15" font-weight="600" fill="#111827">AST 命令风控与权限分级</text>
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">tree-sitter-bash 解析复合命令风险与前缀规则。</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">支持单任务授权完全权限，保留后端租约与审计。</text>
+    <line x1="20" y1="134" x2="358" y2="134" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#10b981"/>
+    <text x="36" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#647082">TREE-SITTER · 租约 · 可追溯审计</text>
+  </g>
+  <g transform="translate(14, 198)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#4f46e5" stroke-opacity="0.42" stroke-width="1.2"/>
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(79,70,229,0.09)" stroke="#eaedf1" stroke-width="1"/>
+    <g transform="translate(25, 23)"><rect x="5" y="4" width="14" height="16" rx="2.5" fill="none" stroke="#4f46e5" stroke-width="1.7"/><line x1="9" y1="9" x2="15" y2="9" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="6.5" x2="12" y2="11.5" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="15" x2="15" y2="15" stroke="#4f46e5" stroke-width="1.6" stroke-linecap="round"/></g>
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#647082">04</text>
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="15" font-weight="600" fill="#111827">远程文件精确前后 Diff</text>
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">在工作台内查看与编辑远程配置，审阅前后差异。</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">汇总 +N / -N 变更摘要，并提供版本冲突校验。</text>
+    <line x1="20" y1="134" x2="358" y2="134" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#4f46e5"/>
+    <text x="36" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#647082">REMOTE DIFF · 文件版本校验</text>
+  </g>
+  <g transform="translate(411, 198)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#9a5b08" stroke-opacity="0.42" stroke-width="1.2"/>
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(217,119,6,0.10)" stroke="#eaedf1" stroke-width="1"/>
+    <g transform="translate(25, 23)"><circle cx="12" cy="11.5" r="6.5" fill="none" stroke="#9a5b08" stroke-width="1.7"/><polygon points="10.4 8.6 15.2 11.5 10.4 14.4" fill="#9a5b08"/></g>
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#647082">05</text>
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="15" font-weight="600" fill="#111827">操作录制 + AI 脚本工作台</text>
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">录制真实终端操作与输出，一键生成运维脚本。</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">Bash/PS/CMD 语法高亮、AI 精修与高危提醒。</text>
+    <line x1="20" y1="134" x2="358" y2="134" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#9a5b08"/>
+    <text x="36" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#647082">录制 · AI 精修 · 执行前风控</text>
+  </g>
+  <g transform="translate(808, 198)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#0369a1" stroke-opacity="0.42" stroke-width="1.2"/>
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(3,105,161,0.09)" stroke="#eaedf1" stroke-width="1"/>
+    <g transform="translate(25, 23)"><path d="M4.5 8.5 H19.5 M15.5 5 L19.5 8.5 L15.5 12" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 15.5 H4.5 M8.5 12 L4.5 15.5 L8.5 19" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#647082">06</text>
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="15" font-weight="600" fill="#111827">并排 SFTP 与远程编辑</text>
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">自动同步当前 SSH 主机与目录，本地/远程对照。</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="12" fill="#525d6d">支持在线编辑、速度 ETA、取消与堡垒机降级传输。</text>
+    <line x1="20" y1="134" x2="358" y2="134" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#0369a1"/>
+    <text x="36" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#647082">原生 SFTP · 堡垒机终端降级</text>
+  </g>
+</svg>

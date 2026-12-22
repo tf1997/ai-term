@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-labelledby="hero-zh-dark-title hero-zh-dark-desc">
+  <title id="hero-zh-dark-title">AI Term — 面向真实服务器运维的 AI SSH 桌面工作台</title>
+  <desc id="hero-zh-dark-desc">AI Term v0.5.1 双主题自适应 Hero 横幅，展示 WebGL2 终端、堡垒机 SSH、可控 AI Agent、AST 安全策略、远程文件 Diff 与 SFTP 工作台。</desc>
+  <defs>
+    <linearGradient id="hero-zh-dark-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0e1218"/>
+      <stop offset="100%" stop-color="#090b0f"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#10b981" stop-opacity="0.85"/>
+      <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.78"/>
+      <stop offset="78%" stop-color="#818cf8" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-shimmer" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#34d399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-headline" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-scan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#10b981" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-prog" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="65%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <radialGradient id="hero-zh-dark-glow-l" cx="0.16" cy="0.28" r="0.48">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hero-zh-dark-glow-r" cx="0.82" cy="0.24" r="0.46">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hero-zh-dark-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="rgba(255,255,255,0.065)"/>
+    </pattern>
+    <clipPath id="hero-zh-dark-card-clip">
+      <rect x="8" y="8" width="1184" height="424" rx="18"/>
+    </clipPath>
+    <clipPath id="hero-zh-dark-term-clip">
+      <rect x="614" y="80" width="534" height="156"/>
+    </clipPath>
+    <filter id="hero-zh-dark-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="rgba(0,0,0,0.45)"/>
+    </filter>
+    <linearGradient id="hero-zh-dark-ic-prompt" x1="264" y1="336" x2="476" y2="716" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#334844"/>
+      <stop offset="0.52" stop-color="#182725"/>
+      <stop offset="1" stop-color="#0e1917"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-ic-cursor" x1="524" y1="696" x2="788" y2="696" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="hero-zh-dark-ic-sparkle" x1="600" y1="284" x2="764" y2="486" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="0.55" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconPulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+    .cursor-blink { animation: cursorBlink 1.15s steps(1, end) infinite; }
+    .beam-glint { animation: beamSweep 6.5s ease-in-out infinite; }
+    .term-scan { animation: termScan 7s linear infinite; }
+    .prog-sweep { animation: progSweep 4.8s ease-in-out infinite; }
+    .logo-halo { transform-box: fill-box; transform-origin: center; animation: haloBreath 4.2s ease-in-out infinite; }
+    @keyframes beaconPulse { 0% { transform: scale(0.9); opacity: 0.78; } 70%, 100% { transform: scale(2.5); opacity: 0; } }
+    @keyframes cursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.12; } }
+    @keyframes beamSweep { 0% { transform: translateX(-260px); opacity: 0; } 15%, 85% { opacity: 0.9; } 100% { transform: translateX(1240px); opacity: 0; } }
+    @keyframes termScan { 0% { transform: translateY(0px); opacity: 0; } 10%, 90% { opacity: 0.85; } 100% { transform: translateY(152px); opacity: 0; } }
+    @keyframes progSweep { 0% { transform: translateX(-160px); } 50% { transform: translateX(280px); } 100% { transform: translateX(520px); } }
+    @keyframes haloBreath { 0%, 100% { opacity: 0.28; transform: scale(1); } 50% { opacity: 0.52; transform: scale(1.03); } }
+    @media (prefers-reduced-motion: reduce) {
+      .beacon-ring, .cursor-blink, .beam-glint, .term-scan, .prog-sweep, .logo-halo { animation: none !important; }
+    }
+  </style>
+
+  <g clip-path="url(#hero-zh-dark-card-clip)">
+    <rect x="8" y="8" width="1184" height="424" fill="url(#hero-zh-dark-bg)"/>
+    <rect x="8" y="8" width="1184" height="424" fill="url(#hero-zh-dark-dots)"/>
+    <rect x="8" y="8" width="1184" height="424" fill="url(#hero-zh-dark-glow-l)"/>
+    <rect x="8" y="8" width="1184" height="424" fill="url(#hero-zh-dark-glow-r)"/>
+
+    <rect x="8" y="8" width="1184" height="2" fill="url(#hero-zh-dark-beam)"/>
+    <rect class="beam-glint" x="0" y="8" width="220" height="2" fill="url(#hero-zh-dark-shimmer)"/>
+
+    <rect x="8" y="380" width="1184" height="52" fill="#0d1015"/>
+    <line x1="8" y1="380" x2="1192" y2="380" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <path d="M24 32 V22 H34 M1176 32 V22 H1166" fill="none" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+
+    <!-- Eyebrow Live Pill -->
+    <rect x="52" y="42" width="286" height="28" rx="14" fill="#161c27" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <circle class="beacon-ring" cx="69" cy="56" r="4" fill="none" stroke="#10b981" stroke-width="1.4"/>
+    <circle cx="69" cy="56" r="3.5" fill="#10b981"/>
+    <text x="84" y="60" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.7" fill="#9aa3b2">AI TERM · SSH WORKSPACE · v0.5.1</text>
+
+    <!-- Icon + Wordmark -->
+    <rect class="logo-halo" x="48" y="92" width="76" height="76" rx="20" fill="none" stroke="#10b981" stroke-width="1.2" opacity="0.35"/>
+    <g transform="translate(52, 96) scale(0.06640625)">
+      <rect width="1024" height="1024" rx="236" fill="#ffffff"/>
+      <rect x="4" y="4" width="1016" height="1016" rx="232" fill="none" stroke="#0f172a" stroke-opacity="0.11" stroke-width="12"/>
+      <path d="M284 356 476 526 284 696" fill="none" stroke="url(#hero-zh-dark-ic-prompt)" stroke-width="94" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="524" y="649" width="264" height="94" rx="47" fill="url(#hero-zh-dark-ic-cursor)"/>
+      <path d="M682 280C682 359 711 388 790 388 711 388 682 417 682 496 682 417 653 388 574 388 653 388 682 359 682 280Z" fill="url(#hero-zh-dark-ic-sparkle)"/>
+    </g>
+
+    <text x="138" y="138" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.1" fill="#eceff4">AI Term</text>
+    <text x="140" y="160" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.6" fill="#7c8799">RUST · TAURI · VUE 3.5 · APACHE-2.0</text>
+
+    <!-- Headline -->
+    <text x="52" y="212" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="22" font-weight="600" fill="#eceff4">面向真实服务器操作的</text>
+    <text x="52" y="244" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="22" font-weight="600" fill="url(#hero-zh-dark-headline)">现代 AI SSH 桌面工作台。</text>
+
+    <!-- Subcopy -->
+    <text x="52" y="278" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="13" fill="#9aa3b2">集直连 SSH、堡垒机路由、WebGL2 终端、可控 AI Agent、AST 命令风控、</text>
+    <text x="52" y="299" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="13" fill="#9aa3b2">操作录制脚本与并排 SFTP 于一体的冷静克制本地优先桌面应用。</text>
+
+    <!-- Spec Pills -->
+    
+    <g>
+      <rect x="52" y="324" width="96" height="28" rx="7" fill="#161c27" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+      <text x="100" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9aa3b2">WebGL2 终端</text>
+    </g>
+    <g>
+      <rect x="156" y="324" width="92" height="28" rx="7" fill="#161c27" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+      <text x="202" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9aa3b2">堡垒机 SSH</text>
+    </g>
+    <g>
+      <rect x="256" y="324" width="108" height="28" rx="7" fill="#161c27" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+      <text x="310" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9aa3b2">可控 AI Agent</text>
+    </g>
+    <g>
+      <rect x="372" y="324" width="104" height="28" rx="7" fill="#161c27" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+      <text x="424" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9aa3b2">AST 安全审批</text>
+    </g>
+    <g>
+      <rect x="484" y="324" width="98" height="28" rx="7" fill="#161c27" stroke="rgba(255,255,255,0.11)" stroke-width="1"/>
+      <text x="533" y="342" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="500" fill="#9aa3b2">SFTP 工作台</text>
+    </g>
+
+    <!-- RIGHT COLUMN: Live Workbench Preview Window -->
+    <g filter="url(#hero-zh-dark-shadow)">
+      <rect x="614" y="42" width="534" height="314" rx="12" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+      <path d="M626 42 H1136 A12 12 0 0 1 1148 54 V80 H614 V54 A12 12 0 0 1 626 42 Z" fill="#111620"/>
+      <line x1="614" y1="80" x2="1148" y2="80" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+      <circle cx="634" cy="61" r="4" fill="rgba(255,255,255,0.18)"/>
+      <circle cx="648" cy="61" r="4" fill="rgba(255,255,255,0.18)"/>
+      <circle cx="662" cy="61" r="4" fill="rgba(255,255,255,0.18)"/>
+
+      <rect x="682" y="49" width="218" height="24" rx="6" fill="#131720" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+      <circle cx="696" cy="61" r="3" fill="#10b981"/>
+      <text x="706" y="65" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#eceff4">prod-eu-01</text>
+      <text x="782" y="65" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#7c8799">via bastion-gw</text>
+
+      <rect x="1020" y="50" width="114" height="22" rx="6" fill="rgba(16,185,129,0.13)" stroke="rgba(16,185,129,0.34)" stroke-width="1"/>
+      <text x="1077" y="65" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#34d399">OSC 133 · GL2</text>
+
+      <rect x="615" y="81" width="532" height="154" fill="#090c11"/>
+      <g clip-path="url(#hero-zh-dark-term-clip)">
+        <rect class="term-scan" x="615" y="81" width="532" height="2" fill="url(#hero-zh-dark-scan)"/>
+      </g>
+
+      <text x="632" y="106" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#34d399">❯</text>
+      <text x="648" y="106" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" fill="#eceff4">journalctl -u nginx -n 2 --no-pager</text>
+
+      <text x="632" y="126" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#7c8799">16:38:04</text>
+      <text x="694" y="126" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#e5a94c">WARN</text>
+      <text x="730" y="126" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#9aa3b2">upstream timed out (110) -&gt; 10.24.0.18:8080</text>
+
+      <text x="632" y="145" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#7c8799">16:38:05</text>
+      <text x="694" y="145" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#38bdf8">INFO</text>
+      <text x="730" y="145" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#9aa3b2">worker_connections peaked at 1024/1024</text>
+
+      <text x="632" y="172" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#34d399">❯</text>
+      <text x="648" y="172" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" fill="#eceff4">aiterm agent --inspect /etc/nginx/conf.d/api.conf</text>
+
+      <text x="632" y="194" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#34d399">✦</text>
+      <text x="648" y="194" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11.5" fill="#9aa3b2">已生成远程配置补丁：优化超时与长连接</text>
+      <rect x="876" y="182" width="38" height="17" rx="4" fill="rgba(16,185,129,0.13)"/>
+      <text x="895" y="194" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#34d399">+14</text>
+      <rect x="920" y="182" width="30" height="17" rx="4" fill="rgba(229,101,114,0.14)"/>
+      <text x="935" y="194" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f0717e">-3</text>
+
+      <text x="632" y="219" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#34d399">❯</text>
+      <text x="648" y="219" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" fill="#eceff4">sudo nginx -t &amp;&amp; systemctl reload nginx</text>
+      <rect class="cursor-blink" x="922" y="207" width="8" height="15" rx="2" fill="#10b981"/>
+
+      <line x1="614" y1="235" x2="1148" y2="235" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+      <text x="630" y="256" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="600" fill="#7c8799">AGENT 执行记录 · 默认权限审批模式</text>
+      <rect x="1030" y="243" width="102" height="19" rx="5" fill="rgba(16,185,129,0.13)" stroke="rgba(16,185,129,0.34)" stroke-width="1"/>
+      <text x="1081" y="256" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" font-weight="600" fill="#34d399">✓ AST 已校验</text>
+
+      <!-- 3 Mini Telemetry Cards -->
+      <rect x="630" y="270" width="160" height="62" rx="8" fill="#1a202c" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+      <text x="642" y="287" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" fill="#7c8799">命令风险策略</text>
+      <text x="642" y="305" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#eceff4">tree-sitter-bash</text>
+      <circle cx="646" cy="321" r="3" fill="#10b981"/>
+      <text x="655" y="324" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" fill="#9aa3b2">已通过逐项审批</text>
+
+      <rect x="801" y="270" width="160" height="62" rx="8" fill="#1a202c" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+      <text x="813" y="287" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" fill="#7c8799">远程文件差异</text>
+      <text x="813" y="305" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#eceff4">api.conf</text>
+      <text x="813" y="324" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#34d399">+14</text>
+      <text x="840" y="324" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#7c8799">/</text>
+      <text x="850" y="324" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#f0717e">-3</text>
+      <text x="872" y="324" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" fill="#9aa3b2">版本一致</text>
+
+      <rect x="972" y="270" width="160" height="62" rx="8" fill="#1a202c" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+      <text x="984" y="287" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" fill="#7c8799">模型推理强度</text>
+      <text x="984" y="305" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#eceff4">effort: high</text>
+      <circle cx="988" cy="321" r="3" fill="#38bdf8"/>
+      <text x="997" y="324" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', 'Microsoft YaHei UI', 'Noto Sans SC', system-ui, sans-serif" font-size="11" fill="#9aa3b2">已绑定目标主机</text>
+
+      <clipPath id="hero-zh-dark-prog-clip">
+        <rect x="630" y="343" width="502" height="3" rx="1.5"/>
+      </clipPath>
+      <rect x="630" y="343" width="502" height="3" rx="1.5" fill="rgba(255,255,255,0.075)"/>
+      <g clip-path="url(#hero-zh-dark-prog-clip)">
+        <rect class="prog-sweep" x="630" y="343" width="180" height="3" rx="1.5" fill="url(#hero-zh-dark-prog)"/>
+      </g>
+    </g>
+
+    <text x="52" y="410" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600" fill="#34d399">&gt;</text>
+    <text x="68" y="410" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="12" fill="#9aa3b2">aiterm --pty webgl2 --ssh multiplex --policy ast --sftp native</text>
+
+    <circle cx="965" cy="406" r="3" fill="#10b981"/>
+    <text x="1148" y="410" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.8" fill="#7c8799">MACOS · WINDOWS · LINUX</text>
+  </g>
+
+  <rect x="8" y="8" width="1184" height="424" rx="18" fill="none" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+</svg>

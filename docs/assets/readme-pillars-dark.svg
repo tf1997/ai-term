@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 378" width="1200" height="378" role="img" aria-labelledby="pil-dark-title">
+  <title id="pil-dark-title">AI Term Core Capabilities Matrix</title>
+  
+  <g transform="translate(14, 12)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#10b981" stroke-opacity="0.42" stroke-width="1.2"/>
+    <!-- Icon badge -->
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(16,185,129,0.13)" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <g transform="translate(25, 23)"><polyline points="6 14 11 10 6 6" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="13" y1="15" x2="18" y2="15" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/></g>
+    <!-- Index -->
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c8799">01</text>
+    <!-- Title -->
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="-0.2" fill="#eceff4">WebGL2 SSH &amp; Bastions</text>
+    <!-- Body -->
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Direct SSH, jump hosts, gateway domains &amp; menus.</text>
+    <text x="20" y="117" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">OSC 133 capture, tab drag &amp; multi-tab input sync.</text>
+    <!-- Footer spec pill -->
+    <line x1="20" y1="133" x2="358" y2="133" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#10b981"/>
+    <text x="36" y="154" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.4" fill="#7c8799">XTERM 5.5 · PTY · MULTIPLEX</text>
+  </g>
+  <g transform="translate(411, 12)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1.2"/>
+    <!-- Icon badge -->
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(56,189,248,0.12)" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <g transform="translate(25, 23)"><path d="M12 3.5 C12 8.2 13.8 10 18.5 10 C13.8 10 12 11.8 12 16.5 C12 11.8 10.2 10 5.5 10 C10.2 10 12 8.2 12 3.5 Z" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round"/></g>
+    <!-- Index -->
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c8799">02</text>
+    <!-- Title -->
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="-0.2" fill="#eceff4">Controlled AI Agent &amp; Chat</text>
+    <!-- Body -->
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Attach selection, snapshots, history &amp; host notes.</text>
+    <text x="20" y="117" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Folded work logs, reasoning effort &amp; takeover shield.</text>
+    <!-- Footer spec pill -->
+    <line x1="20" y1="133" x2="358" y2="133" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#38bdf8"/>
+    <text x="36" y="154" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.4" fill="#7c8799">CHAT · AGENT · SSE STREAM</text>
+  </g>
+  <g transform="translate(808, 12)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#10b981" stroke-opacity="0.42" stroke-width="1.2"/>
+    <!-- Icon badge -->
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(16,185,129,0.13)" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <g transform="translate(25, 23)"><path d="M12 3.5 L18 6 V11.5 C18 15.2 15.4 18 12 19.5 C8.6 18 6 15.2 6 11.5 V6 Z" fill="none" stroke="#10b981" stroke-width="1.7" stroke-linejoin="round"/><polyline points="9.2 11.5 11.2 13.5 15 9.5" fill="none" stroke="#10b981" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <!-- Index -->
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c8799">03</text>
+    <!-- Title -->
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="-0.2" fill="#eceff4">AST Risk Policy &amp; Scoped Access</text>
+    <!-- Body -->
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">tree-sitter-bash compound checks &amp; prefix rules.</text>
+    <text x="20" y="117" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Opt-in single-task Full Access with expiring leases.</text>
+    <!-- Footer spec pill -->
+    <line x1="20" y1="133" x2="358" y2="133" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#10b981"/>
+    <text x="36" y="154" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.4" fill="#7c8799">TREE-SITTER · LEASE · AUDIT</text>
+  </g>
+  <g transform="translate(14, 198)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#818cf8" stroke-opacity="0.42" stroke-width="1.2"/>
+    <!-- Icon badge -->
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(129,140,248,0.12)" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <g transform="translate(25, 23)"><rect x="5" y="4" width="14" height="16" rx="2.5" fill="none" stroke="#818cf8" stroke-width="1.7"/><line x1="9" y1="9" x2="15" y2="9" stroke="#818cf8" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="6.5" x2="12" y2="11.5" stroke="#818cf8" stroke-width="1.6" stroke-linecap="round"/><line x1="9" y1="15" x2="15" y2="15" stroke="#818cf8" stroke-width="1.6" stroke-linecap="round"/></g>
+    <!-- Index -->
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c8799">04</text>
+    <!-- Title -->
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="-0.2" fill="#eceff4">Exact Remote File Diffs</text>
+    <!-- Body -->
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Inspect and edit remote files with before/after hunks.</text>
+    <text x="20" y="117" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Review +N / -N summaries with version conflict guard.</text>
+    <!-- Footer spec pill -->
+    <line x1="20" y1="133" x2="358" y2="133" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#818cf8"/>
+    <text x="36" y="154" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.4" fill="#7c8799">REMOTE DIFF · VERSION GUARD</text>
+  </g>
+  <g transform="translate(411, 198)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#e5a94c" stroke-opacity="0.42" stroke-width="1.2"/>
+    <!-- Icon badge -->
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(229,169,76,0.13)" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <g transform="translate(25, 23)"><circle cx="12" cy="11.5" r="6.5" fill="none" stroke="#e5a94c" stroke-width="1.7"/><polygon points="10.4 8.6 15.2 11.5 10.4 14.4" fill="#e5a94c"/></g>
+    <!-- Index -->
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c8799">05</text>
+    <!-- Title -->
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="-0.2" fill="#eceff4">Script Recording + AI Studio</text>
+    <!-- Body -->
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Turn live terminal sessions into reusable playbooks.</text>
+    <text x="20" y="117" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Syntax-highlighted Bash/PS/CMD with risk alerts.</text>
+    <!-- Footer spec pill -->
+    <line x1="20" y1="133" x2="358" y2="133" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#e5a94c"/>
+    <text x="36" y="154" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.4" fill="#7c8799">RECORD · AI REFINE · PLAYBOOK</text>
+  </g>
+  <g transform="translate(808, 198)">
+    <rect x="0" y="0" width="378" height="168" rx="14" fill="#131720" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
+    <line x1="28" y1="0.8" x2="350" y2="0.8" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1.2"/>
+    <!-- Icon badge -->
+    <rect x="20" y="18" width="34" height="34" rx="9" fill="rgba(56,189,248,0.12)" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <g transform="translate(25, 23)"><path d="M4.5 8.5 H19.5 M15.5 5 L19.5 8.5 L15.5 12" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 15.5 H4.5 M8.5 12 L4.5 15.5 L8.5 19" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <!-- Index -->
+    <text x="358" y="39" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#7c8799">06</text>
+    <!-- Title -->
+    <text x="20" y="76" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" letter-spacing="-0.2" fill="#eceff4">Side-by-Side SFTP Workbench</text>
+    <!-- Body -->
+    <text x="20" y="99" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Auto-detect active SSH host &amp; cwd with inline edits.</text>
+    <text x="20" y="117" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#9aa3b2">Live speed, ETA, cancel &amp; bastion terminal fallback.</text>
+    <!-- Footer spec pill -->
+    <line x1="20" y1="133" x2="358" y2="133" stroke="rgba(255,255,255,0.075)" stroke-width="1"/>
+    <circle cx="26" cy="150" r="3" fill="#38bdf8"/>
+    <text x="36" y="154" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="500" letter-spacing="0.4" fill="#7c8799">NATIVE SFTP · BASTION FALLBACK</text>
+  </g>
+</svg>

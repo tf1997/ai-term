@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 412" width="1200" height="412" role="img" aria-labelledby="arch-light-title arch-light-desc">
+  <title id="arch-light-title">AI Term System Architecture Blueprint</title>
+  <desc id="arch-light-desc">Three-tier architecture diagram showing the Vue 3.5 DDD frontend, Tauri v1 Rust native core engines, and scoped external targets.</desc>
+  <defs>
+    <linearGradient id="arch-light-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f7f9fc"/>
+    </linearGradient>
+    <linearGradient id="arch-light-beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#10b981" stop-opacity="0.78"/>
+      <stop offset="55%" stop-color="#0369a1" stop-opacity="0.72"/>
+      <stop offset="80%" stop-color="#4f46e5" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="arch-light-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="rgba(15,23,42,0.038)" stroke-width="1"/>
+    </pattern>
+    <clipPath id="arch-light-clip">
+      <rect x="8" y="8" width="1184" height="396" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .sig-r {
+      stroke-dasharray: 5 11;
+      animation: sigRight 1.8s linear infinite;
+    }
+    .sig-l {
+      stroke-dasharray: 5 11;
+      animation: sigLeft 2.1s linear infinite;
+    }
+    @keyframes sigRight {
+      from { stroke-dashoffset: 32; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes sigLeft {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 32; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sig-r, .sig-l { animation: none !important; }
+    }
+  </style>
+
+  <g clip-path="url(#arch-light-clip)">
+    <rect x="8" y="8" width="1184" height="396" fill="url(#arch-light-bg)"/>
+    <rect x="8" y="8" width="1184" height="396" fill="url(#arch-light-grid)"/>
+    <rect x="8" y="8" width="1184" height="2" fill="url(#arch-light-beam)"/>
+
+    <!-- Blueprint Header -->
+    <text x="34" y="40" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.8" fill="#647082">SYSTEM ARCHITECTURE BLUEPRINT</text>
+    <text x="266" y="40" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#525d6d">· Strict DDD boundaries on frontend · Native Rust orchestration on backend</text>
+    <text x="1166" y="40" text-anchor="end" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">TAURI v1 · IPC BRIDGE</text>
+
+    <!-- COLUMN 1: FRONTEND WORKSPACE -->
+    <rect x="34" y="58" width="346" height="324" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <text x="52" y="82" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.6" fill="#0369a1">FRONTEND · frontend/src/</text>
+
+    <!-- App Shell + xterm -->
+    <rect x="50" y="98" width="314" height="58" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+    <text x="64" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#111827">App Shell &amp; xterm.js 5.5 WebGL2</text>
+    <text x="64" y="140" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">Vue 3.5 · TypeScript · Vite 5 · OSC 133</text>
+
+    <!-- 6 DDD Domains -->
+    <rect x="50" y="168" width="314" height="122" rx="8" fill="#f8f9fb" stroke="#eaedf1" stroke-width="1"/>
+    <text x="64" y="187" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#525d6d">6 BOUNDED DDD DOMAINS</text>
+    
+    <g>
+      <rect x="64" y="196" width="90" height="28" rx="6" fill="#f2f4f8" stroke="#dce1e7" stroke-width="1"/>
+      <text x="109" y="214" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#111827">terminal</text>
+    </g>
+    <g>
+      <rect x="162" y="196" width="90" height="28" rx="6" fill="#f2f4f8" stroke="#dce1e7" stroke-width="1"/>
+      <text x="207" y="214" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#111827">connections</text>
+    </g>
+    <g>
+      <rect x="260" y="196" width="90" height="28" rx="6" fill="#f2f4f8" stroke="#dce1e7" stroke-width="1"/>
+      <text x="305" y="214" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#111827">ai</text>
+    </g>
+    <g>
+      <rect x="64" y="232" width="90" height="28" rx="6" fill="#f2f4f8" stroke="#dce1e7" stroke-width="1"/>
+      <text x="109" y="250" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#111827">transfer</text>
+    </g>
+    <g>
+      <rect x="162" y="232" width="90" height="28" rx="6" fill="#f2f4f8" stroke="#dce1e7" stroke-width="1"/>
+      <text x="207" y="250" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#111827">scripts</text>
+    </g>
+    <g>
+      <rect x="260" y="232" width="90" height="28" rx="6" fill="#f2f4f8" stroke="#dce1e7" stroke-width="1"/>
+      <text x="305" y="250" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#111827">settings</text>
+    </g>
+    <text x="64" y="280" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">Enforced via test:architecture</text>
+
+    <!-- Shared Layer -->
+    <rect x="50" y="302" width="314" height="60" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+    <text x="64" y="324" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#111827">Shared Design System (shared/)</text>
+    <text x="64" y="344" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">3-layer CSS tokens · Custom Desktop UI</text>
+
+    <!-- IPC CONNECTORS (Col 1 <-> Col 2) -->
+    <line x1="380" y1="196" x2="432" y2="196" stroke="#cfd6df" stroke-width="1.6"/>
+    <line x1="380" y1="234" x2="432" y2="234" stroke="#cfd6df" stroke-width="1.6"/>
+    <line class="sig-r" x1="380" y1="196" x2="432" y2="196" stroke="#10b981" stroke-width="1.8"/>
+    <line class="sig-l" x1="380" y1="234" x2="432" y2="234" stroke="#0369a1" stroke-width="1.8"/>
+    <polygon points="424,191 432,196 424,201" fill="#10b981"/>
+    <polygon points="388,229 380,234 388,239" fill="#0369a1"/>
+    <text x="406" y="186" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">IPC</text>
+    <text x="406" y="253" text-anchor="middle" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">SSE</text>
+
+    <!-- COLUMN 2: TAURI / RUST CORE -->
+    <rect x="432" y="58" width="370" height="324" rx="14" fill="#ffffff" stroke="rgba(16,185,129,0.32)" stroke-width="1.2"/>
+    <circle cx="450" cy="78" r="3.5" fill="#10b981"/>
+    <text x="462" y="82" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.6" fill="#047857">RUST CORE · src-tauri/</text>
+    
+    <g>
+      <rect x="448" y="98" width="338" height="44" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+      <circle cx="464" cy="120" r="3.5" fill="#10b981"/>
+      <text x="478" y="116" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#111827">PTY &amp; SSH / Bastion Engine</text>
+      <text x="478" y="132" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">portable-pty · ssh2 · OpenSSH</text>
+    </g>
+    <g>
+      <rect x="448" y="152" width="338" height="44" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+      <circle cx="464" cy="174" r="3.5" fill="#0369a1"/>
+      <text x="478" y="170" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#111827">SFTP &amp; Transfer Manager</text>
+      <text x="478" y="186" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">Native SFTP · Bastion fallback</text>
+    </g>
+    <g>
+      <rect x="448" y="206" width="338" height="44" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+      <circle cx="464" cy="228" r="3.5" fill="#10b981"/>
+      <text x="478" y="224" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#111827">AST Command Risk Policy</text>
+      <text x="478" y="240" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">tree-sitter-bash · Expiring leases</text>
+    </g>
+    <g>
+      <rect x="448" y="260" width="338" height="44" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+      <circle cx="464" cy="282" r="3.5" fill="#4f46e5"/>
+      <text x="478" y="278" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#111827">AI HTTP / SSE Streamer</text>
+      <text x="478" y="294" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">reqwest · Per-provider timeouts</text>
+    </g>
+    <g>
+      <rect x="448" y="314" width="338" height="44" rx="8" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+      <circle cx="464" cy="336" r="3.5" fill="#9a5b08"/>
+      <text x="478" y="332" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600" fill="#111827">Local Storage &amp; Key Vault</text>
+      <text x="478" y="348" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">rusqlite · OS Keychain / Cred Mgr</text>
+    </g>
+
+    <!-- ROUTING CONNECTORS (Col 2 -> Col 3) -->
+    <!-- PTY & SFTP -> Hosts -->
+    <path d="M802 120 H832 V136 H864" fill="none" stroke="#cfd6df" stroke-width="1.6"/>
+    <path d="M802 174 H832 V150 H864" fill="none" stroke="#cfd6df" stroke-width="1.6"/>
+    <path class="sig-r" d="M802 120 H832 V136 H864" fill="none" stroke="#10b981" stroke-width="1.8"/>
+    <path class="sig-r" d="M802 174 H832 V150 H864" fill="none" stroke="#0369a1" stroke-width="1.8"/>
+    <polygon points="857,131 865,136 857,141" fill="#10b981"/>
+    <polygon points="857,145 865,150 857,155" fill="#0369a1"/>
+
+    <!-- AI Streamer -> AI Provider -->
+    <path d="M802 282 H834 V242 H864" fill="none" stroke="#cfd6df" stroke-width="1.6"/>
+    <path class="sig-r" d="M802 282 H834 V242 H864" fill="none" stroke="#4f46e5" stroke-width="1.8"/>
+    <polygon points="857,237 865,242 857,247" fill="#4f46e5"/>
+
+    <!-- Local Storage -> On-Device -->
+    <path d="M802 336 H864" fill="none" stroke="#cfd6df" stroke-width="1.6"/>
+    <path class="sig-r" d="M802 336 H864" fill="none" stroke="#9a5b08" stroke-width="1.8"/>
+    <polygon points="857,331 865,336 857,341" fill="#9a5b08"/>
+
+    <!-- COLUMN 3: SCOPED TARGETS -->
+    <rect x="866" y="58" width="300" height="324" rx="14" fill="#ffffff" stroke="#dce1e7" stroke-width="1"/>
+    <text x="884" y="82" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.6" fill="#647082">RUNTIME TARGETS</text>
+
+    <!-- Target 1: Hosts -->
+    <rect x="882" y="98" width="268" height="84" rx="10" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="898" cy="119" r="3.5" fill="#10b981"/>
+    <text x="910" y="123" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#111827">Local &amp; Remote Hosts</text>
+    <text x="896" y="145" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#525d6d">Local Shell, Direct SSH, Bastions</text>
+    <text x="896" y="164" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">Gateway domains &amp; jump menus</text>
+
+    <!-- Target 2: AI Provider -->
+    <rect x="882" y="196" width="268" height="84" rx="10" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="898" cy="217" r="3.5" fill="#4f46e5"/>
+    <text x="910" y="221" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#111827">Configured AI Provider</text>
+    <text x="896" y="243" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#525d6d">OpenAI-compatible, Custom, Ollama</text>
+    <text x="896" y="262" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">Only explicit attached context</text>
+
+    <!-- Target 3: On-Device Vault -->
+    <rect x="882" y="294" width="268" height="72" rx="10" fill="#f2f4f8" stroke="#eaedf1" stroke-width="1"/>
+    <circle cx="898" cy="315" r="3.5" fill="#9a5b08"/>
+    <text x="910" y="319" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="13" font-weight="600" fill="#111827">On-Device Local Vault</text>
+    <text x="896" y="341" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif" font-size="12" fill="#525d6d">SQLite + Keychain / Cred Manager</text>
+    <text x="896" y="357" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" fill="#647082">Zero cloud sync or telemetry</text>
+  </g>
+
+  <rect x="8" y="8" width="1184" height="396" rx="16" fill="none" stroke="#dce1e7" stroke-width="1"/>
+</svg>

@@ -1,147 +1,286 @@
 <p align="center">
-  <img src="frontend/public/icon.png" width="104" height="104" alt="AI Term icon">
-</p>
-
-<h1 align="center">AI Term</h1>
-
-<p align="center">
-  <strong>An AI-powered SSH workbench for real server operations</strong><br>
-  Direct SSH, bastions, WebGL terminal, controlled AI Agent, script recording, and SFTP in one focused desktop app.
-</p>
-
-<p align="center">
-  <a href="https://github.com/tf1997/ai-term/releases/latest">Download</a>
-  · <a href="#why-ai-term">Why AI Term</a>
-  · <a href="#workspace-at-a-glance">Workspace</a>
-  · <a href="#core-workflows">Workflows</a>
-  · <a href="#build-from-source">Build from Source</a>
+  <a href="https://github.com/tf1997/ai-term/releases/latest">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-hero-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-hero-light.svg">
+      <img src="docs/assets/readme-hero-dark.svg" width="1200" alt="AI Term — An AI-powered SSH workbench for real server operations">
+    </picture>
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/tf1997/ai-term/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tf1997/ai-term?display_name=tag&style=flat-square&color=10b981"></a>
-  <a href="https://github.com/tf1997/ai-term/actions/workflows/release.yml"><img alt="Release build" src="https://img.shields.io/github/actions/workflow/status/tf1997/ai-term/release.yml?style=flat-square&label=release"></a>
-  <a href="LICENSE"><img alt="Apache 2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-475060?style=flat-square"></a>
-  <img alt="Tauri Vue Rust" src="https://img.shields.io/badge/Tauri%20%2B%20Vue%20%2B%20Rust-desktop-334844?style=flat-square">
+  <a href="https://github.com/tf1997/ai-term/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/tf1997/ai-term?display_name=tag&style=flat-square&label=release&labelColor=0d1015&color=10b981"></a>
+  <a href="https://github.com/tf1997/ai-term/actions/workflows/release.yml"><img alt="Release workflow" src="https://img.shields.io/github/actions/workflow/status/tf1997/ai-term/release.yml?style=flat-square&label=build&labelColor=0d1015&color=334844"></a>
+  <a href="https://github.com/tf1997/ai-term/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/tf1997/ai-term?style=flat-square&label=stars&labelColor=0d1015&color=333c4d"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-475060?style=flat-square&labelColor=0d1015">
+  <img alt="Tech stack" src="https://img.shields.io/badge/stack-Rust%20%C2%B7%20Tauri%20%C2%B7%20Vue%203.5%20%C2%B7%20xterm.js-334844?style=flat-square&labelColor=0d1015">
+  <a href="LICENSE"><img alt="Apache 2.0 License" src="https://img.shields.io/badge/license-Apache--2.0-475060?style=flat-square&labelColor=0d1015"></a>
 </p>
+
+<p align="center">
+  <b>English</b>
+  &nbsp;|&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="#install"><b>Download</b></a>
+  &nbsp;&middot;&nbsp;
+  <a href="#live-product-tour">Live Tour</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#core-capabilities">Capabilities</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#dual-theme-parity">Themes</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#safety-model">Safety Model</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#core-workflows">Workflows</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#architecture">Architecture</a>
+  &nbsp;&middot;&nbsp;
+  <a href="#build-from-source">Build</a>
+</p>
+
+<br>
+
+**AI Term** keeps a real, live terminal at the center of your server operations. Connections, WebGL2 multi-tab SSH sessions, controlled AI Agent workflows, script recording, and side-by-side SFTP live inside one calm, high-density native desktop workbench — never turning your terminal into a chat-first wrapper.
+
+Chat and Agent sessions operate strictly from the context you choose: diagnosing logs, inspecting and editing remote files with exact `+N / -N` diffs, drafting commands, and distilling recorded sessions into reusable scripts. Exact command text, target hosts, and risk classifications stay visible, and execution remains under explicit operator control.
+
+> [!IMPORTANT]
+> AI Term is under active development. Validate SSH, SFTP, and AI-assisted changes in a staging or test environment before running them on production systems.
+
+<br>
+
+## Live Product Tour
 
 <p align="center">
   <img src="docs/assets/ai-term-tour.webp" width="1200" alt="AI Term product tour captured from the current desktop interface, showing live SSH with AI Agent, script recording, SFTP file transfer, and Obsidian Dark and Pure Airy White themes">
 </p>
 
-AI Term keeps a real live terminal at the center of your server workflow. Chat and controlled Agent mode work strictly from the context you choose—diagnosing logs, inspecting and editing remote files with exact before/after diffs, drafting commands, and turning recorded operations into reviewable shell scripts. Exact command text, target hosts, and risk levels stay visible, and side-effectful execution always remains under explicit operator control.
+<table width="100%">
+  <thead>
+    <tr>
+      <th width="25%" align="left">01 &middot; Live SSH + AI Agent</th>
+      <th width="25%" align="left">02 &middot; Script Studio</th>
+      <th width="25%" align="left">03 &middot; Side-by-Side SFTP</th>
+      <th width="25%" align="left">04 &middot; Light Theme Parity</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top">Live diagnostics in xterm.js 5.5 WebGL2 alongside folded Agent work logs, exact remote file diffs, and reviewable command cards.</td>
+      <td valign="top">Record commands and output into syntax-highlighted shell playbooks with automatic high-risk execution warnings and one-click run.</td>
+      <td valign="top">Local and remote directory trees with automatic host and working-directory detection synced from the active SSH session.</td>
+      <td valign="top"><strong>Pure Airy White</strong> shares 100% geometry, spacing, and typography with <strong>Layered Obsidian Slate</strong> across every surface.</td>
+    </tr>
+  </tbody>
+</table>
 
-> AI Term is under active development. Validate SSH, SFTP, and AI-assisted changes in a test environment before running them on production systems.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-divider-light.svg">
+    <img src="docs/assets/readme-divider-dark.svg" width="1200" alt="">
+  </picture>
+</p>
 
-## Why AI Term
+## Core Capabilities
 
-| Advantage | What it changes |
-| --- | --- |
-| **SSH-first desktop workbench** | Connections, multi-tab WebGL terminals, AI, scripts, and SFTP stay in one calm, high-density window without turning the app into a chat wrapper. |
-| **Controlled AI Agent & Chat** | Attach selected output, recent snapshots, command history, and host knowledge. Follow folded work logs, inspect exact remote file diffs (`+N / -N`), and approve commands with AST-based risk checks. |
-| **Readable terminal output** | Preserve raw selectable output with xterm.js 5.5 + WebGL, OSC 133 shell integration, clean internal probe filtering, quick commands, and synchronized multi-tab input. |
-| **Operation recording + AI scripts** | Record commands and output from real sessions, generate editable Bash, PowerShell, CMD, or shell scripts with syntax highlighting, and catch placeholders or high-risk commands before execution. |
-| **Integrated SFTP & remote editing** | Browse local and remote directories side by side, edit remote text files inline, track transfer speed and ETA, cancel active jobs, and fall back to terminal-based transfers on restricted bastions. |
-| **Built for bastion environments** | Manage direct SSH, bastions, gateway domains, and interactive jump menus through one connection model with separate gateway and target credentials. |
-| **Obsidian Dark & Pure Airy White** | Switch the entire shell, terminal palette, AI panel, script editor, SFTP browser, and custom dialogs with 100% layout parity across macOS, Windows, and Linux. |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-pillars-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-pillars-light.svg">
+    <img src="docs/assets/readme-pillars-dark.svg" width="1200" alt="AI Term core capabilities: WebGL2 SSH and Bastions, Controlled AI Agent and Chat, AST Risk Policy and Scoped Access, Exact Remote File Diffs, Script Recording with AI Studio, and Side-by-Side SFTP Workbench">
+  </picture>
+</p>
 
-## Workspace At A Glance
+## Dual-Theme Parity
 
 <p align="center">
   <img src="docs/assets/ai-term-overview.png" width="1200" alt="AI Term dual-theme showcase comparing the Layered Obsidian Slate dark theme and Pure Airy White light theme">
 </p>
 
-Captured directly from the current Vue 3.5 desktop interface in **Layered Obsidian Slate (Dark)** and **Pure Airy White (Light)**—sharing identical geometry, spacing, calm cool-slate actions, and restrained emerald accents.
+Captured directly from the Vue 3.5 desktop interface in **Layered Obsidian Slate (Dark)** and **Pure Airy White (Light)**. Both themes are driven by a single 3-layer CSS token system with zero per-theme layout overrides, custom desktop dialogs and dropdowns, calm cool-slate primary actions, restrained emerald micro-accents, and platform-tuned typography for macOS, Windows, and Linux.
 
-## Product Tour
+| Theme | Surface Hierarchy | Primary Action | Brand Micro-Accent |
+| --- | --- | --- | --- |
+| **Layered Obsidian Slate** (Dark) | `#0a0c10` canvas &rarr; `#0d1015` chrome &rarr; `#131720` panel &rarr; `#1c222d` elevated | Cool Slate `#333c4d` | Emerald `#10b981` / `#34d399` |
+| **Pure Airy White** (Light) | `#ffffff` canvas &amp; panels &middot; `#f8f9fb` chrome &middot; `#f1f3f6` tracks | Cool Slate `#475060` | Emerald `#10b981` / `#0f8a5f` |
 
-The animated tour at the top walks through four real workspaces captured from the current application build:
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-divider-light.svg">
+    <img src="docs/assets/readme-divider-dark.svg" width="1200" alt="">
+  </picture>
+</p>
 
-1. **SSH Terminal & AI Agent (Dark)** — Live diagnostics in xterm.js alongside folded Agent steps, exact remote file diffs, and reviewable command blocks.
-2. **Script Recording + AI Workbench** — Editable syntax-highlighted shell scripts with automatic high-risk execution warnings and one-click run controls.
-3. **Side-by-Side SFTP Workbench** — Local and remote directory trees with automatic server/directory detection from the active SSH session.
-4. **Pure Airy White (Light Theme)** — Complete visual parity across shell chrome, terminal palette, and AI cards.
+## Safety Model
+
+AI Term separates **convenience** from **silent risk**. Default Agent sessions enforce AST-based command policy checks and per-operation approvals; when you want autonomous execution for a specific investigation or remediation, you can explicitly authorize **Scoped Full Access** for one new Agent task while keeping every backend safety invariant intact.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-safety-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-safety-light.svg">
+    <img src="docs/assets/readme-safety-dark.svg" width="1200" alt="AI Term dual-mode execution safety pipeline showing Controlled Policy Mode, Scoped Full Access Mode, and invariant Rust backend guardrails">
+  </picture>
+</p>
+
+| Mode | Command &amp; Tool Policy | Scope | Always-On Rust Guardrails |
+| --- | --- | --- | --- |
+| **Controlled Policy** *(Default)* | `tree-sitter-bash` AST compound-command risk checks; approve once, save **Always allow** prefix rules (**Settings &gt; Agent**), and require explicit confirmation for sensitive or high-risk commands. | Persistent default for all sessions | Target host/session binding, expiring authorization lease, transport validation, remote file-version conflict checks, visible exact commands, and auditable execution records. |
+| **Scoped Full Access** *(Opt-in)* | Runs terminal commands, remote file tools, and independent SSH tasks without interrupting for policy approval after acknowledging the risk warning. | Strictly bound to **one single Agent task** | Same invariant backend enforcement — never silently kills running commands or hides exact operation text, targets, or diffs. |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-divider-light.svg">
+    <img src="docs/assets/readme-divider-dark.svg" width="1200" alt="">
+  </picture>
+</p>
 
 ## Core Workflows
 
-### SSH & Bastions
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <h3>SSH &amp; Bastions</h3>
+      <ul>
+        <li><strong>WebGL2 multi-tab terminal</strong> powered by <code>xterm.js 5.5</code> with <code>OSC 133</code> shell integration and clean internal probe filtering.</li>
+        <li><strong>Unified bastion model</strong> for direct hosts, jump bastions, gateway domains, and interactive jump menus with separate gateway &amp; target credentials (password or SSH key).</li>
+        <li><strong>Effortless tab orchestration</strong>: searchable tab list, smooth wheel/arrow tab scrolling, drag-to-reorder (preserving live Agents and sync targets), and <code>Ctrl+R</code> instant reconnect on exited shells.</li>
+        <li><strong>Synchronized multi-tab broadcast</strong> across selected terminals with one-click stop and clear paused-prompt indicators.</li>
+        <li><strong>Quick-command bar</strong> and per-connection command history persisted locally.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>AI Assistant &amp; Controlled Agent</h3>
+      <ul>
+        <li><strong>Provider freedom</strong>: OpenAI-compatible APIs, custom HTTP endpoints, or local Ollama-style services with configurable per-provider timeouts.</li>
+        <li><strong>Unified model &amp; reasoning picker</strong> across Chat and Agent composers, with per-session reasoning effort (<code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <em>Follow configuration</em>, or <em>Service default</em>).</li>
+        <li><strong>Explicit context attachment</strong>: attach selected terminal output, recent snapshots, command history, and per-host knowledge on demand.</li>
+        <li><strong>Transparent Agent execution</strong>: folded reasoning &amp; work logs, persistent phase/elapsed timers, checkpoints, background bound sessions with an explicit terminal takeover shield, and automatic conversation compaction.</li>
+        <li><strong>Exact remote file diffs</strong> (<code>+N / -N</code>) with task-level file-change summaries and interrupt-and-continue recovery.</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Script Recording + AI Studio</h3>
+      <ul>
+        <li><strong>Live session recording</strong> captures real commands and terminal output from an active operation window.</li>
+        <li><strong>Flexible script drafting</strong> from recorded operations, a blank draft, or existing playbooks in your local script library.</li>
+        <li><strong>Dedicated refinement workbench</strong>: syntax-highlighted Bash, PowerShell, CMD, and shell editor with dirty-state tracking, rename, copy, run, delete, and a script-bound AI refinement thread.</li>
+        <li><strong>Pre-flight safety inspection</strong> automatically surfaces TODOs, unresolved placeholders, and high-risk command warnings (<code>sudo</code>, destructive patterns) before execution.</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>SFTP Workbench &amp; Remote Editing</h3>
+      <ul>
+        <li><strong>Side-by-side local &amp; remote trees</strong> with automatic target server and working-directory detection from your active SSH terminal.</li>
+        <li><strong>Inline remote text editor</strong> to inspect and update server configs without leaving the workbench.</li>
+        <li><strong>Full transfer telemetry</strong> for files and directories: size, throughput speed, progress bar, ETA, destination path, and live task cancellation.</li>
+        <li><strong>Bastion-resilient routing</strong>: native SFTP, OpenSSH gateway routing, and automatic terminal-based transfer fallbacks for restricted jump hosts.</li>
+        <li><strong>Diagnostic transparency</strong>: internal probes stay hidden by default; enable <a href="docs/terminal-debug-mode.md">Debug Mode</a> in Settings to inspect raw protocol traffic.</li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
-- Open local shells or remote SSH sessions in tabs powered by xterm.js 5.5 with WebGL rendering and OSC 133 shell integration.
-- Connect to direct hosts, bastions, gateway domains, and interactive jump menus using password or SSH key authentication with separate gateway and target layers.
-- Press `Ctrl+R` in an exited or failed terminal to reconnect in the same tab (connected shells keep standard history search).
-- Search open terminals from the tab list, scroll crowded tab bars, switch via `Ctrl+Tab` / `Ctrl+Shift+Tab`, and drag tabs to reorder while preserving active Agents and synchronized input targets.
-- Broadcast synchronized keyboard input across selected tabs with one-click stop; paused targets stay clearly marked until their prompts are ready.
-- Pin frequently used commands to the quick-command bar and retain per-connection command history and workspace sessions.
+<details>
+<summary><b>Keyboard Shortcuts &amp; Operator Ergonomics</b></summary>
 
-### AI Assistant & Controlled Agent Mode
+<br>
 
-- Connect OpenAI-compatible endpoints, custom HTTP providers, or local Ollama-style services with configurable per-provider timeouts.
-- Switch per session between **Chat** and **Agent** mode, attaching selected terminal text, recent output, command history, and per-host knowledge on demand.
-- Set a default reasoning effort per model configuration and override it in each Chat or Agent session (`low`, `medium`, `high`, or `xhigh`). Sessions remember their choice; **Follow configuration** inherits the provider default, while **Service default** omits `reasoning_effort`. Explicit effort requires endpoint/model support and higher levels may increase latency and cost.
-- Follow multi-step Agent tasks with folded reasoning and work logs, persistent phase and elapsed-time indicators, checkpoints, and background-running bound sessions (with an explicit terminal takeover indicator while an Agent owns a tab).
-- Review remote file inspections and edits through exact before/after diffs (`+N / -N`) and task file-change summaries.
-- Enforce reviewable safety through backend AST compound-command risk analysis: approve once or save **Always allow** prefix rules (manageable in **Settings > Agent**), while sensitive and high-risk commands still require explicit confirmation.
-- Stop waiting on long-running commands or interrupt and continue with preserved output context; track token usage and compact long conversations automatically.
+| Shortcut / Interaction | Behavior |
+| --- | --- |
+| `Ctrl+R` *(on exited / failed terminal)* | Reconnects the SSH session in-place within the same tab (active shells keep native history search). |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Cycles through open terminal tabs in order. |
+| Drag tab horizontally | Reorders tabs while preserving running Agents, terminal state, and synchronized input targets (`Esc` cancels). |
+| Middle-click tab / Context menu | Closes the tab, closes other tabs, or closes tabs to the right (always keeps at least one tab open). |
+| Left navigation rail toggle | Switches instantly between **Layered Obsidian Slate** and **Pure Airy White**, persisted across launches. |
 
-### Script Recording + AI
+</details>
 
-- Record commands and terminal output from an active operation window.
-- Generate reusable scripts from recorded context, an empty draft, or an existing script in the script library.
-- Edit with syntax highlighting, dirty-state tracking, rename, copy, run, and delete controls, plus a dedicated AI refinement thread bound to the active script.
-- Surface TODOs, unresolved placeholders, and high-risk command warnings (`sudo`, destructive patterns) before execution.
-
-### SFTP Workbench
-
-- Browse local and remote directories side by side, with automatic target host and working directory detection from the active SSH terminal.
-- Upload or download files and directories with size, speed, progress bar, ETA, destination details, and task cancellation.
-- Read and edit remote text files directly inside the workbench.
-- Support direct SFTP, gateway-aware routing, and terminal-based transfer fallbacks for restricted bastion hosts.
-- [Debug mode](docs/terminal-debug-mode.md) hides internal terminal probes by default; enable it in Settings to inspect raw diagnostic traffic.
-
-### Dark / Light Theme
-
-Switch between **Layered Obsidian Slate** and **Pure Airy White** from the left navigation rail. Both themes share a single CSS token system and custom desktop controls (dialogs, dropdowns, and platform-tuned typography for macOS, Windows, and Linux), persisted locally across launches.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-divider-light.svg">
+    <img src="docs/assets/readme-divider-dark.svg" width="1200" alt="">
+  </picture>
+</p>
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    Operator[Operator] --> UI[Vue 3.5 + TypeScript DDD Workspace]
-    UI --> Core[Tauri / Rust Core]
-    Core --> PTY[Local PTY / Native & OpenSSH]
-    Core --> SFTP[SFTP & Transfer Tasks]
-    Core --> Policy[AST Command Risk Policy]
-    Core --> DB[(Local SQLite & OS Keychain)]
-    Core --> AI[Configured AI Provider]
-    PTY --> Hosts[Local Shell / SSH Host / Bastion]
-    SFTP --> Hosts
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-arch-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-arch-light.svg">
+    <img src="docs/assets/readme-arch-dark.svg" width="1200" alt="AI Term system architecture blueprint connecting Vue 3.5 strict DDD frontend, Tauri v1 Rust native core engines, and scoped runtime targets">
+  </picture>
+</p>
+
+- **Frontend (`frontend/src/`)**: Vue 3.5, TypeScript, Vite 5, and xterm.js 5.5 organized into six strict DDD bounded domains (`terminal`, `connections`, `ai`, `transfer`, `scripts`, `settings`) exposing public APIs exclusively via `index.ts`, `types.ts`, and `views.ts`, paired with `shared/` primitives and a canonical 3-layer CSS token cascade.
+- **Backend (`src-tauri/`)**: Rust + Tauri v1 owning PTY/SSH/bastion orchestration (`portable-pty`, `ssh2`, OpenSSH), native & gateway SFTP transfers, `tree-sitter-bash` AST command risk policy & expiring leases, AI HTTP/SSE streaming, and local SQLite + OS credential storage.
+
+<details>
+<summary><b>Verification &amp; Quality Gates (Frontend + Rust)</b></summary>
+
+```bash
+# Frontend build, UI design contracts & DDD boundary checks
+npm --prefix frontend run test:ui
+npm --prefix frontend run test:architecture
+npm --prefix frontend run build
+
+# Domain test suites
+npm --prefix frontend run test:ai
+npm --prefix frontend run test:transfer
+npm --prefix frontend run test:scripts
+npm --prefix frontend run test:settings
+npm --prefix frontend run test:terminal-debug
+
+# Rust formatting, type-checking & backend tests
+cargo fmt --manifest-path src-tauri/Cargo.toml --check
+cargo check --manifest-path src-tauri/Cargo.toml
+cargo test --manifest-path src-tauri/Cargo.toml
 ```
 
-- **Frontend (`frontend/src/`)**: Vue 3.5, TypeScript, Vite 5, and xterm.js 5.5 organized into six strict DDD bounded domains (`ai`, `connections`, `scripts`, `settings`, `terminal`, `transfer`), shared primitives (`shared/`), and a 3-layer CSS token architecture.
-- **Backend (`src-tauri/`)**: Rust + Tauri v1 handling PTY/SSH/bastion orchestration, native & OpenSSH SFTP, SQLite persistence, OS credential storage, AST command policy analysis, and AI HTTP/SSE streaming.
+</details>
 
-## Install A Release
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-divider-light.svg">
+    <img src="docs/assets/readme-divider-dark.svg" width="1200" alt="">
+  </picture>
+</p>
 
-Download the appropriate package from [GitHub Releases](https://github.com/tf1997/ai-term/releases/latest).
+## Install
 
-| Platform | Release asset |
-| --- | --- |
-| Windows x64 | `windows-x64-portable.zip` or `windows-x64-installer.msi` |
-| Ubuntu amd64 | `ubuntu-amd64.deb` |
-| macOS Intel / Apple Silicon | `macos-universal.dmg` |
-| Alpine / other musl systems | `linux-x64-musl.tar.gz` |
+Download prebuilt packages for your platform from [GitHub Releases](https://github.com/tf1997/ai-term/releases/latest) *(current release: **`v0.5.1`**)*:
 
-The Linux musl package still requires the GTK and WebKitGTK runtime libraries used by Tauri.
+| Platform | Architecture | Release Asset |
+| --- | --- | --- |
+| **macOS** | Universal (Apple Silicon + Intel) | `ai-term-v0.5.1-macos-universal.dmg` |
+| **Windows** | x64 Installer / Portable | `ai-term-v0.5.1-windows-x64-installer.msi` &middot; `ai-term-v0.5.1-windows-x64-portable.zip` |
+| **Ubuntu / Debian** | amd64 | `ai-term-v0.5.1-ubuntu-amd64.deb` |
+| **Alpine / musl Linux** | x64 | `ai-term-v0.5.1-linux-x64-musl.tar.gz` |
 
-## Build From Source
+> [!NOTE]
+> The Linux musl build dynamically links against GTK and WebKitGTK runtime libraries required by Tauri (e.g., `gtk+3.0`, `webkit2gtk`, `librsvg`, `libayatana-appindicator` on Alpine).
 
-### Requirements
+## Build from Source
 
-- Node.js 20 or newer
-- Rust stable
-- Tauri 1 system dependencies for your operating system
-- OpenSSH client tools available in `PATH`: `ssh` and `sftp`
+### Prerequisites
 
-### Run
+- **Node.js** `20+`
+- **Rust** `stable` (`>= 1.90`)
+- **Tauri v1** OS system dependencies
+- **OpenSSH** client tools (`ssh`, `sftp`) available in `PATH`
+
+### Desktop Build & Run
 
 ```bash
 git clone https://github.com/tf1997/ai-term.git
@@ -154,54 +293,42 @@ cd ../src-tauri
 cargo run
 ```
 
-The desktop development flow loads `frontend/dist` from Tauri, so build the frontend before running `cargo run`.
+> [!TIP]
+> The Tauri desktop binary serves `frontend/dist`, so build the frontend before running `cargo run`. For rapid UI iteration against the **real Rust backend** (real SQLite, PTY, SSH, and SFTP in your browser via Dev Bridge):
+>
+> ```bash
+> npm --prefix frontend run dev:bridge
+> ```
+>
+> Or run a frontend-only browser preview without the Rust backend:
+>
+> ```bash
+> npm --prefix frontend run dev
+> ```
 
-For fast browser UI iteration against the **real Rust backend** (real SQLite, PTY, SSH, and SFTP over Dev Bridge):
+## Privacy & Data Boundaries
 
-```bash
-npm --prefix frontend run dev:bridge
-```
+| Boundary | How AI Term Handles It |
+| --- | --- |
+| **Local-First Persistence** | Connection profiles, command history, AI conversations, host knowledge, and scripts are stored locally in SQLite — zero external cloud sync or telemetry. |
+| **On-Device Credentials** | SSH passwords and AI API keys stay on your machine: **macOS** uses Keychain, **Windows** uses Credential Manager, and **Linux** stores them locally in `ai-term.sqlite3` without requiring `secret-tool` or a desktop keyring. |
+| **AI Endpoints &amp; Context Scope** | Accepts an API root (e.g. `https://provider.example/v1`) or a full Chat Completions URL. Only context explicitly selected and attached to a request is sent to your configured provider. Review your provider's retention policy before sending sensitive server output. |
+| **Stream Timeouts &amp; Recovery** | Each AI profile defaults to `0` seconds (no app-enforced timeout). Positive values bound first/next chunk wait on streaming requests and total deadline on non-streaming calls. Interrupted or manually stopped streams preserve partial replies with error details and disable executable command actions. |
 
-For interface-only browser preview without the Rust backend:
+## Release & Contributing
 
-```bash
-npm --prefix frontend run dev
-```
+- **Current Release**: `v0.5.1` — version tags trigger `.github/workflows/release.yml` to build all four platform targets and group commits automatically (with optional highlights in `.github/release-notes/<tag>.md`). Keep versions aligned across `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `AboutDialog.vue`.
+- **Contributing**: Issues and focused pull requests are welcome. For terminal or transfer bug reports, include your OS, connection mode, OpenSSH version, and a sanitized reproduction path. See [AGENTS.md](AGENTS.md) for strict DDD boundaries, UI design tokens, and verification workflows.
+- **License**: Licensed under the [Apache License 2.0](LICENSE).
 
-## AI Configuration & Data Boundaries
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme-divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme-divider-light.svg">
+    <img src="docs/assets/readme-divider-dark.svg" width="1200" alt="">
+  </picture>
+</p>
 
-AI Term accepts an API root such as `https://provider.example/v1` or a complete Chat Completions endpoint. You can configure the model, API key, context policy, risk policy, and per-provider request timeout.
-
-Each AI configuration defaults to a `0` second timeout (no application timeout). A positive value bounds how long Chat and Agent streams wait for the first or next data chunk, while non-streaming requests use it as a total deadline. Streaming requests can always be stopped manually; if a stream is interrupted, received text is preserved as an incomplete reply alongside error details without executable command actions.
-
-Connection profiles, command history, conversations, host knowledge, and scripts are stored locally. Only context explicitly selected and attached to an AI request is sent to your configured provider. Review your provider's retention and privacy policy before sending sensitive server output.
-
-SSH passwords and AI API keys stay on your device: macOS uses Keychain, Windows uses Credential Manager, and Linux stores them locally in `ai-term.sqlite3` without requiring `secret-tool` or a desktop keyring.
-
-## Verification
-
-```bash
-npm --prefix frontend run test:ui
-npm --prefix frontend run test:architecture
-npm --prefix frontend run build
-
-cargo fmt --manifest-path src-tauri/Cargo.toml --check
-cargo check --manifest-path src-tauri/Cargo.toml
-cargo test --manifest-path src-tauri/Cargo.toml
-```
-
-## Project Status
-
-The current release is `v0.5.1`, with packaged builds for Windows, Ubuntu, macOS, and musl-based Linux.
-
-Version tags trigger the release workflow and automatically group commits since the previous tag. Optional user-facing highlights live in `.github/release-notes/<tag>.md`. Keep versions aligned across `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `AboutDialog.vue` when cutting a release.
-
-## Contributing
-
-Issues and focused pull requests are welcome. When reporting a terminal or transfer problem, include the operating system, connection mode, OpenSSH version, and a sanitized reproduction path. See [AGENTS.md](AGENTS.md) for architecture boundaries, UI design tokens, and verification workflows.
-
-If AI Term fits your workflow, star the repository and share which SSH, bastion, or SFTP workflow should be supported next.
-
-## License
-
-Licensed under the [Apache License 2.0](LICENSE).
+<p align="center">
+  <sub>If <b>AI Term</b> fits your server workflow, consider starring the repository and sharing which SSH, bastion, or SFTP workflow we should sharpen next.</sub>
+</p>
