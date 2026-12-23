@@ -187,6 +187,7 @@ const styles = readStylesheet('src/app/styles/index.css')
 const allStyles = [styles, aiPanelStyles, scriptPanelStyles, terminalTabsStyles].join('\n')
 const terminalBodyWrapRules = /\.terminal-body-wrap\s*\{([^}]*)\}/.exec(styles)?.[1] ?? ''
 const indexHtml = read('index.html')
+const viteConfig = read('vite.config.ts')
 const tauriConfig = read('../src-tauri/tauri.conf.json')
 const sqlite = read('../src-tauri/src/domain/storage/sqlite.rs')
 const schema = read('../src-tauri/src/domain/storage/schema.sql')
@@ -260,6 +261,10 @@ assert(
     !/font-weight:\s*(?:650|700|720|750|760|800);/.test(allStyles) &&
     !/font-size:\s*(?:9(?:\.5)?|10(?:\.5)?|11\.5|12\.5)px;/.test(allStyles) &&
     main.includes("import('@fontsource-variable/noto-sans-sc')") &&
+    viteConfig.includes('normalizeNotoSansScMetrics') &&
+    viteConfig.includes('ascent-override: 108%;') &&
+    viteConfig.includes('descent-override: 32%;') &&
+    viteConfig.includes('line-gap-override: 0%;') &&
     main.includes("import('@fontsource/jetbrains-mono/600.css')") &&
     terminalPane.includes('lineHeight: 1.25') &&
     userSettings.includes('const DEFAULT_TERMINAL_FONT_SIZE = 13') &&
