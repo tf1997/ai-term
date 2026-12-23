@@ -259,14 +259,14 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## 安装发行版
 
-前往 [GitHub Releases](https://github.com/tf1997/ai-term/releases/latest) 下载对应平台的预编译安装包 *（当前最新版本：**`v0.5.1`**）*：
+前往 [GitHub Releases](https://github.com/tf1997/ai-term/releases/latest) 下载对应平台的预编译安装包 *（当前最新版本：**`v0.5.2`**）*：
 
 | 平台 | 架构 / 形态 | 发行包文件名 |
 | --- | --- | --- |
-| **macOS** | Universal（Apple Silicon + Intel 通用） | `ai-term-v0.5.1-macos-universal.dmg` |
-| **Windows** | x64 安装版 / 绿色便携版 | `ai-term-v0.5.1-windows-x64-installer.msi` &middot; `ai-term-v0.5.1-windows-x64-portable.zip` |
-| **Ubuntu / Debian** | amd64 | `ai-term-v0.5.1-ubuntu-amd64.deb` |
-| **Alpine / musl Linux** | x64 | `ai-term-v0.5.1-linux-x64-musl.tar.gz` |
+| **macOS** | Universal（Apple Silicon + Intel 通用） | `ai-term-v0.5.2-macos-universal.dmg` |
+| **Windows** | x64 安装版 / 绿色便携版 | `ai-term-v0.5.2-windows-x64-installer.msi` &middot; `ai-term-v0.5.2-windows-x64-portable.zip` |
+| **Ubuntu / Debian** | amd64 | `ai-term-v0.5.2-ubuntu-amd64.deb` |
+| **Alpine / musl Linux** | x64 | `ai-term-v0.5.2-linux-x64-musl.tar.gz` |
 
 > [!NOTE]
 > Linux musl 版本仍需动态链接 Tauri 依赖的 GTK 与 WebKitGTK 运行时库（例如在 Alpine 上需安装 `gtk+3.0`、`webkit2gtk`、`librsvg` 与 `libayatana-appindicator`）。
@@ -317,7 +317,7 @@ cargo run
 
 ## 版本状态与参与贡献
 
-- **当前版本**：`v0.5.1` — 推送版本标签会自动触发 `.github/workflows/release.yml` 构建全平台安装包并按提交归类变更日志（可在 `.github/release-notes/<tag>.md` 编写面向用户的重点说明）。发版时请保持 `src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 与 `AboutDialog.vue` 版本号一致。
+- **当前版本**：`v0.5.2` — 推送版本标签会自动触发 `.github/workflows/release.yml` 构建全平台安装包并按提交归类变更日志（可在 `.github/release-notes/<tag>.md` 编写面向用户的重点说明）。发版时请保持 `src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 与 `AboutDialog.vue` 版本号一致。
 - **参与贡献**：欢迎提交 Issue 与聚焦的 Pull Request。反馈终端或文件传输问题时，请附上操作系统、连接模式、OpenSSH 版本以及脱敏后的复现步骤。架构边界、UI 设计 Token 与校验流程请参阅 [AGENTS.md](AGENTS.md)。
 - **开源协议**：基于 [Apache License 2.0](LICENSE) 开源。
 

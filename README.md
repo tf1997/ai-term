@@ -259,14 +259,14 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 ## Install
 
-Download prebuilt packages for your platform from [GitHub Releases](https://github.com/tf1997/ai-term/releases/latest) *(current release: **`v0.5.1`**)*:
+Download prebuilt packages for your platform from [GitHub Releases](https://github.com/tf1997/ai-term/releases/latest) *(current release: **`v0.5.2`**)*:
 
 | Platform | Architecture | Release Asset |
 | --- | --- | --- |
-| **macOS** | Universal (Apple Silicon + Intel) | `ai-term-v0.5.1-macos-universal.dmg` |
-| **Windows** | x64 Installer / Portable | `ai-term-v0.5.1-windows-x64-installer.msi` &middot; `ai-term-v0.5.1-windows-x64-portable.zip` |
-| **Ubuntu / Debian** | amd64 | `ai-term-v0.5.1-ubuntu-amd64.deb` |
-| **Alpine / musl Linux** | x64 | `ai-term-v0.5.1-linux-x64-musl.tar.gz` |
+| **macOS** | Universal (Apple Silicon + Intel) | `ai-term-v0.5.2-macos-universal.dmg` |
+| **Windows** | x64 Installer / Portable | `ai-term-v0.5.2-windows-x64-installer.msi` &middot; `ai-term-v0.5.2-windows-x64-portable.zip` |
+| **Ubuntu / Debian** | amd64 | `ai-term-v0.5.2-ubuntu-amd64.deb` |
+| **Alpine / musl Linux** | x64 | `ai-term-v0.5.2-linux-x64-musl.tar.gz` |
 
 > [!NOTE]
 > The Linux musl build dynamically links against GTK and WebKitGTK runtime libraries required by Tauri (e.g., `gtk+3.0`, `webkit2gtk`, `librsvg`, `libayatana-appindicator` on Alpine).
@@ -317,7 +317,7 @@ cargo run
 
 ## Release & Contributing
 
-- **Current Release**: `v0.5.1` — version tags trigger `.github/workflows/release.yml` to build all four platform targets and group commits automatically (with optional highlights in `.github/release-notes/<tag>.md`). Keep versions aligned across `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `AboutDialog.vue`.
+- **Current Release**: `v0.5.2` — version tags trigger `.github/workflows/release.yml` to build all four platform targets and group commits automatically (with optional highlights in `.github/release-notes/<tag>.md`). Keep versions aligned across `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `AboutDialog.vue`.
 - **Contributing**: Issues and focused pull requests are welcome. For terminal or transfer bug reports, include your OS, connection mode, OpenSSH version, and a sanitized reproduction path. See [AGENTS.md](AGENTS.md) for strict DDD boundaries, UI design tokens, and verification workflows.
 - **License**: Licensed under the [Apache License 2.0](LICENSE).
 

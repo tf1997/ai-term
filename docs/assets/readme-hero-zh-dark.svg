@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-labelledby="hero-zh-dark-title hero-zh-dark-desc">
   <title id="hero-zh-dark-title">AI Term — 面向真实服务器运维的 AI SSH 桌面工作台</title>
-  <desc id="hero-zh-dark-desc">AI Term v0.5.1 双主题自适应 Hero 横幅，展示 WebGL2 终端、堡垒机 SSH、可控 AI Agent、AST 安全策略、远程文件 Diff 与 SFTP 工作台。</desc>
+  <desc id="hero-zh-dark-desc">AI Term v0.5.2 双主题自适应 Hero 横幅，展示 WebGL2 终端、堡垒机 SSH、可控 AI Agent、AST 安全策略、远程文件 Diff 与 SFTP 工作台。</desc>
   <defs>
     <linearGradient id="hero-zh-dark-bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#0e1218"/>
@@ -103,7 +103,7 @@
     <rect x="52" y="42" width="286" height="28" rx="14" fill="#161c27" stroke="rgba(255,255,255,0.125)" stroke-width="1"/>
     <circle class="beacon-ring" cx="69" cy="56" r="4" fill="none" stroke="#10b981" stroke-width="1.4"/>
     <circle cx="69" cy="56" r="3.5" fill="#10b981"/>
-    <text x="84" y="60" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.7" fill="#9aa3b2">AI TERM · SSH WORKSPACE · v0.5.1</text>
+    <text x="84" y="60" font-family="'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="0.7" fill="#9aa3b2">AI TERM · SSH WORKSPACE · v0.5.2</text>
 
     <!-- Icon + Wordmark -->
     <rect class="logo-halo" x="48" y="92" width="76" height="76" rx="20" fill="none" stroke="#10b981" stroke-width="1.2" opacity="0.35"/>
