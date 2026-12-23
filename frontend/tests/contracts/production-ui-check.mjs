@@ -3018,7 +3018,8 @@ assert(
     composerSelect.includes('.composer-select-copy small { color: var(--chat-muted, var(--text-secondary)); font-size: 11px; font-weight: var(--ai-weight-normal);') &&
     !composerSelect.includes('composer-select-detail') &&
     !aiPanel.includes('chat-full-access-switch') &&
-    aiPanel.indexOf('class="chat-permission-select"') > aiPanel.indexOf('aria-label="管理 AI 配置"') &&
+    !aiPanel.includes('aria-label="管理 AI 配置"') &&
+    aiPanel.indexOf('class="chat-permission-select"') > aiPanel.indexOf('class="chat-terminal-context"') &&
     aiPanel.indexOf('class="chat-permission-select"') < aiPanel.indexOf('class="chat-icon chat-send"') &&
     aiPanel.includes('fullAccessConfirmation') &&
     agentSession.includes('beginFullAccess') &&

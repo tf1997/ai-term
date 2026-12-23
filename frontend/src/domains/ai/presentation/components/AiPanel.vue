@@ -1187,7 +1187,6 @@ defineExpose({ stopActiveAiWork })
         :icon="terminalContextMode === 'none' ? 'eye-off' : terminalContextMode === 'selection' ? 'file' : 'terminal'"
         :disabled="composerBusy" :title="terminalContextTitle" label="附带终端内容"
         @update:model-value="terminalContextMode = normalizeTerminalContextMode($event)" />
-      <button class="chat-icon" type="button" title="管理 AI 配置" aria-label="管理 AI 配置" @click="emit('configureAi')"><UiIcon name="settings" size="14" /></button>
       <AiComposerSelect v-if="panelMode === 'agent' && !composerBusy"
         class="chat-permission-select"
         :model-value="fullAccessNextRun ? 'full-access' : 'default'"
