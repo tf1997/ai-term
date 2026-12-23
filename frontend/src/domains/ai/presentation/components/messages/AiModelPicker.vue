@@ -210,7 +210,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown,
 
 <style scoped>
 .ai-model-picker { position: relative; flex: 0 1 auto; min-width: 0; max-width: 180px; margin-right: auto; }
-.ai-model-picker-trigger { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-width: 0; height: var(--composer-control-size, 30px); padding: 0 7px; border: 0; border-radius: var(--composer-control-radius, 6px); background: transparent; color: var(--chat-muted, var(--text-secondary)); font: inherit; font-size: var(--ai-font-ui); cursor: pointer; }
+.ai-model-picker-trigger { display: flex; align-items: center; justify-content: flex-start; gap: 5px; width: 100%; min-width: 0; height: var(--composer-control-size, 30px); padding: 0 7px; border: 0; border-radius: var(--composer-control-radius, 6px); background: transparent; color: var(--chat-muted, var(--text-secondary)); font: inherit; font-size: var(--ai-font-ui); cursor: pointer; }
 .ai-model-picker-trigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ai-model-picker-trigger .ui-icon { flex: none; }
 .ai-model-picker-trigger:hover:not(:disabled), .ai-model-picker-trigger[aria-expanded="true"] { background: var(--chat-hover, var(--bg-hover)); color: var(--chat-text, var(--text-primary)); }
@@ -250,5 +250,6 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', onPointerDown,
 .ai-model-picker-range-labels { position: relative; height: 15px; margin: 4px 0 0; color: var(--text-muted); font-size: 11px; line-height: 15px; }
 .ai-model-picker-range-labels > span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
 .ai-model-picker-hint { margin: 6px 0 0; color: var(--text-muted); font-size: var(--font-xs); line-height: 1.4; text-align: left; text-wrap: balance; }
-@container assistant-panel (max-width: 400px) { .ai-model-picker { max-width: none; flex: 1 1 auto; } .ai-model-picker-popover { width: min(248px, calc(100vw - 24px), calc(100cqw - 24px)); padding: 9px 10px; } }
+@container assistant-panel (max-width: 400px) { .ai-model-picker-popover { width: min(248px, calc(100vw - 24px), calc(100cqw - 24px)); padding: 9px 10px; } }
+@container assistant-panel (max-width: 380px) { .ai-model-picker-trigger { padding: 0 5px; gap: 3px; } }
 </style>
