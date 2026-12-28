@@ -152,8 +152,8 @@ const { profiles, selectedProfileId, profileStoreStatus, connectionError, connec
 const { aiConfigs, selectedAiConfigId, aiConfigSaveState, aiConfigSaveError, aiConfigEditorOpen, aiConfigEditorMode, aiConfigDraft, aiConfig, settingsAiConfig, activeAiRuntimeApiKey, createAiConfig, selectAiConfig, editAiConfig, closeAiConfigEditor, saveAiConfig, deleteSelectedAiConfig, loadAiConfig } = useAiConfigs({ profileStoreStatus, openSettingsPanel, showToast })
 const { appSettings, updateUserSettings: saveUserSettings } = useUserSettings()
 async function confirmAgentFullAccess() {
-  const confirmed = await appConfirm('本次 Agent 任务将跳过 AI 命令、文件读写和独立 SSH 任务的风险校验、策略分析与逐条确认，模型提出的操作会自动执行，可能删除或覆盖数据。仅建议在可丢弃的测试服务器使用；终端连接、目标绑定、版本核对和传输校验仍会生效。若造成损失或执行结果未知，请自行负责，与本项目无关。', {
-    title: '启用本次完全权限？',
+  const confirmed = await appConfirm('启用后，Agent 后续任务将跳过命令、文件读写和独立 SSH 操作的风险校验与逐项确认，模型提出的操作会自动执行，可能删除或覆盖数据。仅建议在可丢弃的测试服务器使用。可随时切回默认权限；终端连接、目标绑定、版本核对和传输校验仍会生效。若造成损失或执行结果未知，请自行负责，与本项目无关。', {
+    title: '持续启用完全权限？',
     confirmLabel: '我已了解风险，继续',
     danger: true
   })

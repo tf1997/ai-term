@@ -96,15 +96,15 @@ let messageScrollFrame: number | undefined
 const historyPopover = ref<HTMLElement | null>(null)
 const historyButton = ref<HTMLButtonElement | null>(null)
 const composerInput = ref<HTMLTextAreaElement | null>(null)
-const fullAccessNextRun = ref(false)
+const fullAccessSelected = ref(false)
 const fullAccessConfirming = ref(false)
 const agentPermissionOptions = [
   { value: 'default', label: '默认权限', description: '保留风险检查与操作审批' },
-  { value: 'full-access', label: '完全权限', description: '本次任务自动执行命令、文件读写与独立 SSH 操作' }
+  { value: 'full-access', label: '完全权限', description: '持续用于后续 Agent 任务，切回默认权限后停止' }
 ]
 let fullAccessConfirmationPending: Promise<boolean | null> | undefined
 function clearFullAccessSelection() {
-  fullAccessNextRun.value = false
+  fullAccessSelected.value = false
   fullAccessConfirming.value = false
   fullAccessConfirmationPending = undefined
 }
@@ -114,8 +114,8 @@ async function selectAgentPermission(value: string) {
     clearFullAccessSelection()
     return
   }
-  if (value !== 'full-access' || fullAccessNextRun.value) return
-  fullAccessNextRun.value = true
+  if (value !== 'full-access' || fullAccessSelected.value) return
+  fullAccessSelected.value = true
   let resolvePending!: (value: boolean | null) => void
   const pending = new Promise<boolean | null>((resolve) => { resolvePending = resolve })
   fullAccessConfirmationPending = pending
@@ -125,7 +125,7 @@ async function selectAgentPermission(value: string) {
   if (fullAccessConfirmationPending === pending) {
     fullAccessConfirmationPending = undefined
     fullAccessConfirming.value = false
-    if (confirmed !== true) fullAccessNextRun.value = false
+    if (confirmed !== true) fullAccessSelected.value = false
   }
 }
 const historyOpen = ref(false)
@@ -168,12 +168,7 @@ const { replyToAgentTask, startAgentRecovery, agentPendingRecovery, agentRecover
   composerBusy: () => composerBusy.value,
   fullAccessConfirmation: async () => {
     if (fullAccessConfirmationPending && await fullAccessConfirmationPending !== true) return false
-    const enabled = fullAccessNextRun.value
-    // The warning is acknowledged when the toggle is enabled; consume the
-    // toggle as soon as a new task claims it so it cannot authorize another
-    // task after completion or cancellation.
-    if (enabled) fullAccessNextRun.value = false
-    return enabled ? true : false
+    return fullAccessSelected.value
   },
   clearFullAccessSelection,
   selectedTerminalContext: () => selectedTerminalContext.value,
@@ -215,7 +210,6 @@ const hasUsableConfig = computed(() => {
 const canSendMessage = computed(() => hasUsableConfig.value && Boolean(props.workspaceSessionId))
 
 const panelMode = computed<AiPanelMode>(() => (activeSession.value?.aiMode === 'agent' ? 'agent' : 'chat'))
-watch(() => panelMode.value, (mode) => { if (mode !== 'agent') clearFullAccessSelection() })
 watch(() => [props.connectionId, props.workspaceSessionId, props.terminalId, props.terminalConnectionGeneration] as const, clearFullAccessSelection)
 const composerBusy = computed(() => agentPreparing.value || isAsking.value || agentRunActive.value)
 const activeAnswer = computed(() => props.messages.find(message => message.id === currentAssistantMessageId.value))
@@ -485,14 +479,8 @@ function retryButtonTitle(message: AiMessage) {
 async function retryMessage(message: AiMessage) {
   if (!canRetryMessage(message)) return
   const agentMode = message.mode === 'agent'
-  const retryFullAccess = agentMode && message.agentFullAccess === true
-  if (retryFullAccess) {
-    const confirmed = fullAccessNextRun.value
-      ? await (fullAccessConfirmationPending ?? Promise.resolve(false))
-      : await (props.fullAccessConfirmation?.() ?? Promise.resolve(null))
-    if (confirmed !== true) return
-  }
-  clearFullAccessSelection()
+  const retryFullAccess = agentMode && fullAccessSelected.value
+  if (retryFullAccess && fullAccessConfirming.value && await (fullAccessConfirmationPending ?? Promise.resolve(false)) !== true) return
   if (!canRetryMessage(message)) return
   const userMessage = pairedUserMessage(message)
   if (!userMessage) return
@@ -1197,14 +1185,14 @@ defineExpose({ stopActiveAiWork })
         @update:model-value="terminalContextMode = normalizeTerminalContextMode($event)" />
       <AiComposerSelect v-if="panelMode === 'agent' && !composerBusy"
         class="chat-permission-select"
-        :model-value="fullAccessNextRun ? 'full-access' : 'default'"
+        :model-value="fullAccessSelected ? 'full-access' : 'default'"
         :options="agentPermissionOptions"
-        :icon="fullAccessNextRun ? 'alert' : 'shield'"
+        :icon="fullAccessSelected ? 'alert' : 'shield'"
         align-right
         show-chevron
         compact-menu
         :disabled="fullAccessConfirming"
-        :title="fullAccessNextRun ? '完全权限：仅作用于下一次新建任务' : '默认权限：保留风险检查与逐项审批'"
+        :title="fullAccessSelected ? '完全权限：持续用于当前终端后续 Agent 任务' : '默认权限：保留风险检查与逐项审批'"
         label="Agent 执行权限"
         @update:model-value="selectAgentPermission"
       />

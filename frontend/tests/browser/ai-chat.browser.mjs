@@ -754,7 +754,7 @@ try {
   assert.equal(permissionMenu.left, true, 'Agent permission menu stays inside the left edge of a narrow panel')
   assert.equal(permissionMenu.right, true, 'Agent permission menu stays inside the right edge of a narrow panel')
   assert.equal(permissionMenu.options.length, 2)
-  assert.deepEqual(permissionMenu.options.map(option => option.description), ['保留风险检查与操作审批', '本次任务自动执行命令、文件读写与独立 SSH 操作'])
+  assert.deepEqual(permissionMenu.options.map(option => option.description), ['保留风险检查与操作审批', '持续用于后续 Agent 任务，切回默认权限后停止'])
   assert.ok(permissionMenu.options.every(option => option.descriptionSize === '11px'), 'Permission descriptions use a smaller text size')
   assert.ok(permissionMenu.options.every(option => option.descriptionWeight === '400'), 'Permission descriptions use normal weight even on the selected option')
   assert.equal(permissionMenu.detailButtons, 0, 'Permission options do not show a separate details button')
@@ -766,7 +766,42 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
   assert.equal(await evaluate('document.querySelectorAll(".chat-permission-select .composer-select-menu").length'), 0)
   assert.equal(await evaluate('document.querySelector(".chat-permission-select .composer-select-trigger").getAttribute("aria-expanded")'), 'false')
-  checks.push('Agent permission menu stays narrow and aligned, with small inline descriptions in both themes')
+  await click('.chat-permission-select .composer-select-trigger')
+  await click('.chat-permission-select [role="option"][data-value="full-access"]')
+  assert.equal(await evaluate('aiFixture.events.filter(event => event.type === "full-access-confirmation").length'), 1)
+  assert.equal(await evaluate('document.querySelector(".chat-permission-select .composer-select-trigger").getAttribute("title")'), '完全权限：持续用于当前终端后续 Agent 任务')
+  await evaluate(`(() => {
+    aiFixture.state.props.messages = structuredClone(aiFixture.messages.slice(0, 1));
+  })()`)
+  await evaluate("document.querySelector('.chat-composer textarea').value = 'new task'; document.querySelector('.chat-composer textarea').dispatchEvent(new Event('input', { bubbles: true }))")
+  await click('.chat-send')
+  await waitFor('aiFixture.events.some(event => event.type === "full-access-begin")')
+  assert.equal(await evaluate('aiFixture.runtime.requests[0]?.request.fullAccess'), true)
+  assert.equal(await evaluate('aiFixture.events.filter(event => event.type === "full-access-confirmation").length'), 1)
+  assert.equal(await evaluate('aiFixture.events.filter(event => event.type === "full-access-end").length'), 1)
+  await evaluate('aiFixture.runtime.reply("任务已完成")')
+  await waitFor('aiFixture.state.props.messages.at(-1)?.agentStatus === "done"')
+  assert.equal(await evaluate('document.querySelector(".chat-permission-select .composer-select-trigger").getAttribute("title")'), '完全权限：持续用于当前终端后续 Agent 任务')
+
+  await evaluate(`(() => {
+    aiFixture.state.props.messages = structuredClone(aiFixture.messages.slice(0, 1));
+    const input = document.querySelector('.chat-composer textarea');
+    input.value = 'another task';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`)
+  await click('.chat-send')
+  await waitFor('aiFixture.events.filter(event => event.type === "full-access-begin").length === 2')
+  assert.equal(await evaluate('aiFixture.runtime.requests[0]?.request.fullAccess'), true)
+  assert.equal(await evaluate('aiFixture.events.filter(event => event.type === "full-access-confirmation").length'), 1)
+  await evaluate('aiFixture.runtime.reply("第二个任务完成")')
+  await waitFor('aiFixture.events.filter(event => event.type === "full-access-end").length === 2')
+
+  await evaluate('aiFixture.runtime.reset()')
+  assert.equal(await evaluate('document.querySelector(".chat-permission-select .composer-select-trigger").getAttribute("title")'), '完全权限：持续用于当前终端后续 Agent 任务')
+  await click('.chat-permission-select .composer-select-trigger')
+  await click('.chat-permission-select [role="option"][data-value="default"]')
+  assert.equal(await evaluate('document.querySelector(".chat-permission-select .composer-select-trigger").getAttribute("title")'), '默认权限：保留风险检查与逐项审批')
+  checks.push('Agent full-access selection persists between tasks and switches back to default explicitly')
 
   assert.deepEqual(exceptions, [], 'Uncaught browser exceptions')
   await evaluate('aiFixture.beginRuntime("agent")')

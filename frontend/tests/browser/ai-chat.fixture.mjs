@@ -67,13 +67,29 @@ const state = reactive({
     commandHistory: [],
     messages: structuredClone(messages),
     agentAvailabilityCheck: () => '',
-    agentAvailabilityConfirm: async () => ''
+    agentAvailabilityConfirm: async () => '',
+    fullAccessConfirmation: async () => { events.push({ type: 'full-access-confirmation' }); return true }
   }
 })
 
 const copied = []
 const events = []
 const runtime = installAiRuntimeFixture(state.props)
+const fullAccessTarget = { sessionId: base.terminalId, sessionInstance: 'fixture', profileId: base.connectionId, routeVersion: 0, contextVersion: 1, context: { shell: 'bash', user: '1000', workingDirectory: '/workspace', environmentScope: 'fixture' } }
+let fullAccessLeaseId = 0
+state.props.agentCommandPolicy = {
+  target: async () => fullAccessTarget,
+  beginFullAccess: async () => {
+    const grant = { ticket: `fixture-lease-${++fullAccessLeaseId}`, target: fullAccessTarget }
+    events.push({ type: 'full-access-begin', ticket: grant.ticket })
+    return grant
+  },
+  endFullAccess: async grant => { events.push({ type: 'full-access-end', ticket: grant.ticket }) },
+  prepare: async () => { throw Error('Unexpected default intent') },
+  prepareFullAccess: async () => { throw Error('No command expected in permission persistence check') },
+  approve: async () => {},
+  cancel: async () => {}
+}
 Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { copied.push(value) } } })
 const style = document.createElement('style')
 style.textContent = `body { min-width: 0; background: #ddd; } #fixture { min-width: 0; } .ai-browser-fixture.app-shell { display: block; min-width: 0; min-height: 0; height: 850px; overflow: hidden; margin: 12px; padding: 0; } .ai-browser-fixture > .assistant-panel { height: 100%; width: 100%; min-width: 0; }`

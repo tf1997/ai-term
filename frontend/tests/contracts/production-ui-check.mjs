@@ -3008,10 +3008,10 @@ assert(
 assert(
   appShell.includes('confirmAgentFullAccess') &&
     appShell.includes('仅建议在可丢弃的测试服务器使用') &&
-    aiPanel.includes('仅作用于下一次新建任务') &&
+    aiPanel.includes('持续用于后续 Agent 任务') &&
     aiPanel.includes('class="chat-permission-select"') &&
     aiPanel.includes('label="Agent 执行权限"') &&
-    aiPanel.includes(':icon="fullAccessNextRun ? \'alert\' : \'shield\'"') &&
+    aiPanel.includes(':icon="fullAccessSelected ? \'alert\' : \'shield\'"') &&
     aiPanel.includes('show-chevron') &&
     aiPanel.includes('compact-menu') &&
     composerSelect.includes('<small v-if="option.description">{{ option.description }}</small>') &&
