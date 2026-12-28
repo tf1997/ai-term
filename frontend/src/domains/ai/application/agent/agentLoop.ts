@@ -342,7 +342,7 @@ export function runAgentTask(
   void goal
 
   const commandTimeoutMs = options.commandTimeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS
-  const fullAccess = options.fullAccess === true && !options.recovery && !options.retryStep && !options.restoreChange
+  const fullAccess = options.fullAccess === true && !options.recovery && !options.restoreChange
   const maxTurnChars = options.maxTurnChars ?? DEFAULT_MAX_TURN_CHARS
   const outputSampleIntervalMs = options.outputSampleIntervalMs ?? DEFAULT_OUTPUT_SAMPLE_INTERVAL_MS
   let modelTurns = 0, toolCalls = 0

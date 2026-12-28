@@ -493,7 +493,7 @@ export function useAgentSession(options: AgentSessionOptions, source: AgentSessi
     const terminalContext = resolveTerminalContext(
       options.terminalContextMode?.() ?? 'auto', props.terminalSnapshot, aiCommandHistory(), selectedContext
     )
-    const taskFullAccess = Boolean(fullAccess && !retryStep && !resumeCheckpoint && !reply && !restoreChange)
+    const taskFullAccess = Boolean(fullAccess && !resumeCheckpoint && !reply && !restoreChange)
     const sessionConfig = options.requestConfig?.() ?? props.config
     const runSnapshot = createAgentRunSnapshot({
       config: sessionConfig,

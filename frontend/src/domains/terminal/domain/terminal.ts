@@ -17,6 +17,7 @@ export interface TerminalTab {
 
 export interface TerminalPaneHandle {
   prepareExecutionTarget: (capture?: boolean) => Promise<ExecutionTarget>
+  waitForCommandExecutionReady: () => Promise<void>
   commandExecutionReadiness: () => 'ready' | 'line-busy' | 'shell-busy' | 'unavailable'
   executeCommand: (command: string) => boolean | Promise<boolean>
   prepareCommandIntent: (source: string, operation?: CommandIntent['operation'], capture?: boolean, fullAccessTicket?: string) => Promise<CommandIntent>

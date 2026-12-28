@@ -123,8 +123,8 @@ function mountRuntime(t, options = {}) {
     stream: event => streamListener(event),
     runAgent: () => agent.runAgentTurn(assistant, '检查状态', options.selection, 'question'),
     startNewAgentTask: text => { composerDraft.value = text; return agent.startAgentTask() },
-    retryAgent: () => {
-      const message = props.messages[0]
+    retryAgent: (fullAccess = false) => {
+      const message = [...props.messages].reverse().find(item => item.role === 'assistant' && item.agentSteps?.some(step => step.status === 'failed')) ?? props.messages[0]
       const retryStep = message.agentSteps?.findLast(step => step.status === 'failed')
       const pending = {
         ...message, text: '', error: false, errorKind: undefined, stopReason: undefined,
@@ -132,7 +132,7 @@ function mountRuntime(t, options = {}) {
         agentSteps: message.agentSteps?.filter(step => step.status === 'completed' || step.status === 'skipped')
       }
       emit('updateMessage', pending)
-      return agent.runAgentTurn(pending, '检查状态', undefined, 'question', retryStep)
+      return agent.runAgentTurn(pending, '检查状态', undefined, 'question', retryStep, true, undefined, undefined, undefined, fullAccess)
     },
     runChat: () => chat.runChatTurn(assistant, '检查状态', options.selection, 'question')
   }
@@ -205,6 +205,62 @@ test('one new full-access task binds file and SSH tools to its backend lease wit
   assert.ok(!calls.some(call => call === 'regular-file-approve' || call === 'regular-ssh-approve' || call === 'regular-ssh-prepare'))
   assert.deepEqual(ended, ['lease'])
   assert.equal(f.modelRequests[0].request.fullAccess, true)
+})
+
+test('full-access failed command retry acquires a fresh lease after explicit confirmation', { timeout: 2000 }, async t => {
+  const target = { sessionId: 'terminal', sessionInstance: 'instance', profileId: 'local', routeVersion: 0, contextVersion: 1, context: { shell: 'bash', workingDirectory: '/tmp', user: 'user', environmentScope: 'fixture' } }
+  const begun = [], ended = [], prepared = []
+  const policy = {
+    target: async () => target,
+    beginFullAccess: async () => {
+      const grant = { ticket: `lease-${begun.length + 1}`, target }
+      begun.push(grant.ticket)
+      return grant
+    },
+    endFullAccess: async grant => { ended.push(grant.ticket) },
+    prepare: async () => { throw Error('default intent must not be used') },
+    prepareFullAccess: async (_terminal, _generation, source, grant) => {
+      prepared.push({ source, ticket: grant.ticket })
+      return {
+        source, fullAccess: true,
+        reference: { id: `${grant.ticket}-intent`, target },
+        analysis: { decision: 'ask', analysisStatus: 'unknown', risks: [], unknownReasons: [], policyVersion: 'v', highestSeverity: null }
+      }
+    },
+    approve: async () => { throw Error('full-access command must not request approval') },
+    cancel: async () => {}
+  }
+  const fixture = mountRuntime(t, {
+    fullAccessConfirmation: async () => true,
+    checkpoints: { beginAgentRun: undefined },
+    responses: [response(commandCall('failed', 'systemctl restart nginx')), response()]
+  })
+  fixture.props.agentCommandPolicy = policy
+  fixture.props.agentCommandRunner = () => ({
+    result: Promise.resolve({ status: 'dispatch-failed', failureReason: 'Shell 尚未就绪', output: '', durationMs: 0, truncated: false }),
+    peekOutput: () => '', cancel() {}
+  })
+  await fixture.startNewAgentTask('重启测试服务')
+  const fullAccessMessage = fixture.props.messages.findLast(message => message.role === 'assistant' && message.agentSteps?.length)
+  assert.equal(fullAccessMessage.agentFullAccess, true)
+  assert.deepEqual(begun, ['lease-1'])
+  assert.deepEqual(ended, ['lease-1'])
+
+  fixture.props.agentCommandRunner = (_terminal, command) => {
+    fixture.commands.push(command)
+    return { result: Promise.resolve({ status: 'completed', output: 'ok', exitCode: 0, durationMs: 20, truncated: false }), peekOutput: () => '', cancel() {} }
+  }
+  await fixture.retryAgent(true)
+  assert.deepEqual(begun, ['lease-1', 'lease-2'])
+  assert.deepEqual(ended, ['lease-1', 'lease-2'])
+  assert.deepEqual(prepared, [
+    { source: 'systemctl restart nginx', ticket: 'lease-1' },
+    { source: 'systemctl restart nginx', ticket: 'lease-2' }
+  ])
+  assert.deepEqual(fixture.commands, ['systemctl restart nginx'])
+  const retriedMessage = fixture.props.messages.find(message => message.id === fullAccessMessage.id)
+  assert.equal(retriedMessage.agentStatus, 'done', retriedMessage.text)
+  assert.equal(retriedMessage.agentSteps[0].status, 'completed')
 })
 
 test('Agent session creates a separate checkpoint record with the original goal and persists all tool boundaries without provider settings', async t => {

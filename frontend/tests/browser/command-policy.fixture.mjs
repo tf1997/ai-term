@@ -4,6 +4,12 @@ import { useCommandPolicyReview } from '../../src/domains/terminal/application/u
 import { createApplicationCommandExecutor } from '../../src/domains/terminal/application/useApplicationCommandExecutor'
 import '../../src/app/styles/index.css'
 
+const theme = new URLSearchParams(location.search).get('theme')
+if (theme === 'light') {
+  document.documentElement.dataset.theme = 'light'
+  document.documentElement.classList.add('theme-light')
+}
+
 const fixture = window.commandPolicyFixture = { writes: [], approvals: [], cancellations: [], outcome: null, error: '', nextDecision: 'ask', sequence: 0, nativeBoundaryMocked: true }
 const tab = { id: 'terminal', title: '测试主机 · operator@fixture', connectionId: 'profile', connectionGeneration: 1 }
 const source = Array.from({ length: 70 }, (_, i) => `printf '审查行 ${i + 1}'`).join('\n') + '\nprintf final_review_line'
@@ -14,6 +20,7 @@ createApp({ setup() {
       return { reference: { id: `ticket-${++fixture.sequence}`, target: { sessionId: 'session', context: { user: 'operator', workingDirectory: '/srv/project', environmentScope: 'container:fixture-app', ...fixture.options.context } } },
         source, operation, analysis: { highestSeverity: 'high', analysisStatus: 'complete', risks: [{ kind: 'execution', severity: 'high', message: '完整命令需要本次确认', range: { startLine: 71 } }], unknownReasons: [], ...fixture.options.analysis, decision: fixture.nextDecision } }
     },
+    async waitForCommandExecutionReady() {},
     dispatchPreparedCommand(intent, _failed, written) { fixture.writes.push(intent.source); written(); return true }
   }
   const { execute } = createApplicationCommandExecutor({ panes: shallowRef({ terminal: pane }), tabs: () => [tab], targets: () => ['terminal'], isAgentControlled: () => false, review: reviewer.review }, {

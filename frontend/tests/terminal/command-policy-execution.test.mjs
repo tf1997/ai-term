@@ -7,7 +7,7 @@ import { parseCommandContext } from '../../src/domains/terminal/domain/commandCo
 
 function fixture({ decision = 'ask', review = async () => true, failDispatch = false } = {}) {
   const tabs = [{ id: 'one', title: 'Host one', connectionId: 'profile-one', connectionGeneration: 1 }, { id: 'two', title: 'Host two', connectionId: 'profile-two', connectionGeneration: 1 }]
-  const approved = [], dispatched = [], cancelled = [], reviewed = []
+  const approved = [], dispatched = [], cancelled = [], reviewed = [], readinessChecks = []
   let selected = ['one', 'two']
   let sequence = 0
   const panes = shallowRef(Object.fromEntries(tabs.map(tab => [tab.id, {
@@ -16,6 +16,7 @@ function fixture({ decision = 'ask', review = async () => true, failDispatch = f
         reference: { id: `${tab.id}-${++sequence}`, operation, target: { sessionId: tab.id, context: { workingDirectory: '/srv', user: '1000' } } },
         analysis: { decision, risks: [], unknownReasons: [] }, terminalInput: 'stored transport\r' }
     },
+    async waitForCommandExecutionReady() { readinessChecks.push(tab.id) },
     dispatchPreparedCommand(intent, failed, written) {
       assert.equal(intent.reference.target.sessionId, tab.id)
       dispatched.push(intent)
@@ -31,7 +32,13 @@ function fixture({ decision = 'ask', review = async () => true, failDispatch = f
   const executor = createApplicationCommandExecutor({ panes, tabs: () => tabs, targets: () => selected,
     isAgentControlled: () => false, review: async (...args) => { reviewed.push(args); return review(...args) }
   }, api)
-  return { ...executor, panes, tabs, approved, dispatched, cancelled, reviewed, select: value => { selected = value } }
+  return { ...executor, panes, tabs, approved, dispatched, cancelled, reviewed, readinessChecks, select: value => { selected = value } }
+}
+
+function deferred() {
+  let resolve
+  const promise = new Promise(accept => { resolve = accept })
+  return { promise, resolve }
 }
 
 test('多目标审批和派发绑定完整脚本文本及原目标，选择变化不转移审批', async () => {
@@ -42,6 +49,7 @@ test('多目标审批和派发绑定完整脚本文本及原目标，选择变�
   assert.deepEqual(run.reviewed[0][0].map(item => item.label), ['Host one', 'Host two'])
   assert.deepEqual(run.approved.map(item => item.source), [script, script])
   assert.deepEqual(run.dispatched.map(intent => intent.reference.target.sessionId), ['one', 'two'])
+  assert.deepEqual(run.readinessChecks, ['one', 'two'])
   assert.equal(run.cancelled.length, 2)
 })
 
@@ -51,6 +59,7 @@ test('取消不保存批准也不派发；来源变化即使分析允许也需�
   assert.match(run.reviewed[0][1], /来源连接/)
   assert.equal(run.approved.length, 0)
   assert.equal(run.dispatched.length, 0)
+  assert.deepEqual(run.readinessChecks, [])
   assert.equal(run.cancelled.length, 2)
 })
 
@@ -68,6 +77,26 @@ test('部分写入失败不会重放或继续发送剩余目标', async () => {
   await assert.rejects(run.execute('printf changed', 'command'), /effect unknown/)
   assert.equal(run.dispatched.length, 1)
   assert.equal(run.cancelled.length, 2)
+})
+
+test('风险审查先显示，终端就绪等待发生在用户批准之后', async () => {
+  const readiness = deferred()
+  const approval = deferred()
+  const events = []
+  const run = fixture({
+    review: async () => { events.push('review'); await approval.promise; return true }
+  })
+  const first = run.panes.value.one
+  first.waitForCommandExecutionReady = async () => { events.push('readiness'); await readiness.promise }
+  run.panes.value.two.waitForCommandExecutionReady = async () => { events.push('readiness-two') }
+  const execution = run.execute('rm -rf /tmp/example', 'command')
+  while (events[0] !== 'review') await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(events, ['review'])
+  approval.resolve()
+  while (!events.includes('readiness')) await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(events, ['review', 'readiness', 'readiness-two'])
+  readiness.resolve()
+  assert.equal(await execution, true)
 })
 
 test('Agent 分析期间重连会取消迟到的执行记录', async () => {

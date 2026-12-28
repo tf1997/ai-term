@@ -38,14 +38,18 @@ const returnFocus = document.activeElement instanceof HTMLElement ? document.act
 const reviewed = ref(false)
 const expanded = ref(new Set<string>())
 const blocked = computed(() => props.items.some(item => item.intent.analysis.decision === 'deny'))
-const reviewItems = computed(() => props.items.map(item => ({
-  ...item,
-  lines: item.intent.source.split('\n'),
-  risks: commandPolicyRisks(item.intent),
-  kinds: [...new Map(item.intent.analysis.risks.map(risk => [risk.kind, risk] as const)
-    .sort((a, b) => Number(a[1].severity === 'high') - Number(b[1].severity === 'high'))).values()],
-  tone: item.intent.analysis.highestSeverity === 'high' || item.intent.analysis.decision === 'deny' ? 'high' : 'medium'
-})))
+const reviewItems = computed(() => props.items.map(item => {
+  const risks = commandPolicyRisks(item.intent)
+  return {
+    ...item,
+    lines: item.intent.source.split('\n'),
+    risks,
+    riskLines: new Set(risks.map(risk => risk.line)),
+    kinds: [...new Map(item.intent.analysis.risks.map(risk => [risk.kind, risk] as const)
+      .sort((a, b) => Number(a[1].severity === 'high') - Number(b[1].severity === 'high'))).values()],
+    tone: item.intent.analysis.highestSeverity === 'high' || item.intent.analysis.decision === 'deny' ? 'high' : 'medium'
+  }
+}))
 
 watch(() => props.items, items => {
   reviewed.value = false
@@ -122,7 +126,7 @@ onBeforeUnmount(() => { explainEpoch += 1; if (returnFocus?.isConnected) returnF
               <span class="policy-line-count">{{ item.lines.length }} 行</span>
               <UiIcon class="policy-source-chevron" name="chevron-right" size="14" />
             </summary>
-            <pre class="policy-source" tabindex="0" :aria-label="item.intent.operation === 'bash-script' ? '完整脚本内容' : '完整命令内容'"><code><span v-for="(line, index) in item.lines" :id="`policy-${item.intent.reference.id}-${index + 1}`" :key="index" class="policy-source-line" :class="{ 'is-risk': item.risks.some(risk => risk.line === index + 1) }" :data-line="index + 1">{{ line }}{{ '\n' }}</span></code></pre>
+            <pre v-if="expanded.has(item.intent.reference.id)" class="policy-source" tabindex="0" :aria-label="item.intent.operation === 'bash-script' ? '完整脚本内容' : '完整命令内容'"><code><span v-for="(line, index) in item.lines" :id="`policy-${item.intent.reference.id}-${index + 1}`" :key="index" class="policy-source-line" :class="{ 'is-risk': item.riskLines.has(index + 1) }" :data-line="index + 1">{{ line }}{{ '\n' }}</span></code></pre>
           </details>
 
           <div class="policy-risk" :class="`is-${item.tone}`">

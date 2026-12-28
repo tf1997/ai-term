@@ -57,7 +57,7 @@ try {
   await evaluate('commandPolicyFixture.start()')
   await until('Boolean(document.querySelector("[role=dialog]"))')
   assert.equal(await evaluate('document.querySelector(".primary-button").disabled'), true)
-  assert.equal(await evaluate('document.querySelectorAll(".policy-source span").length'), 71)
+  assert.equal(await evaluate('document.querySelectorAll(".policy-source span").length'), 0)
   assert.ok(await evaluate('document.querySelector("[role=dialog]").textContent.includes("operator@fixture")'))
   assert.ok(await evaluate('document.querySelector(".policy-summary").textContent.includes("最高风险：高风险")'))
   assert.ok(await evaluate('document.querySelector("[role=dialog]").textContent.includes("container:fixture-app")'))
@@ -79,6 +79,7 @@ try {
   }
   await click('.policy-review-body a')
   await until('document.querySelector(".policy-source span:target")?.textContent.includes("final_review_line")')
+  assert.equal(await evaluate('document.querySelectorAll(".policy-source span").length'), 71)
   assert.equal(await evaluate('document.querySelector(".policy-command").open'), true)
   await click('.modal-footer input')
   await click('.primary-button')

@@ -83,6 +83,7 @@ export function createApplicationCommandExecutor(options: {
         if (items.some(({ intent }) => intent.analysis.decision === 'deny')) throw new Error('命令被策略阻止，无法批准')
         for (const { intent } of items) await source.approveCommandIntent(intent.reference, commandSource)
       }
+      await Promise.all(bindings.map(bound => bound.pane.waitForCommandExecutionReady()))
       bindings.forEach(bound => bound.check())
       for (let index = 0; index < bindings.length; index += 1) {
         const bound = bindings[index]

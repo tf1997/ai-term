@@ -2540,13 +2540,29 @@ async function prepareExecutionTarget(capture = false) {
   return target
 }
 
+async function waitForCommandExecutionReady() {
+  const boundSession = sessionId
+  const generation = terminalInputGeneration
+  const guard = () => sessionId !== boundSession || terminalInputGeneration !== generation ? '目标终端已经变化' : ''
+  const ready = createReadyAgentCommand(commandExecutionReadiness, guard, () => ({
+    result: Promise.resolve({ status: 'completed' as const, output: '', durationMs: 0, truncated: false }), peekOutput: () => '', cancel() {}
+  }))
+  const outcome = await ready.result
+  if (outcome.status !== 'completed') throw new Error(outcome.failureReason ?? '终端未就绪')
+}
+
 async function prepareCommandIntent(source: string, operation: CommandIntent['operation'] = 'command', capture = false, fullAccessTicket?: string) {
   const multiline = operation === 'command' && source.includes('\n')
-  const target = await prepareExecutionTarget(capture || multiline)
+  const boundSession = sessionId
+  const boundGeneration = terminalInputGeneration
+  const target = capture || multiline
+    ? await prepareExecutionTarget(true)
+    : await commandPolicy.commandExecutionTarget(boundSession)
+  if (sessionId !== boundSession || terminalInputGeneration !== boundGeneration) throw new Error('目标终端已经变化，请重新分析')
   const mode = capture ? agentCaptureMode() : 'none'
   if (mode === 'unsupported') throw new Error('当前终端不支持可靠命令捕获')
   let transport: CommandIntent['capture']['kind'] = mode
-  if (multiline && agentCaptureMode() === 'markers') {
+  if (capture && multiline && agentCaptureMode() === 'markers') {
     transport = await ensureBracketedCapture() ? 'bracketed' : (capture ? 'sentinel' : mode)
   }
   return fullAccessTicket
@@ -2821,7 +2837,7 @@ onBeforeUnmount(() => {
 })
 
 defineExpose({
-  prepareCommandIntent, prepareExecutionTarget, dispatchPreparedCommand,
+  prepareCommandIntent, prepareExecutionTarget, waitForCommandExecutionReady, dispatchPreparedCommand,
   agentCapturePreparing,
   agentCaptureSupported,
   clearTerminal,

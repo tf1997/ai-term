@@ -484,12 +484,20 @@ function retryButtonTitle(message: AiMessage) {
  */
 async function retryMessage(message: AiMessage) {
   if (!canRetryMessage(message)) return
+  const agentMode = message.mode === 'agent'
+  const retryFullAccess = agentMode && message.agentFullAccess === true
+  if (retryFullAccess) {
+    const confirmed = fullAccessNextRun.value
+      ? await (fullAccessConfirmationPending ?? Promise.resolve(false))
+      : await (props.fullAccessConfirmation?.() ?? Promise.resolve(null))
+    if (confirmed !== true) return
+  }
   clearFullAccessSelection()
+  if (!canRetryMessage(message)) return
   const userMessage = pairedUserMessage(message)
   if (!userMessage) return
   const question = userMessage.text.replace(SELECTED_CONTEXT_NOTE, '').trim()
   if (!question) return
-  const agentMode = message.mode === 'agent'
   if (agentMode) {
     const target = currentAgentTarget()
     const prepared = await prepareAgentAction(target)
@@ -525,7 +533,7 @@ async function retryMessage(message: AiMessage) {
 
   // 选中内容是实时的:仍然选中就沿用,已经取消则本次不带终端片段
   const selectedContext = selectedTerminalContext.value
-  if (agentMode) await runAgentTurn(pending, question, selectedContext, userMessage.id, retryStep, true)
+  if (agentMode) await runAgentTurn(pending, question, selectedContext, userMessage.id, retryStep, true, undefined, undefined, undefined, retryFullAccess)
   else await runChatTurn(pending, question, selectedContext, userMessage.id)
 }
 
