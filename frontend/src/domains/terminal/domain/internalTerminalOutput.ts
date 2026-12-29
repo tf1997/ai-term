@@ -32,9 +32,9 @@ type RetiredOperation = Markers & { internalNonce?: string; echo: string; deadli
 
 const RESTORE_PROMPT = '\r\x1b[2K'
 const LATE_OUTPUT_GRACE_MS = 2_000
-// A timed-out capability probe may still be queued/running on a remote shell.
-// Keep its unique echo/frame recognizable longer than ordinary completed captures.
-const PROBE_LATE_OUTPUT_GRACE_MS = 60_000
+// A timed-out capability or shell-integration probe may still be queued on a
+// slow remote shell. Its unique echo and frame stay recognizable for ten minutes.
+const PROBE_LATE_OUTPUT_GRACE_MS = 10 * 60_000
 const MAX_TIMEOUT_MS = 65_000
 const MAX_RETIRED_OPERATIONS = 8
 const MAX_MARKER_LINE_CHARS = 512

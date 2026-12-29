@@ -71,7 +71,7 @@ test('a cancelled capture probe hides its exact late echo and frame after the sh
 
   time = 8_001
   filter.finish(command) // The capture's eight-second cancellation releases the active operation.
-  time += 2_001 // The old two-second late-output grace has elapsed before the SSH output arrives.
+  time += 9 * 60_000 // The delayed SSH output arrives well beyond an ordinary command grace.
 
   assert.equal(feedCharacters(filter, `${echo}\r\n${output}`), CLEAR_PROMPT + '\r\n' + prompt)
 
@@ -80,8 +80,32 @@ test('a cancelled capture probe hides its exact late echo and frame after the sh
   expired.begin(command, { debug: false, echo: command, timeoutMs: 8_000 })
   time = 8_001
   expired.finish(command)
-  time = 68_002
+  time = 8_001 + 10 * 60_000 + 1
   assert.equal(expired.push(`${echo}\r\n${output}`), `${echo}\r\n${output}`, 'probe suppression remains bounded')
+})
+
+test('a late shell integration loader echo and probe frame stay hidden for the full grace period', () => {
+  const source = ['integration.bash', 'integration.zsh'].map(name => readFileSync(new URL(`../../../src-tauri/src/domain/terminal/shell_integration/${name}`, import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .filter(line => line.trim() && !line.trimStart().startsWith('#'))
+    .join('\n'))
+  const [bash, zsh] = source.map(script => Buffer.from(script).toString('base64'))
+  const loader = `__ai_term_load_integration() { if [ -n "${'${BASH_VERSION-}'}" ]; then eval "$(printf '%s' '${bash}' | (base64 --decode 2>/dev/null || base64 -D 2>/dev/null))"; elif [ -n "${'${ZSH_VERSION-}'}" ]; then eval "$(printf '%s' '${zsh}' | (base64 --decode 2>/dev/null || base64 -D 2>/dev/null))"; fi; }; __ai_term_load_integration; unset -f __ai_term_load_integration`
+  const nonce = 'late_shell_integration_loader'
+  const command = wrapInternalTerminalCommand(frameInternalProbe(loader, nonce), nonce)
+  assert.ok(command.length > 4_096)
+
+  let time = 0
+  const filter = createInternalTerminalOutputFilter({ now: () => time })
+  filter.begin(command, { debug: false, echo: command, timeoutMs: 8_000 })
+  time = 8_001
+  filter.finish(command)
+  time += 9 * 60_000
+  const output = `${command}\r\nAI_TERM_PROBE_BEGIN_${nonce}\r\nAI_TERM_CAPTURE_OK\r\nAI_TERM_PROBE_END_${nonce}\r\n${prompt}`
+  assert.equal(filter.push(output), CLEAR_PROMPT + prompt)
+
+  time += 60_001
+  assert.equal(filter.push(output), output, 'matching after the grace period is visible again')
 })
 
 test('a late Zsh-redrawn capture probe hides the wrapped echo and its complete frame', () => {
